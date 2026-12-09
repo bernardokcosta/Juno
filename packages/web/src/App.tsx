@@ -39,11 +39,9 @@ export function App() {
   const context = useJunoStore(s => s.context);
 
   const [standaloneTransport, setStandaloneTransport] = useState<JunoTransport | null>(null);
-  const [standaloneRoomCode, setStandaloneRoomCode] = useState<string>('');
   const [connecting, setConnecting] = useState(false);
   const [lobbyError, setLobbyError] = useState<string | null>(null);
   const [disconnectNotice, setDisconnectNotice] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   // Embedded Veyvox mode
   useEffect(() => {
@@ -83,12 +81,11 @@ export function App() {
       prev?.dispose();
       return null;
     });
-    setStandaloneRoomCode('');
     useJunoStore.getState().reset();
     if (notice) setDisconnectNotice(notice);
   }, []);
 
-  const connectStandalone = useCallback(async (transport: JunoTransport, code: string) => {
+  const connectStandalone = useCallback(async (transport: JunoTransport) => {
     setConnecting(true);
     setLobbyError(null);
     setDisconnectNotice(null);
@@ -96,7 +93,6 @@ export function App() {
       await useJunoPreferences.getState().bindStorage(transport.storage);
       await useJunoStore.getState().initTransport(transport);
       setStandaloneTransport(transport);
-      setStandaloneRoomCode(code);
     } catch (err) {
       transport.dispose();
       useJunoStore.getState().reset();
@@ -111,7 +107,7 @@ export function App() {
       playerName,
       onLeave: () => leaveStandalone(),
     });
-    void connectStandalone(transport, transport.roomCode);
+    void connectStandalone(transport);
   }, [connectStandalone, leaveStandalone]);
 
   const handleJoinRoom = useCallback((playerName: string, code: string) => {
@@ -121,16 +117,8 @@ export function App() {
       onHostDisconnected: () => leaveStandalone('O host encerrou a sala.'),
       onLeave: () => leaveStandalone(),
     });
-    void connectStandalone(transport, transport.roomCode);
+    void connectStandalone(transport);
   }, [connectStandalone, leaveStandalone]);
-
-  const copyInviteLink = () => {
-    const url = `${window.location.origin}${window.location.pathname}?room=${standaloneRoomCode}`;
-    void navigator.clipboard?.writeText(url).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2_000);
-    });
-  };
 
   if (!embedded && !standaloneTransport) {
     return (
@@ -149,42 +137,16 @@ export function App() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <div className="flex h-full w-full flex-col">
-        {!embedded && standaloneRoomCode && (
-          <div className="flex items-center justify-between gap-3 bg-[#110e22] px-4 py-2 text-xs border-b border-white/10 shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="text-txt-secondary">Código da sala:</span>
-              <code className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-sm font-bold tracking-widest text-white">
-                {standaloneRoomCode}
-              </code>
-              <button
-                type="button"
-                onClick={copyInviteLink}
-                className="rounded-md bg-accent-primary/25 px-2.5 py-1 text-xs font-medium text-white hover:bg-accent-primary/40"
-              >
-                {copied ? 'Link copiado!' : 'Copiar link'}
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => leaveStandalone()}
-              className="rounded-md bg-white/10 px-2.5 py-1 text-xs text-txt-secondary hover:bg-white/20 hover:text-white"
-            >
-              Sair da sala
-            </button>
+      <div className="h-full w-full">
+        <JunoSounds />
+        <JunoMusic />
+        {connected && context ? (
+          <JunoTable />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-[#090814] text-txt-secondary text-sm">
+            Loading Juno...
           </div>
         )}
-        <div className="relative min-h-0 flex-1">
-          <JunoSounds />
-          <JunoMusic />
-          {connected && context ? (
-            <JunoTable />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#090814] text-txt-secondary text-sm">
-              Loading Juno...
-            </div>
-          )}
-        </div>
       </div>
     </I18nextProvider>
   );

@@ -33,6 +33,16 @@ function JunoTableContent() {
   const leaveTrigger = useRef<HTMLButtonElement>(null);
   const settingsTrigger = useRef<HTMLButtonElement>(null);
   const [settingsTarget, setSettingsTarget] = useState<JunoTarget | null>(null);
+  const [codeCopied, setCodeCopied] = useState(false);
+  const roomCode = isStandalone ? hostContext?.roomId ?? '' : '';
+  const copyRoomCode = () => {
+    if (!roomCode) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+    void navigator.clipboard?.writeText(shareUrl).then(() => {
+      setCodeCopied(true);
+      window.setTimeout(() => setCodeCopied(false), 2_000);
+    });
+  };
   const rankingOpen = !!target && rankingContext === context;
   const { language: gameLanguage, dir: gameDir } = useJunoLanguage();
   return <section ref={table} className="juno-table" aria-label={t('juno.name')} lang={gameLanguage} dir={gameDir}
@@ -46,6 +56,17 @@ function JunoTableContent() {
       <div className="juno-header-brand"><img className="juno-header-logo" src={JUNO_ASSETS.logo} alt={t('juno.name')} />
         {game?.practice && <span className="juno-practice" title={t('juno.practiceHint')}>{t('juno.practice')}</span>}</div>
       <div className="juno-header-actions">
+        {isStandalone && roomCode && <button type="button" className="glass inline-flex items-center gap-1.5 rounded-full px-3 h-9 text-xs font-semibold text-white hover:bg-white/15 transition-colors"
+          aria-label={codeCopied ? 'Copied!' : `Copy room code ${roomCode}`}
+          title={codeCopied ? 'Link copiado!' : 'Copiar link da sala'}
+          onClick={copyRoomCode}>
+          <span className="font-mono tracking-widest">{roomCode}</span>
+          {codeCopied ? (
+            <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+          ) : (
+            <svg className="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+          )}
+        </button>}
         <JunoRules key={context} game={game ?? null} supportsMemory={snapshot?.supportsMemory} supportsIntoxicated={snapshot?.supportsIntoxicated} supportsPizza={snapshot?.supportsPizza} supportsMonarch={snapshot?.supportsMonarch} supportsZika={snapshot?.supportsZika} supportsGalinhauves={snapshot?.supportsGalinhauves} />
         {supportsRanking && !rankingOpen && game && game.phase !== 'lobby' && <button type="button" className="juno-icon-button glass" aria-label={t('juno.rankingTitle')} title={t('juno.rankingTitle')} onClick={() => setRankingContext(context)}>
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20V12h4v8m2 0V4h4v16m2 0v-8h4v8M3 20h18" /></svg></button>}

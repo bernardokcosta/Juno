@@ -139,12 +139,11 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
         } else {
           set({ observedAt: Date.now(), loading: false, stale: false, error: null });
         }
-        if (transport.mode === 'veyvox' && next.game === null) {
+        if (next.game === null) {
           transport.leaveRoom();
         }
       } catch (err) {
         if (
-          transport.mode === 'veyvox' &&
           err instanceof TransportError &&
           (err.code === 'game_room_not_found' || err.status === 404)
         ) {
@@ -179,12 +178,11 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
     try {
       const next = await transport.sendCommand(cmd, FULL_CAPABILITY_QUERY);
       set({ snapshot: next, observedAt: Date.now(), pending: false, stale: false, error: null });
-      if (transport.mode === 'veyvox' && (cmd.type === 'leave' || next.game === null)) {
+      if (cmd.type === 'leave' || next.game === null) {
         transport.leaveRoom();
       }
     } catch (err) {
       if (
-        transport.mode === 'veyvox' &&
         err instanceof TransportError &&
         (err.code === 'game_room_not_found' || err.status === 404)
       ) {

@@ -9,7 +9,9 @@ const RESULT_KEYS = { emptyHand: 'juno.finished', playersLeft: 'juno.results.pla
 export function JunoResult() {
   const { t } = useTranslation(['voice', 'common']);
   const { formatNumber } = useFormatters();
-  const { snapshot, target, pending, connected, stale, command } = useJunoStore();
+  const { snapshot, target, context, pending, connected, stale, command } = useJunoStore();
+  const supportsRanking = context?.capabilities.ranking ?? false;
+  const isStandalone = context?.mode === 'standalone';
   const spaceId = useSpaceStore(s => target ? s.spaceChannelIndex.get(target.channelId)?.spaceId ?? '' : '');
   const game = snapshot?.game;
   if (!game || game.phase !== 'finished') return null;
@@ -41,15 +43,15 @@ export function JunoResult() {
         </span>
         <JunoPlayerBadge person={row} spaceId={spaceId} self={row.userId === target?.userId} team={row.team ?? undefined}
           detail={row.outcome === 'abandoned' ? t('juno.abandoned') : row.cardCount !== null ? t('juno.cardCount', { count: row.cardCount }) : undefined} />
-        <span className="juno-earned">{game.practice ? t('juno.practice') : saving ? t('common:states.loading') : board.status === 'credited' && row.outcome === 'completed'
-          ? t('juno.xpEarned', { xp: formatNumber(row.xp) }) : t('juno.unranked')}</span>
+        {supportsRanking && <span className="juno-earned">{game.practice ? t('juno.practice') : saving ? t('common:states.loading') : board.status === 'credited' && row.outcome === 'completed'
+          ? t('juno.xpEarned', { xp: formatNumber(row.xp) }) : t('juno.unranked')}</span>}
       </li>)}
     </ol>}
     <div className="juno-result-actions">
       {target?.userId === game.hostId ? <button type="button" className="juno-primary" disabled={!connected || pending || stale || saving}
         onClick={() => void command({ type: 'rematch' })}>{t('juno.rematch')}</button>
         : <p role="status">{t('juno.waitingHost')}</p>}
-      <button type="button" className="juno-secondary" onClick={() => useJunoStore.getState().setOpen(false)}>{t('juno.mosaic')}</button>
+      {!isStandalone && <button type="button" className="juno-secondary" onClick={() => useJunoStore.getState().setOpen(false)}>{t('juno.mosaic')}</button>}
     </div>
   </div>;
 }

@@ -11,7 +11,8 @@ import { Modal } from '../ui/Modal';
 
 export function JunoLobby({ onRanking }: { onRanking: () => void }) {
   const { t } = useTranslation(['voice', 'common']);
-  const { snapshot, target, connected, pending, stale, loading, command } = useJunoStore();
+  const { snapshot, target, context, connected, pending, stale, loading, command } = useJunoStore();
+  const supportsRanking = context?.capabilities.ranking ?? false;
   const [optionsOpen, setOptionsOpen] = useState(false);
   const self = useAuthStore(s => s.user);
   const spaceId = useSpaceStore(s => target ? s.spaceChannelIndex.get(target.channelId)?.spaceId ?? '' : '');
@@ -74,7 +75,7 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
         : target?.userId === game.hostId ? <button type="button" className="juno-primary" disabled={disabled || game.players.length < 2 || (isDuo && game.players.length !== JUNO_MAX_DUO_PLAYERS)} onClick={() => void command({ type: 'start' })}>{t('juno.start')}</button>
           : !isPlayer ? <button type="button" className="juno-primary" disabled={disabled || game.players.length >= maxSeats} onClick={() => void command({ type: 'join' })}>{game.players.length >= maxSeats ? t('juno.full') : t('juno.join')}</button>
             : <p role="status">{t('juno.waitingHost')}</p>}
-      <button type="button" className="juno-secondary" onClick={onRanking}>{t('juno.rankingTitle')}</button>
+      {supportsRanking && <button type="button" className="juno-secondary" onClick={onRanking}>{t('juno.rankingTitle')}</button>}
     </div>
     {game && <p className="sr-only">{t('juno.seats', { occupied: game.players.length, max: maxSeats })}</p>}
     <div className="juno-lobby-cards" aria-hidden="true"><JunoCard card={{ id: 'decoration', color: 'coral', face: '5' }} />
