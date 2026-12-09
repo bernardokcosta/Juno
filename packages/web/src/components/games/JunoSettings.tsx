@@ -4,6 +4,7 @@ import { Modal } from '../ui/Modal';
 import { availableLanguages, supportedLanguages, type SupportedLanguage } from '../../i18n';
 import { useFormatters } from '../../i18n/formatters';
 import { useJunoPreferences } from '../../stores/junoPreferences';
+import { useJunoStore } from '../../stores/junoStore';
 import { useJunoLanguage } from './JunoLocale';
 import { useJunoMusicState } from '../../audio/junoMusic';
 import { JUNO_DUBBINGS, type JunoDubbingLanguage } from './junoAssets';
@@ -13,6 +14,10 @@ export function JunoSettings({ onClose, trigger }: { onClose: () => void; trigge
   const p = useJunoPreferences(); const music = useJunoMusicState();
   const id = useId(), dialog = useRef<HTMLDivElement>(null);
   const { language: gameLanguage, dir: gameDir } = useJunoLanguage();
+  const isStandalone = useJunoStore(s => s.context?.mode === 'standalone');
+  const autoBrowserLabel = gameLanguage.startsWith('pt') ? 'Automático (Navegador)' : 'Automatic (Browser)';
+  const autoOptionLabel = isStandalone ? autoBrowserLabel : t('juno.settings.automatic');
+  const autoDubbingLabel = isStandalone ? autoBrowserLabel : t('juno.settings.automaticDubbing');
   useEffect(() => {
     const previous = trigger.current;
     dialog.current?.querySelector('select')?.focus();
@@ -33,12 +38,12 @@ export function JunoSettings({ onClose, trigger }: { onClose: () => void; trigge
       <fieldset><legend>{t('juno.settings.languageGroup')}</legend>
         <label htmlFor={`${id}-language`}>{t('juno.settings.language')}</label>
         <select id={`${id}-language`} className="input-standard" value={p.language} onChange={event => p.setLanguage(event.target.value as 'auto' | SupportedLanguage)}>
-          <option value="auto">{t('juno.settings.automatic')}</option>
+          <option value="auto">{autoOptionLabel}</option>
           {availableLanguages.map(language => <option key={language.code} value={language.code} lang={language.code}>{language.nativeName}</option>)}
         </select>
         <label htmlFor={`${id}-dubbing`}>{t('juno.settings.dubbing')}</label>
         <select id={`${id}-dubbing`} className="input-standard" value={p.dubbingLanguage} onChange={event => p.setDubbingLanguage(event.target.value as 'auto' | JunoDubbingLanguage)}>
-          <option value="auto">{t('juno.settings.automaticDubbing')}</option>
+          <option value="auto">{autoDubbingLabel}</option>
           {(Object.keys(JUNO_DUBBINGS) as JunoDubbingLanguage[]).map(language => <option key={language} value={language} lang={JUNO_DUBBINGS[language].languageCode}>{supportedLanguages.find(entry => entry.code === JUNO_DUBBINGS[language].languageCode)?.nativeName}</option>)}
         </select>
       </fieldset>

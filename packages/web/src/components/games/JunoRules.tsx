@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JUNO_BASE_XP, JUNO_TURN_MS, type JunoCard as Card, type JunoView } from '@juno/engine';
 import { useFormatters } from '../../i18n/formatters';
+import { useJunoStore } from '../../stores/junoStore';
 import { JunoCard } from './JunoCard';
 import { JUNO_ASSETS } from './junoAssets';
 
@@ -36,6 +37,7 @@ interface Props {
 /** Public teaching material only: examples never read the current hand or send moves. */
 export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika, supportsGalinhauves }: Props) {
   const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
+  const supportsRanking = useJunoStore(s => s.context?.capabilities.ranking ?? false);
   const id = useId(), details = useRef<HTMLDetailsElement>(null), trigger = useRef<HTMLElement>(null);
   const scroll = useRef<HTMLDivElement>(null), headings = useRef<Partial<Record<Section, HTMLHeadingElement | null>>>({});
   const [open, setOpen] = useState(false);
@@ -173,12 +175,12 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
               </figure>}
             </> : <p className="juno-guide-note">{t('juno.guide.memory.disabled')}</p>}
           </section>}
-           <section aria-labelledby={`${id}-score`}>{heading('score')}<p>{t(duos ? 'juno.guide.duos.winner' : stacking ? 'juno.guide.score.rankingStacking' : 'juno.guide.score.ranking')}</p>
+           {supportsRanking && <section aria-labelledby={`${id}-score`}>{heading('score')}<p>{t(duos ? 'juno.guide.duos.winner' : stacking ? 'juno.guide.score.rankingStacking' : 'juno.guide.score.ranking')}</p>
              <table className="juno-guide-xp"><thead><tr><th scope="col">{t('juno.rank')}</th><th scope="col">{t('juno.guide.score.award')}</th></tr></thead>
                <tbody>{(duos ? [1, 2] as const : [1, 2, 3, 4, 5, 6] as const).map(place => <tr key={place}><th scope="row">{formatNumber(place)}</th><td>{t('juno.xpEarned', { xp: formatNumber(JUNO_BASE_XP[place]) })}</td></tr>)}</tbody>
              </table><p>{t(duos ? 'juno.guide.duos.ranking' : 'juno.guide.score.ties')}</p>{!duos && <p>{t('juno.guide.score.dynamic')}</p>}
             {stacking && <p className="juno-guide-note">{t('juno.guide.score.stackingWin')}</p>}<p>{t('juno.guide.score.practice')}</p><p>{t('juno.guide.score.pending')}</p>
-          </section>
+          </section>}
           <section aria-labelledby={`${id}-table`}>{heading('table')}
             <p>{t('juno.guide.table.seats')}</p><p>{t('juno.guide.table.leave')}</p><p>{t('juno.guide.table.deck')}</p><p>{t('juno.guide.table.connection')}</p><p>{t('juno.guide.table.expiry')}</p>
           </section>

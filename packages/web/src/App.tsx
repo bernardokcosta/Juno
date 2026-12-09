@@ -70,11 +70,13 @@ export function App() {
     };
   }, [embedded]);
 
-  // Standalone language init
+  // Standalone language init + preference sync
+  const preferredLang = useJunoPreferences((s) => s.language);
   useEffect(() => {
     if (embedded) return;
-    void i18n.changeLanguage(normalizeLanguage(navigator.language));
-  }, [embedded]);
+    const targetLang = preferredLang === 'auto' ? normalizeLanguage(navigator.language) : preferredLang;
+    void i18n.changeLanguage(targetLang);
+  }, [embedded, preferredLang]);
 
   const leaveStandalone = useCallback((notice?: string) => {
     setStandaloneTransport((prev) => {
