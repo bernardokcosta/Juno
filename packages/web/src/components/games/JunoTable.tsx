@@ -56,7 +56,7 @@ function JunoTableContent() {
       <div className="juno-header-brand"><img className="juno-header-logo" src={JUNO_ASSETS.logo} alt={t('juno.name')} />
         {game?.practice && <span className="juno-practice" title={t('juno.practiceHint')}>{t('juno.practice')}</span>}</div>
       <div className="juno-header-actions">
-        {isStandalone && roomCode && <button type="button" className="glass inline-flex items-center gap-1.5 rounded-full px-3 h-9 text-xs font-semibold text-white hover:bg-white/15 transition-colors"
+        {isStandalone && roomCode && <button type="button" className="inline-flex items-center gap-1.5 rounded-full px-3 h-9 text-xs font-semibold text-white bg-[#0b1024]/85 hover:bg-[#171f42]/95 border border-white/25 hover:border-white/50 shadow-md backdrop-blur-md transition-colors"
           aria-label={codeCopied ? 'Copied!' : `Copy room code ${roomCode}`}
           title={codeCopied ? 'Link copiado!' : 'Copiar link da sala'}
           onClick={copyRoomCode}>
