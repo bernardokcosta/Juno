@@ -1,0 +1,46 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build server plugin and web client
+        run: pnpm build
+
+      - name: Pack Veyvox plugin tarball
+        run: node scripts/pack-plugin.mjs
+
+      - name: Upload plugin bundle to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/juno-plugin-*.tar.gz
+          generate_release_notes: true
