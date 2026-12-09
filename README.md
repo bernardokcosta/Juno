@@ -1,5 +1,10 @@
 # Juno
 
+[![CI](https://github.com/bernardokcosta/Juno/actions/workflows/ci.yml/badge.svg)](https://github.com/bernardokcosta/Juno/actions/workflows/ci.yml)
+[![Pages](https://github.com/bernardokcosta/Juno/actions/workflows/pages.yml/badge.svg)](https://bernardokcosta.github.io/Juno/)
+[![Release](https://img.shields.io/github/v/release/bernardokcosta/Juno?color=7c6cf6)](https://github.com/bernardokcosta/Juno/releases)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](./LICENSE)
+
 **Juno** is a fast-paced, social card game built as a plugin for [Veyvox](https://github.com/bernardokcosta/veyvox) and playable standalone in the browser via GitHub Pages.
 
 Play classic 108-card rounds or turn on six chaotic special cards, team up in 2v2 Duos, stack `+2`/`+4` penalties, practice with bots, and climb your Space XP leaderboard.
