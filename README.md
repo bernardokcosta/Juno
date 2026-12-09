@@ -72,6 +72,21 @@ pnpm pack:plugin
 
 ---
 
+## Disclaimer
+
+Juno is an independent card game project. It is not affiliated with, endorsed by, sponsored by, or associated with Mattel, Inc. or its UNO® brand.
+
+UNO® is a trademark of its respective owner. Any reference to third-party trademarks is for identification purposes only.
+
+---
+
+## Privacy & Security
+
+- See [PRIVACY.md](./PRIVACY.md) for how data is handled in both self-hosted Veyvox mode and standalone GitHub Pages mode.
+- See [SECURITY.md](./SECURITY.md) for supported versions and how to report security vulnerabilities.
+
+---
+
 ## License
 
 Juno is free software licensed under the **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**. See [LICENSE](./LICENSE) for the full text.
