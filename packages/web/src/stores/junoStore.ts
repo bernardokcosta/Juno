@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { JunoColor, JunoCommand, JunoMode, JunoRankingPage, JunoSnapshot } from '@juno/engine';
-import type { JunoHostContextState, JunoTransport } from '../transport/types';
+import { TransportError, type JunoHostContextState, type JunoTransport } from '../transport/types';
 import type { JunoSoundCue } from '../components/games/junoSoundCues';
 
 export interface JunoTarget {
@@ -139,7 +139,18 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
         } else {
           set({ observedAt: Date.now(), loading: false, stale: false, error: null });
         }
+        if (transport.mode === 'veyvox' && next.game === null) {
+          transport.leaveRoom();
+        }
       } catch (err) {
+        if (
+          transport.mode === 'veyvox' &&
+          err instanceof TransportError &&
+          (err.code === 'game_room_not_found' || err.status === 404)
+        ) {
+          transport.leaveRoom();
+          return;
+        }
         set({ error: err, loading: false, stale: true });
       } finally {
         inFlightLoad = null;
@@ -168,7 +179,19 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
     try {
       const next = await transport.sendCommand(cmd, FULL_CAPABILITY_QUERY);
       set({ snapshot: next, observedAt: Date.now(), pending: false, stale: false, error: null });
+      if (transport.mode === 'veyvox' && (cmd.type === 'leave' || next.game === null)) {
+        transport.leaveRoom();
+      }
     } catch (err) {
+      if (
+        transport.mode === 'veyvox' &&
+        err instanceof TransportError &&
+        (err.code === 'game_room_not_found' || err.status === 404)
+      ) {
+        set({ pending: false, error: null });
+        transport.leaveRoom();
+        return;
+      }
       set({ pending: false, error: err });
       void get().load();
     }
