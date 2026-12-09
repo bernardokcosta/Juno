@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from './crypto.js';
 import {
   JUNO_COLORS,
   JUNO_MAX_DUO_PLAYERS,

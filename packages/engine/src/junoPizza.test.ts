@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { randomInt } from 'node:crypto';
+import { randomInt } from './crypto.js';
 import { canPlayJuno, type JunoCard } from './types.js';
 import { actInRound, createJunoDeck, JunoRooms, startRound, type JunoRound } from './junoRooms.js';
 import { chooseJunoBlindCard, chooseJunoBotAction } from './junoBot.js';
 import { redistributeJunoPizza } from './junoPizza.js';
 
-vi.mock('node:crypto', async original => ({
-  ...(await original<typeof import('node:crypto')>()),
+vi.mock('./crypto.js', async original => ({
+  ...(await original<typeof import('./crypto.js')>()),
   randomInt: vi.fn(() => 0),
 }));
 const random = vi.mocked(randomInt as (max: number) => number);

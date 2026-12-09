@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt } from './crypto.js';
 import type { JunoCard, JunoPizzaTransfer } from './types.js';
 
 /** Select from original hands, then commit once: incoming cards cannot cascade. */

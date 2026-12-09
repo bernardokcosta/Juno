@@ -35,7 +35,10 @@ export interface JunoUserProfile {
   displayName: string | null;
   avatar: string | null;
   avatarColor?: string | null;
+  isDeleted?: boolean;
 }
+
+export type User = JunoUserProfile;
 
 export interface JunoPerson {
   userId: string;

@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt } from './crypto.js';
 import { JUNO_COLORS, canPlayJuno, type JunoAction, type JunoCard, type JunoColor } from './types.js';
 
 /** Deliberately cannot receive a round, another hand, or the draw pile. */
