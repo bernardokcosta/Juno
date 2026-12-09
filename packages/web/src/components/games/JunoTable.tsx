@@ -18,7 +18,9 @@ export function JunoTable() {
 }
 function JunoTableContent() {
   const { t, i18n } = useTranslation(['voice', 'common']);
-  const { snapshot, target, connected, pending, stale, error } = useJunoStore();
+  const { snapshot, target, context: hostContext, connected, pending, stale, error } = useJunoStore();
+  const supportsRanking = hostContext?.capabilities.ranking ?? false;
+  const isStandalone = hostContext?.mode === 'standalone';
   const table = useRef<HTMLElement>(null);
   useJunoMusicView(table, target);
   const game = snapshot?.game;
@@ -45,7 +47,7 @@ function JunoTableContent() {
         {game?.practice && <span className="juno-practice" title={t('juno.practiceHint')}>{t('juno.practice')}</span>}</div>
       <div className="juno-header-actions">
         <JunoRules key={context} game={game ?? null} supportsMemory={snapshot?.supportsMemory} supportsIntoxicated={snapshot?.supportsIntoxicated} supportsPizza={snapshot?.supportsPizza} supportsMonarch={snapshot?.supportsMonarch} supportsZika={snapshot?.supportsZika} supportsGalinhauves={snapshot?.supportsGalinhauves} />
-        {!rankingOpen && game && game.phase !== 'lobby' && <button type="button" className="juno-icon-button glass" aria-label={t('juno.rankingTitle')} title={t('juno.rankingTitle')} onClick={() => setRankingContext(context)}>
+        {supportsRanking && !rankingOpen && game && game.phase !== 'lobby' && <button type="button" className="juno-icon-button glass" aria-label={t('juno.rankingTitle')} title={t('juno.rankingTitle')} onClick={() => setRankingContext(context)}>
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20V12h4v8m2 0V4h4v16m2 0v-8h4v8M3 20h18" /></svg></button>}
         <button ref={settingsTrigger} type="button" className="juno-icon-button juno-settings-button glass" aria-label={t('juno.settings.title')} title={t('juno.settings.title')} onClick={() => setSettingsTarget(target)}>
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M10 3h4l.6 2.4 1.5 .9 2.4 -.7 2 3.5 -1.8 1.7v2.4l1.8 1.7 -2 3.5 -2.4 -.7 -1.5 .9L14 21h-4l-.6 -2.4 -1.5 -.9 -2.4 .7 -2 -3.5 1.8 -1.7v-2.4l-1.8 -1.7 2 -3.5 2.4 .7 1.5 -.9L10 3Z" /><circle cx="12" cy="12" r="3" /></svg>
@@ -54,8 +56,8 @@ function JunoTableContent() {
           if (!leave && leaveContext && game && snapshot) setLeave({ context: leaveContext, gameId: game.id, revision: snapshot.revision });
         }}>
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M10 4H4v16h6m4-12 4 4-4 4m-6-4h12" /></svg></button>}
-        <button type="button" className="juno-icon-button glass" aria-label={t('juno.mosaic')} title={t('juno.mosaic')} onClick={() => useJunoStore.getState().setOpen(false)}>
-          <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg></button>
+        {!isStandalone && <button type="button" className="juno-icon-button glass" aria-label={t('juno.mosaic')} title={t('juno.mosaic')} onClick={() => useJunoStore.getState().setOpen(false)}>
+          <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg></button>}
       </div>
     </header>
     {!!target && settingsTarget === target && <JunoSettings trigger={settingsTrigger} onClose={() => setSettingsTarget(null)} />}
