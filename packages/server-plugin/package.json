@@ -1,0 +1,21 @@
+{
+  "name": "@juno/server-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=node --target=node22 --outfile=dist/server.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@juno/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.4"
+  }
+}
