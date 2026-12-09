@@ -46,7 +46,7 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
         : <div className="juno-seat-empty" key={i} aria-label={t('juno.emptySeat')}><span aria-hidden="true">＋</span></div>)}
     </div>}
     {game && options && game.phase === 'lobby' && snapshot?.supportsOptions === true && <>
-      <button type="button" className="juno-secondary juno-options-toggle" disabled={disabled} onClick={() => setOptionsOpen(true)}>{t('juno.options.title')}</button>
+      {supportsRanking && <button type="button" className="juno-secondary juno-options-toggle" disabled={disabled} onClick={() => setOptionsOpen(true)}>{t('juno.options.title')}</button>}
       <Modal isOpen={optionsOpen} onClose={() => setOptionsOpen(false)} maxWidth="max-w-md" mobileStyle="sheet">
         <div className="juno-options" role="dialog" aria-modal="true" aria-label={t('juno.options.title')}>
           <h2>{t('juno.options.title')}</h2>
@@ -75,7 +75,11 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
         : target?.userId === game.hostId ? <button type="button" className="juno-primary" disabled={disabled || game.players.length < 2 || (isDuo && game.players.length !== JUNO_MAX_DUO_PLAYERS)} onClick={() => void command({ type: 'start' })}>{t('juno.start')}</button>
           : !isPlayer ? <button type="button" className="juno-primary" disabled={disabled || game.players.length >= maxSeats} onClick={() => void command({ type: 'join' })}>{game.players.length >= maxSeats ? t('juno.full') : t('juno.join')}</button>
             : <p role="status">{t('juno.waitingHost')}</p>}
-      {supportsRanking && <button type="button" className="juno-secondary" onClick={onRanking}>{t('juno.rankingTitle')}</button>}
+      {supportsRanking
+        ? <button type="button" className="juno-secondary" onClick={onRanking}>{t('juno.rankingTitle')}</button>
+        : game && options && game.phase === 'lobby' && snapshot?.supportsOptions === true && (
+          <button type="button" className="juno-secondary" disabled={disabled} onClick={() => setOptionsOpen(true)}>{t('juno.options.title')}</button>
+        )}
     </div>
     {game && <p className="sr-only">{t('juno.seats', { occupied: game.players.length, max: maxSeats })}</p>}
     <div className="juno-lobby-cards" aria-hidden="true"><JunoCard card={{ id: 'decoration', color: 'coral', face: '5' }} />
