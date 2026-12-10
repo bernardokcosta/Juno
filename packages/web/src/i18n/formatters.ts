@@ -9,7 +9,7 @@ export function useFormatters() {
     const pf = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
     return {
       formatNumber: (value: number) => nf.format(value),
-      formatPercent: (value: number) => pf.format(value),
+      formatPercent: (value: number) => pf.format(value / 100),
       formatDuration: (seconds: number) => {
         const s = Math.max(0, Math.ceil(seconds));
         const mins = Math.floor(s / 60);
