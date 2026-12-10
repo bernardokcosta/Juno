@@ -1,7 +1,9 @@
 import {
+  JUNO_ABSOLUTE_MAX_DECK_SIZE,
   JUNO_COLORS,
-  JUNO_MAX_DECK_SIZE,
   JUNO_MAX_DUO_PLAYERS,
+  JUNO_MAX_SPECIAL_CARD_COPIES,
+  JUNO_SPECIAL_FACES,
   JunoError,
   JunoRooms,
   applyDuoResults,
@@ -14,6 +16,8 @@ import {
   type JunoScoreboard,
   type JunoSettlement,
   type JunoSnapshot,
+  type JunoSpecialCounts,
+  type JunoSpecialFace,
 } from '@juno/engine';
 import type {
   GameHostContext,
@@ -56,6 +60,7 @@ const ALLOWED_COMMAND_KEYS = new Set([
   'color',
   'announce',
   'specials',
+  'specialCounts',
   'stacking',
   'mode',
   'botId',
@@ -161,9 +166,10 @@ function parseRoomCommand(body: unknown): JunoRoomCommand {
       };
     case 'options': {
       const hasSpecials = body.specials !== undefined;
+      const hasSpecialCounts = body.specialCounts !== undefined;
       const hasStacking = body.stacking !== undefined;
       const hasMode = body.mode !== undefined;
-      if (!hasSpecials && !hasStacking && !hasMode) {
+      if (!hasSpecials && !hasSpecialCounts && !hasStacking && !hasMode) {
         throw new JunoError('invalid_body', 400);
       }
       if (hasSpecials && typeof body.specials !== 'boolean') throw new JunoError('invalid_body', 400);
@@ -171,9 +177,29 @@ function parseRoomCommand(body: unknown): JunoRoomCommand {
       if (hasMode && body.mode !== 'single' && body.mode !== 'duo') {
         throw new JunoError('invalid_body', 400);
       }
+      let specialCounts: Partial<JunoSpecialCounts> | undefined;
+      if (hasSpecialCounts) {
+        if (!isPlainObject(body.specialCounts)) throw new JunoError('invalid_body', 400);
+        const entries = Object.entries(body.specialCounts);
+        if (entries.length === 0) throw new JunoError('invalid_body', 400);
+        specialCounts = {};
+        for (const [key, value] of entries) {
+          if (
+            !(JUNO_SPECIAL_FACES as readonly string[]).includes(key) ||
+            typeof value !== 'number' ||
+            !Number.isInteger(value) ||
+            value < 0 ||
+            value > JUNO_MAX_SPECIAL_CARD_COPIES
+          ) {
+            throw new JunoError('invalid_body', 400);
+          }
+          specialCounts[key as JunoSpecialFace] = value;
+        }
+      }
       return {
         type: 'options',
         ...(hasSpecials ? { specials: body.specials as boolean } : {}),
+        ...(specialCounts ? { specialCounts } : {}),
         ...(hasStacking ? { stacking: body.stacking as boolean } : {}),
         ...(hasMode ? { mode: body.mode as JunoMode } : {}),
         ...base,
@@ -241,7 +267,7 @@ function validateAndComputeSettlement(input: JunoSettlement) {
     }
     completed.push(row.cardCount);
   }
-  if (completed.reduce((sum, count) => sum + count, 0) > JUNO_MAX_DECK_SIZE) {
+  if (completed.reduce((sum, count) => sum + count, 0) > JUNO_ABSOLUTE_MAX_DECK_SIZE) {
     throw new Error('Invalid Juno settlement');
   }
   if (completed.filter(count => count === 0).length !== 1) {
@@ -285,7 +311,7 @@ function validateAndComputeSettlement(input: JunoSettlement) {
       row.outcome !== proposed.outcome ||
       (row.team ?? null) !== (proposed.team ?? null) ||
       (row.cardCount !== null &&
-        (!Number.isInteger(row.cardCount) || row.cardCount < 0 || row.cardCount > JUNO_MAX_DECK_SIZE))
+        (!Number.isInteger(row.cardCount) || row.cardCount < 0 || row.cardCount > JUNO_ABSOLUTE_MAX_DECK_SIZE))
     ) {
       throw new Error('Invalid Juno award');
     }

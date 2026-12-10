@@ -34,7 +34,11 @@ export function JunoSettings({ onClose, trigger }: { onClose: () => void; trigge
   return <Modal isOpen onClose={onClose} maxWidth="max-w-md" mobileStyle="sheet">
     <div ref={dialog} className="juno-settings" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} lang={gameLanguage} dir={gameDir} onKeyDown={keyDown}>
       <div className="juno-settings-heading"><h2 id={`${id}-title`}>{t('juno.settings.title')}</h2>
-        <button type="button" onClick={onClose} className="juno-settings-close" aria-label={t('common:actions.close')}>×</button></div>
+        <button type="button" onClick={onClose} className="juno-settings-close" aria-label={t('common:actions.close')}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button></div>
       <fieldset><legend>{t('juno.settings.languageGroup')}</legend>
         <label htmlFor={`${id}-language`}>{t('juno.settings.language')}</label>
         <select id={`${id}-language`} className="input-standard" value={p.language} onChange={event => p.setLanguage(event.target.value as 'auto' | SupportedLanguage)}>

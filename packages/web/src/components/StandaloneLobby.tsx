@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { availableLanguages, getLanguageDirection, normalizeLanguage, type SupportedLanguage } from '../i18n/languages';
 import { useJunoPreferences } from '../stores/junoPreferences';
 import { JUNO_ASSETS } from './games/junoAssets';
+import { JunoBackdrop } from './games/JunoBackdrop';
 import { normalizeRoomCode } from '../transport/standaloneP2P';
 
 interface StandaloneLobbyProps {
@@ -96,18 +97,15 @@ export function StandaloneLobby({
     <div
       lang={effectiveLang}
       dir={dir}
-      className="relative flex h-full w-full items-center justify-center overflow-auto p-6"
-      style={{
-        backgroundImage: `radial-gradient(circle at 50% 25%, rgba(124,108,246,0.28), rgba(9,8,20,0.92)), url(${JUNO_ASSETS.background})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
+      className="relative flex h-full w-full items-center justify-center overflow-auto bg-[#060a27] px-4 pt-16 pb-6 sm:p-6"
     >
+      <JunoBackdrop variant="lobby" />
+
       {/* Top-right language selector */}
-      <div className="absolute top-4 right-4 z-10 w-52">
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-40 sm:w-52">
         <select
           aria-label={copy.languageLabel}
-          className="input-standard glass !py-2 !text-xs"
+          className="input-standard glass !py-2 !pl-3 !pr-8 !text-xs !leading-none !rounded-xl"
           value={languagePref}
           onChange={(e) => setLanguage(e.target.value as 'auto' | SupportedLanguage)}
         >
@@ -120,9 +118,9 @@ export function StandaloneLobby({
         </select>
       </div>
 
-      <div className="glass w-full max-w-md rounded-3xl p-7 shadow-2xl">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <img src={JUNO_ASSETS.logo} alt="Juno" className="h-14 w-auto drop-shadow-lg" />
+      <div className="glass relative z-10 w-full max-w-md rounded-3xl p-5 sm:p-7 shadow-2xl">
+        <div className="mb-5 sm:mb-6 flex flex-col items-center text-center">
+          <img src={JUNO_ASSETS.logo} alt="Juno" className="h-12 sm:h-14 w-auto drop-shadow-lg" />
         </div>
 
         {disconnectNotice && (
@@ -155,7 +153,7 @@ export function StandaloneLobby({
             type="button"
             disabled={connecting}
             onClick={() => onCreateRoom(name.trim() || 'Host')}
-            className="w-full rounded-xl bg-accent-primary px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-primary/25 transition hover:brightness-110 disabled:opacity-50"
+            className="w-full min-h-[46px] rounded-xl bg-accent-primary px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-primary/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
           >
             {connecting ? copy.connecting : copy.createRoom}
           </button>
@@ -179,12 +177,12 @@ export function StandaloneLobby({
               value={roomCode}
               onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
               placeholder={copy.codePlaceholder}
-              className="input-standard flex-1 text-center font-mono uppercase tracking-widest placeholder:text-white/35"
+              className="input-standard min-h-[46px] flex-1 text-center font-mono uppercase tracking-widest placeholder:text-white/35"
             />
             <button
               type="submit"
               disabled={connecting || normalized.length < 4}
-              className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/25 disabled:opacity-40"
+              className="min-h-[46px] shrink-0 rounded-xl bg-white/15 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/25 active:scale-[0.98] disabled:opacity-40"
             >
               {copy.join}
             </button>

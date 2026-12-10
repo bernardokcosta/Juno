@@ -6,8 +6,33 @@ export type JunoFace =
   | 'skip' | 'reverse' | 'draw2' | 'wild' | 'draw4'
   | 'memory' | 'intoxicated' | 'pizza' | 'monarch' | 'zika' | 'galinhauves';
 
+export const JUNO_SPECIAL_FACES = [
+  'memory',
+  'intoxicated',
+  'pizza',
+  'monarch',
+  'zika',
+  'galinhauves',
+] as const;
+export type JunoSpecialFace = (typeof JUNO_SPECIAL_FACES)[number];
+export type JunoSpecialCounts = Record<JunoSpecialFace, number>;
+
 export const JUNO_SPECIAL_CARD_COPIES = 4;
-export const JUNO_MAX_DECK_SIZE = 108 + 6 * JUNO_SPECIAL_CARD_COPIES;
+export const JUNO_MAX_SPECIAL_CARD_COPIES = 8;
+export const JUNO_MAX_DECK_SIZE = 108 + JUNO_SPECIAL_FACES.length * JUNO_SPECIAL_CARD_COPIES;
+export const JUNO_ABSOLUTE_MAX_DECK_SIZE = 108 + JUNO_SPECIAL_FACES.length * JUNO_MAX_SPECIAL_CARD_COPIES;
+
+export function defaultJunoSpecialCounts(enabled = true): JunoSpecialCounts {
+  const count = enabled ? JUNO_SPECIAL_CARD_COPIES : 0;
+  return {
+    memory: count,
+    intoxicated: count,
+    pizza: count,
+    monarch: count,
+    zika: count,
+    galinhauves: count,
+  };
+}
 export const JUNO_PIZZA_MS = 5_000;
 export const JUNO_TURN_MS = 45_000;
 export const JUNO_REPORT_MS = 10_000;
@@ -122,7 +147,13 @@ export type JunoAction =
   | { type: 'join' | 'start' | 'rematch' | 'draw' | 'pass' | 'announce' | 'addBot' }
   | { type: 'leave' }
   | { type: 'removeBot'; botId: string }
-  | { type: 'options'; specials?: boolean; stacking?: boolean; mode?: JunoMode }
+  | {
+      type: 'options';
+      specials?: boolean;
+      specialCounts?: Partial<JunoSpecialCounts>;
+      stacking?: boolean;
+      mode?: JunoMode;
+    }
   | { type: 'report'; targetUserId: string; opportunityId: string }
   | { type: 'play'; cardId: string; color?: JunoColor; targetUserId?: string; announce?: boolean };
 
@@ -161,7 +192,12 @@ export interface JunoView {
   id: string;
   phase: 'lobby' | 'playing' | 'finished';
   hostId: string;
-  options: { specials: boolean; stacking: boolean; mode: JunoMode };
+  options: {
+    specials: boolean;
+    specialCounts?: JunoSpecialCounts;
+    stacking: boolean;
+    mode: JunoMode;
+  };
   mode: JunoMode;
   teams: { a: string[]; b: string[] } | null;
   players: (JunoPerson & {

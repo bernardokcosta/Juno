@@ -60,6 +60,9 @@ export function JunoMatch() {
   const canPlay = (card: Card) => myTurn && !!game.topCard && !!game.color
     && (!game.drawnCardId || game.drawnCardId === card.id)
     && ((card.egg === 'heavy' && game.stackDraw === 0) || canPlayJuno(card, game.hand, game.topCard, game.color, game.stackDraw));
+  const hasPlayableCard = !blind && myTurn && game.hand.some(card => canPlay(card));
+  const mustDraw = isPlayer && myTurn && !blind && !game.drawnCardId && !hasPlayableCard;
+  const handDensityClass = handCount >= 11 ? ' juno-hand-dense' : handCount >= 7 ? ' juno-hand-crowded' : '';
   const play = (card: Card, color?: JunoColor, targetUserId?: string) => {
     void command({ type: 'play', cardId: card.id, ...(color ? { color } : {}), ...(targetUserId ? { targetUserId } : {}), announce: sayJuno });
     setColorChoice(null); setMonarchChoice(null); setMonarchHoverTarget(null);
@@ -122,7 +125,7 @@ export function JunoMatch() {
         <div className="juno-pile"><div className={`juno-discard${blind ? ' juno-memory-pile' : ''}`} aria-label={blind ? t('juno.memory.hiddenPile') : game.topCard ? cardLabel(game.topCard) : undefined}>
           {blind ? <span className="juno-hidden-face" aria-hidden="true" /> : <JunoCard card={game.topCard ?? undefined} />}
         </div><span>{t('juno.discardPile')}</span></div>
-        <div className="juno-pile">{isPlayer ? <button type="button" className="juno-draw-art" aria-label={t('juno.drawPile')}
+        <div className="juno-pile">{isPlayer ? <button type="button" className={`juno-draw-art${mustDraw ? ' juno-draw-suggested' : ''}`} aria-label={t('juno.drawPile')}
           disabled={disabled || !myTurn || blind || !!game.drawnCardId} onClick={() => void command({ type: 'draw' })}><JunoCard back /></button>
           : <div className="juno-draw-art"><JunoCard back /></div>}<span>{t('juno.drawPile')}</span></div>
       </div><div className="juno-table-info">
@@ -136,7 +139,7 @@ export function JunoMatch() {
     </div>
     {!resolving && <div className="sr-only" role="status" aria-live="polite">{myTurn ? t('juno.yourTurn') : t('juno.theirTurn', { name: current?.name ?? '' })}</div>}
     {isPlayer ? <>
-      <div className={`juno-hand${monarchPulse ? ' juno-hand-monarch-swapped' : ''}`} role="group" aria-label={t('juno.yourHand')} aria-describedby={blind ? `${reportDescriptionId}-memory` : intoxicated ? `${reportDescriptionId}-intoxicated` : undefined}>
+      <div className={`juno-hand${handDensityClass}${monarchPulse ? ' juno-hand-monarch-swapped' : ''}`} role="group" aria-label={t('juno.yourHand')} aria-describedby={blind ? `${reportDescriptionId}-memory` : intoxicated ? `${reportDescriptionId}-intoxicated` : undefined}>
         {blind ? (game.maskedHand ?? []).map((slot, index) => <button key={slot.id} type="button" className="juno-hand-card juno-hidden-card"
           disabled={disabled || !myTurn} aria-label={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })} title={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })}
           onClick={() => void command({ type: 'play', cardId: slot.id, announce: sayJuno })}><span className="juno-hidden-face" aria-hidden="true" /></button>)
@@ -172,7 +175,8 @@ export function JunoMatch() {
     <div className="juno-hand-actions"><div className="juno-local-player">{seat('bottom')}</div>
       {isPlayer && <>
         {game.drawnCardId && !blind && <button type="button" className="juno-text-button juno-pass" aria-label={t('juno.pass')} title={t('juno.pass')} disabled={disabled || !myTurn} onClick={() => void command({ type: 'pass' })}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 5 7 7-7 7m7-14 7 7-7 7" /></svg></button>}
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m5 5 7 7-7 7m7-14 7 7-7 7" /></svg>
+          <span className="juno-pass-label">{t('juno.pass')}</span></button>}
         <button type="button" className={`juno-announce${sayJuno ? ' juno-announce-ready' : ''}`} aria-label={t('juno.sayJuno')} title={t('juno.sayJuno')}
           aria-pressed={sayJuno} disabled={disabled || !myTurn || handCount !== 2 || game.supportsAnnounce && sayJuno}
           onClick={() => { if (game.supportsAnnounce) void command({ type: 'announce' }); else setAnnounceRevision(sayJuno ? null : revision); }}><img src={JUNO_ASSETS.logo} alt="" aria-hidden="true" /></button>

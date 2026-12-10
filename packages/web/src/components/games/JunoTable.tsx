@@ -11,6 +11,7 @@ import { JunoLocale, useJunoLanguage } from './JunoLocale';
 import { useJunoMusicView } from './JunoMusic';
 import { JunoSettings } from './JunoSettings';
 import { JunoRules } from './JunoRules';
+import { JunoBackdrop } from './JunoBackdrop';
 import './juno.css';
 
 export function JunoTable() {
@@ -45,6 +46,8 @@ function JunoTableContent() {
   };
   const rankingOpen = !!target && rankingContext === context;
   const { language: gameLanguage, dir: gameDir } = useJunoLanguage();
+  const isMemoryBlinded = isPlayer && game?.phase === 'playing' && game.memoryCurse?.targetUserId === target?.userId;
+  const backdropColor = game?.phase === 'playing' && !isMemoryBlinded ? game.color : null;
   return <section ref={table} className="juno-table" aria-label={t('juno.name')} lang={gameLanguage} dir={gameDir}
     onClickCapture={event => {
       if (!(event.target instanceof Element)) return;
@@ -52,11 +55,12 @@ function JunoTableContent() {
       if (!control || control.matches(':disabled,[aria-disabled="true"]')) return;
       useJunoStore.getState().playFeedback?.(control.classList.contains('juno-hand-card') ? 'select' : 'button');
     }}>
+    <JunoBackdrop activeColor={backdropColor} variant="table" />
     <header className="juno-header">
       <div className="juno-header-brand"><img className="juno-header-logo" src={JUNO_ASSETS.logo} alt={t('juno.name')} />
         {game?.practice && <span className="juno-practice" title={t('juno.practiceHint')}>{t('juno.practice')}</span>}</div>
       <div className="juno-header-actions">
-        {isStandalone && roomCode && <button type="button" className="inline-flex items-center gap-1.5 rounded-full px-3 h-9 text-xs font-semibold text-white bg-[#0b1024]/85 hover:bg-[#171f42]/95 border border-white/25 hover:border-white/50 shadow-md backdrop-blur-md transition-colors"
+        {isStandalone && roomCode && <button type="button" className="juno-room-code-btn inline-flex items-center gap-1.5 rounded-full px-3 h-9 text-xs font-semibold text-white bg-[#0b1024]/85 hover:bg-[#171f42]/95 border border-white/25 hover:border-white/50 shadow-md backdrop-blur-md transition-colors"
           aria-label={codeCopied ? 'Copied!' : `Copy room code ${roomCode}`}
           title={codeCopied ? 'Link copiado!' : 'Copiar link da sala'}
           onClick={copyRoomCode}>
@@ -85,17 +89,19 @@ function JunoTableContent() {
     {!connected && <p className="juno-notice" role="status">{t('juno.reconnecting')}</p>}
     {!!error && <div className="juno-error" role="alert"><span>{describeError(error, i18n)}</span>
       <button type="button" className="juno-text-button" onClick={() => void useJunoStore.getState().load()}>{t('common:actions.retry')}</button></div>}
-    {leave && leave.context === leaveContext && <div className="juno-notice glass" role="group" aria-label={t('juno.leaveConfirm')}
+    {leave && leave.context === leaveContext && <div className="juno-notice juno-leave-bar glass" role="group" aria-label={t('juno.leaveConfirm')}
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); setLeave(null); leaveTrigger.current?.focus(); } }}>
-      <span>{t('juno.leaveConfirm')}</span>
-      <button type="button" className="juno-text-button" disabled={!connected || pending || stale} onClick={() => {
-        const current = useJunoStore.getState();
-        if (current.target === target && current.snapshot?.game?.id === leave.gameId
-          && current.snapshot.game.players.some(player => player.userId === target?.userId)) {
-          void current.command({ type: 'leave', gameId: leave.gameId, revision: leave.revision });
-        }
-      }}>{t('juno.leave')}</button>
-      <button type="button" autoFocus className="juno-text-button" onClick={() => { setLeave(null); leaveTrigger.current?.focus(); }}>{t('common:actions.cancel')}</button>
+      <span className="juno-notice-text">{t('juno.leaveConfirm')}</span>
+      <div className="juno-notice-actions">
+        <button type="button" className="juno-text-button juno-danger-button" disabled={!connected || pending || stale} onClick={() => {
+          const current = useJunoStore.getState();
+          if (current.target === target && current.snapshot?.game?.id === leave.gameId
+            && current.snapshot.game.players.some(player => player.userId === target?.userId)) {
+            void current.command({ type: 'leave', gameId: leave.gameId, revision: leave.revision });
+          }
+        }}>{t('juno.leave')}</button>
+        <button type="button" autoFocus className="juno-text-button" onClick={() => { setLeave(null); leaveTrigger.current?.focus(); }}>{t('common:actions.cancel')}</button>
+      </div>
     </div>}
     <div className="juno-content">{rankingOpen ? <JunoRanking key={context} onBack={() => setRankingContext(null)} />
       : !game || game.phase === 'lobby' ? <JunoLobby onRanking={() => setRankingContext(context)} />

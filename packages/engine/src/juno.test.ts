@@ -508,4 +508,80 @@ describe('Juno immutable settlement lifecycle', () => {
     expect(settle.mock.calls.at(-1)?.[0].standings).toEqual(JSON.parse(frozen));
     expect(rooms.read(roomId, 'watcher').game!.winnerId).toBe(done.winnerId);
   });
+
+  it('supports configuring per-card special counts with default 4 each', () => {
+    const customDeck = createJunoDeck(true, true, true, true, true, true, true, {
+      memory: 0,
+      intoxicated: 2,
+      pizza: 6,
+      monarch: 1,
+      zika: 8,
+      galinhauves: 0,
+    });
+    expect(customDeck.filter(c => c.face === 'memory')).toHaveLength(0);
+    expect(customDeck.filter(c => c.face === 'intoxicated')).toHaveLength(2);
+    expect(customDeck.filter(c => c.face === 'pizza')).toHaveLength(6);
+    expect(customDeck.filter(c => c.face === 'monarch')).toHaveLength(1);
+    expect(customDeck.filter(c => c.face === 'zika')).toHaveLength(8);
+    expect(customDeck.filter(c => c.face === 'galinhauves')).toHaveLength(0);
+    expect(customDeck).toHaveLength(108 + 2 + 6 + 1 + 8);
+
+    const rooms = new JunoRooms({
+      present: () => true,
+      changed: () => {},
+    });
+    const { roomId } = rooms.createRoom('voice', { userId: 'a', name: 'Alice' });
+    const send = (id: string, action: JunoAction) => {
+      const view = rooms.read(roomId, id);
+      return rooms.command(roomId, { userId: id, name: id }, {
+        ...action,
+        gameId: view.game!.id,
+        revision: view.revision,
+      });
+    };
+    const created = rooms.read(roomId, 'a');
+    expect(created.game?.options.specials).toBe(true);
+    expect(created.game?.options.specialCounts).toEqual({
+      memory: 4,
+      intoxicated: 4,
+      pizza: 4,
+      monarch: 4,
+      zika: 4,
+      galinhauves: 4,
+    });
+
+    const updated = send('a', { type: 'options', specialCounts: { memory: 0, zika: 6 } });
+    expect(updated.game?.options.specials).toBe(true);
+    expect(updated.game?.options.specialCounts).toEqual({
+      memory: 0,
+      intoxicated: 4,
+      pizza: 4,
+      monarch: 4,
+      zika: 6,
+      galinhauves: 4,
+    });
+
+    // Rejects out-of-range counts
+    expect(() => send('a', { type: 'options', specialCounts: { zika: 9 } })).toThrow('juno_invalid_move');
+    expect(() => send('a', { type: 'options', specialCounts: { zika: -1 } })).toThrow('juno_invalid_move');
+
+    // Setting all special counts to 0 automatically turns specials off
+    const allZero = send('a', {
+      type: 'options',
+      specialCounts: { memory: 0, intoxicated: 0, pizza: 0, monarch: 0, zika: 0, galinhauves: 0 },
+    });
+    expect(allZero.game?.options.specials).toBe(false);
+
+    // Turning specials back on restores default 4 of each
+    const restored = send('a', { type: 'options', specials: true });
+    expect(restored.game?.options.specials).toBe(true);
+    expect(restored.game?.options.specialCounts).toEqual({
+      memory: 4,
+      intoxicated: 4,
+      pizza: 4,
+      monarch: 4,
+      zika: 4,
+      galinhauves: 4,
+    });
+  });
 });

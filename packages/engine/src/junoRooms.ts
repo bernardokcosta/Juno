@@ -3,11 +3,14 @@ import {
   JUNO_COLORS,
   JUNO_MAX_DUO_PLAYERS,
   JUNO_MAX_PLAYERS,
+  JUNO_MAX_SPECIAL_CARD_COPIES,
   JUNO_PIZZA_MS,
   JUNO_REPORT_MS,
   JUNO_SPECIAL_CARD_COPIES,
+  JUNO_SPECIAL_FACES,
   JUNO_TURN_MS,
   canPlayJuno,
+  defaultJunoSpecialCounts,
   type JunoAction,
   type JunoCard,
   type JunoColor,
@@ -19,6 +22,8 @@ import {
   type JunoScoreboard,
   type JunoSettlement,
   type JunoSnapshot,
+  type JunoSpecialCounts,
+  type JunoSpecialFace,
   type JunoView,
 } from './types.js';
 import { applyDuoResults, buildJunoStandings } from './junoStandings.js';
@@ -50,6 +55,11 @@ function shuffle<T>(cards: T[]): void {
   }
 }
 
+function clampSpecialCount(value: number | undefined): number {
+  if (value === undefined) return JUNO_SPECIAL_CARD_COPIES;
+  return Math.max(0, Math.min(JUNO_MAX_SPECIAL_CARD_COPIES, Math.floor(value)));
+}
+
 export function createJunoDeck(
   memory = false,
   intoxicated = false,
@@ -58,6 +68,7 @@ export function createJunoDeck(
   monarch = false,
   zika = false,
   galinhauves = false,
+  specialCounts?: Partial<JunoSpecialCounts>,
 ): JunoCard[] {
   const cards: JunoCard[] = [];
   const add = (color: JunoColor | null, face: JunoCard['face']) =>
@@ -74,13 +85,18 @@ export function createJunoDeck(
     add(null, 'draw4');
   }
   if (!specials) return cards;
-  for (let i = 0; i < JUNO_SPECIAL_CARD_COPIES; i++) {
-    if (memory) add(null, 'memory');
-    if (intoxicated) add(null, 'intoxicated');
-    if (pizza) add(null, 'pizza');
-    if (monarch) add(null, 'monarch');
-    if (zika) add(null, 'zika');
-    if (galinhauves) add(null, 'galinhauves');
+  const enabledByFace: Record<JunoSpecialFace, boolean> = {
+    memory,
+    intoxicated,
+    pizza,
+    monarch,
+    zika,
+    galinhauves,
+  };
+  for (const face of JUNO_SPECIAL_FACES) {
+    if (!enabledByFace[face]) continue;
+    const copies = clampSpecialCount(specialCounts?.[face]);
+    for (let i = 0; i < copies; i++) add(null, face);
   }
   return cards;
 }
@@ -175,6 +191,7 @@ export interface JunoRound {
   zikaEnabled?: boolean;
   galinhauvesEnabled?: boolean;
   specials: boolean;
+  specialCounts?: JunoSpecialCounts;
   stacking: boolean;
   stackDraw: number;
   duos: boolean;
@@ -193,8 +210,26 @@ export function startRound(
   monarch = false,
   zika = false,
   galinhauves = false,
+  specialCounts?: Partial<JunoSpecialCounts>,
 ): JunoRound {
-  const deck = createJunoDeck(memory, intoxicated, pizza, specials, monarch, zika, galinhauves);
+  const resolvedCounts: JunoSpecialCounts = {
+    memory: specials && memory ? clampSpecialCount(specialCounts?.memory) : 0,
+    intoxicated: specials && intoxicated ? clampSpecialCount(specialCounts?.intoxicated) : 0,
+    pizza: specials && pizza ? clampSpecialCount(specialCounts?.pizza) : 0,
+    monarch: specials && monarch ? clampSpecialCount(specialCounts?.monarch) : 0,
+    zika: specials && zika ? clampSpecialCount(specialCounts?.zika) : 0,
+    galinhauves: specials && galinhauves ? clampSpecialCount(specialCounts?.galinhauves) : 0,
+  };
+  const deck = createJunoDeck(
+    memory,
+    intoxicated,
+    pizza,
+    specials,
+    monarch,
+    zika,
+    galinhauves,
+    resolvedCounts,
+  );
   shuffle(deck);
   const players = people.map(person => ({ ...person, hand: deck.splice(0, 7), announced: false }));
   const first = deck.findIndex(card => /^\d$/.test(card.face));
@@ -213,13 +248,14 @@ export function startRound(
     lastMove: { type: 'start', userId: players[0]!.userId },
     blockedTurns: 0,
     reportWindows: [],
-    memoryEnabled: memory,
-    intoxicatedEnabled: intoxicated,
-    pizzaEnabled: pizza,
-    monarchEnabled: monarch,
-    zikaEnabled: zika,
-    galinhauvesEnabled: galinhauves,
-    specials,
+    memoryEnabled: resolvedCounts.memory > 0,
+    intoxicatedEnabled: resolvedCounts.intoxicated > 0,
+    pizzaEnabled: resolvedCounts.pizza > 0,
+    monarchEnabled: resolvedCounts.monarch > 0,
+    zikaEnabled: resolvedCounts.zika > 0,
+    galinhauvesEnabled: resolvedCounts.galinhauves > 0,
+    specials: specials && JUNO_SPECIAL_FACES.some(face => resolvedCounts[face] > 0),
+    specialCounts: resolvedCounts,
     stacking,
     stackDraw: 0,
     duos: duos && people.length === 4,
@@ -622,7 +658,12 @@ interface Table {
   people: JunoPerson[];
   round: JunoRound | null;
   humanSeatRevisions: Map<string, number>;
-  options: { specials: boolean; stacking: boolean; mode: JunoMode };
+  options: {
+    specials: boolean;
+    specialCounts: JunoSpecialCounts;
+    stacking: boolean;
+    mode: JunoMode;
+  };
   revision: number;
   createdAt: number;
   updatedAt: number;
@@ -981,7 +1022,12 @@ export class JunoRooms {
       people: [{ ...person }],
       round: null,
       humanSeatRevisions: new Map([[person.userId, this.revision + 1]]),
-      options: { specials: true, stacking: false, mode: 'single' },
+      options: {
+        specials: true,
+        specialCounts: defaultJunoSpecialCounts(true),
+        stacking: false,
+        mode: 'single',
+      },
       revision: 0,
       createdAt: this.now(),
       updatedAt: this.now(),
@@ -1108,8 +1154,13 @@ export class JunoRooms {
         phase: !round ? 'lobby' : round.result ? 'finished' : 'playing',
         hostId: table.hostId,
         options: round
-          ? { specials: round.specials, stacking: round.stacking, mode: round.duos ? 'duo' : 'single' }
-          : { ...table.options },
+          ? {
+              specials: round.specials,
+              ...(round.specialCounts ? { specialCounts: { ...round.specialCounts } } : {}),
+              stacking: round.stacking,
+              mode: round.duos ? 'duo' : 'single',
+            }
+          : { ...table.options, specialCounts: { ...table.options.specialCounts } },
         mode: round ? (round.duos ? 'duo' : 'single') : 'single',
         teams: round?.teams ? { a: [...round.teams.a], b: [...round.teams.b] } : null,
         players: table.people.map(person => {
@@ -1265,11 +1316,46 @@ export class JunoRooms {
     } else if (command.type === 'options') {
       if (table.hostId !== person.userId) refuse('juno_host_required');
       if (table.round) refuse('juno_in_progress');
-      if (command.specials === undefined && command.stacking === undefined && command.mode === undefined) {
+      if (
+        command.specials === undefined &&
+        command.specialCounts === undefined &&
+        command.stacking === undefined &&
+        command.mode === undefined
+      ) {
         refuse('juno_invalid_move');
       }
       if (command.mode === 'duo' && table.people.length > JUNO_MAX_DUO_PLAYERS) refuse('juno_invalid_move');
-      if (command.specials !== undefined) table.options.specials = command.specials;
+      if (command.specialCounts !== undefined) {
+        const entries = Object.entries(command.specialCounts);
+        if (entries.length === 0) refuse('juno_invalid_move');
+        for (const [key, value] of entries) {
+          if (
+            !(JUNO_SPECIAL_FACES as readonly string[]).includes(key) ||
+            typeof value !== 'number' ||
+            !Number.isInteger(value) ||
+            value < 0 ||
+            value > JUNO_MAX_SPECIAL_CARD_COPIES
+          ) {
+            refuse('juno_invalid_move');
+          }
+        }
+        for (const [key, value] of entries) {
+          table.options.specialCounts[key as JunoSpecialFace] = value as number;
+        }
+        if (command.specials === undefined) {
+          table.options.specials = JUNO_SPECIAL_FACES.some(face => table.options.specialCounts[face] > 0);
+        }
+      }
+      if (command.specials !== undefined) {
+        table.options.specials = command.specials;
+        if (
+          command.specials &&
+          command.specialCounts === undefined &&
+          !JUNO_SPECIAL_FACES.some(face => table.options.specialCounts[face] > 0)
+        ) {
+          table.options.specialCounts = defaultJunoSpecialCounts(true);
+        }
+      }
       if (command.stacking !== undefined) table.options.stacking = command.stacking;
       if (command.mode !== undefined) {
         if (table.options.mode !== command.mode) roomListChanged = true;
@@ -1385,6 +1471,7 @@ export class JunoRooms {
             monarch && specials,
             zika && specials,
             galinhauves && specials,
+            table.options.specialCounts,
           );
           table.createdAt = this.now();
           table.starters = table.people.map(p => ({
