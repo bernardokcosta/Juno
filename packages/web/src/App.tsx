@@ -61,15 +61,18 @@ export function App() {
       const { VeyvoxBridgeTransport } = await import('./transport/veyvoxBridge');
       if (cancelled) return;
       transport = new VeyvoxBridgeTransport();
-      await useJunoPreferences.getState().bindStorage(transport.storage);
+      const [ctx] = await Promise.all([
+        transport.ready(),
+        useJunoPreferences.getState().bindStorage(transport.storage),
+      ]);
       if (cancelled) return;
-      await useJunoStore.getState().initTransport(transport);
+      // Load the host's locale before mounting JunoTable so initial render is already localized.
+      await i18n.changeLanguage(normalizeLanguage(ctx.locale));
       if (cancelled) return;
-      const ctx = transport.getContext();
-      if (ctx) void i18n.changeLanguage(normalizeLanguage(ctx.locale));
       transport.onContextChanged((next) => {
         void i18n.changeLanguage(normalizeLanguage(next.locale));
       });
+      await useJunoStore.getState().initTransport(transport);
     })();
 
     // Safety-net fallback poll: only hit the network if WS invalidation has been quiet or state is stale.

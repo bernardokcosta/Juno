@@ -48,6 +48,10 @@ void i18n
     ns: ['voice', 'common'],
     defaultNS: 'voice',
     interpolation: { escapeValue: false },
+    react: {
+      bindI18n: 'languageChanged loaded',
+      bindI18nStore: 'added',
+    },
   });
 
 export default i18n;

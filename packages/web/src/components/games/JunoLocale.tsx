@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import appI18n from '../../i18n';
-import { getLanguageDirection, isSupportedLanguage, type SupportedLanguage } from '../../i18n/languages';
+import { getLanguageDirection, isSupportedLanguage, normalizeLanguage, type SupportedLanguage } from '../../i18n/languages';
 import { useJunoPreferences } from '../../stores/junoPreferences';
 
 /** Share catalogs/loading, never the application's selected language or side effects. */
 export function JunoLocale({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation('voice', { i18n: appI18n });
   const preference = useJunoPreferences(s => s.language);
-  const language = preference === 'auto' ? i18n.language : preference;
-  const scoped = useMemo(() => appI18n.cloneInstance({ lng: appI18n.language }), []);
+  const language = normalizeLanguage(preference === 'auto' ? i18n.language : preference);
+  const scoped = useMemo(() => {
+    const initialLng = appI18n.hasResourceBundle(appI18n.language, 'voice') ? appI18n.language : 'en';
+    return appI18n.cloneInstance({ lng: initialLng });
+  }, []);
   const commits = useRef(Promise.resolve());
   useEffect(() => {
     let current = true;
@@ -17,7 +20,9 @@ export function JunoLocale({ children }: { children: ReactNode }) {
     void appI18n.loadLanguages(language).catch(() => undefined).then(() => {
       if (!current) return;
       const commit = commits.current.catch(() => undefined).then(async () => {
-        if (current) await scoped.changeLanguage(language);
+        if (!current) return;
+        await scoped.changeLanguage(language);
+        scoped.emit('loaded');
       });
       commits.current = commit;
       return commit;
@@ -31,7 +36,7 @@ export function JunoLocale({ children }: { children: ReactNode }) {
 export function useJunoLanguage(): { language: SupportedLanguage; dir: 'ltr' | 'rtl' } {
   const { i18n } = useTranslation('voice', { i18n: appI18n });
   const preference = useJunoPreferences(s => s.language);
-  const raw = preference === 'auto' ? i18n.language : preference;
+  const raw = normalizeLanguage(preference === 'auto' ? i18n.language : preference);
   const language: SupportedLanguage = isSupportedLanguage(raw) ? raw : 'en';
   return { language, dir: getLanguageDirection(language) };
 }
