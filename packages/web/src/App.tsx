@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n';
 import { normalizeLanguage } from './i18n/languages';
-import { VeyvoxBridgeTransport } from './transport/veyvoxBridge';
-import {
-  StandaloneClientTransport,
-  StandaloneHostTransport,
-  normalizeRoomCode,
-} from './transport/standaloneP2P';
+import { normalizeRoomCode } from './transport/roomCode';
 import type { JunoTransport } from './transport/types';
 import { useJunoStore } from './stores/junoStore';
 import { useJunoPreferences } from './stores/junoPreferences';
-import { JunoTable } from './components/games/JunoTable';
 import { JunoSounds } from './components/games/JunoSounds';
 import { JunoMusic } from './components/games/JunoMusic';
-import { StandaloneLobby } from './components/StandaloneLobby';
+
+const StandaloneLobby = lazy(() =>
+  import('./components/StandaloneLobby').then((m) => ({ default: m.StandaloneLobby })),
+);
+const JunoTable = lazy(() =>
+  import('./components/games/JunoTable').then((m) => ({ default: m.JunoTable })),
+);
+
+const EMBEDDED_FALLBACK_POLL_MS = 15_000;
 
 function isEmbeddedInVeyvox(): boolean {
   try {
@@ -33,10 +35,16 @@ function readInitialRoomParam(): string {
   }
 }
 
+const LoadingScreen = (
+  <div className="flex h-full w-full items-center justify-center bg-[#090814] text-txt-secondary text-sm">
+    Loading Juno...
+  </div>
+);
+
 export function App() {
   const embedded = isEmbeddedInVeyvox();
-  const connected = useJunoStore(s => s.connected);
-  const context = useJunoStore(s => s.context);
+  const connected = useJunoStore((s) => s.connected);
+  const context = useJunoStore((s) => s.context);
 
   const [standaloneTransport, setStandaloneTransport] = useState<JunoTransport | null>(null);
   const [connecting, setConnecting] = useState(false);
@@ -46,10 +54,17 @@ export function App() {
   // Embedded Veyvox mode
   useEffect(() => {
     if (!embedded) return;
-    const transport = new VeyvoxBridgeTransport();
+    let cancelled = false;
+    let transport: JunoTransport | null = null;
+
     void (async () => {
+      const { VeyvoxBridgeTransport } = await import('./transport/veyvoxBridge');
+      if (cancelled) return;
+      transport = new VeyvoxBridgeTransport();
       await useJunoPreferences.getState().bindStorage(transport.storage);
+      if (cancelled) return;
       await useJunoStore.getState().initTransport(transport);
+      if (cancelled) return;
       const ctx = transport.getContext();
       if (ctx) void i18n.changeLanguage(normalizeLanguage(ctx.locale));
       transport.onContextChanged((next) => {
@@ -57,15 +72,19 @@ export function App() {
       });
     })();
 
+    // Safety-net fallback poll: only hit the network if WS invalidation has been quiet or state is stale.
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void useJunoStore.getState().load();
+      if (document.visibilityState !== 'visible') return;
+      const state = useJunoStore.getState();
+      if (state.stale || Date.now() - state.observedAt >= EMBEDDED_FALLBACK_POLL_MS) {
+        void state.load();
       }
     }, 5_000);
 
     return () => {
+      cancelled = true;
       window.clearInterval(timer);
-      transport.dispose();
+      transport?.dispose();
       useJunoStore.getState().reset();
     };
   }, [embedded]);
@@ -104,35 +123,61 @@ export function App() {
     }
   }, []);
 
-  const handleCreateRoom = useCallback((playerName: string) => {
-    const transport = new StandaloneHostTransport({
-      playerName,
-      onLeave: () => leaveStandalone(),
-    });
-    void connectStandalone(transport);
-  }, [connectStandalone, leaveStandalone]);
+  const handleCreateRoom = useCallback(
+    (playerName: string) => {
+      setConnecting(true);
+      setLobbyError(null);
+      void import('./transport/standaloneP2P')
+        .then(({ StandaloneHostTransport }) => {
+          const transport = new StandaloneHostTransport({
+            playerName,
+            onLeave: () => leaveStandalone(),
+          });
+          return connectStandalone(transport);
+        })
+        .catch((err) => {
+          setConnecting(false);
+          setLobbyError(err instanceof Error ? err.message : 'Não foi possível iniciar a sala.');
+        });
+    },
+    [connectStandalone, leaveStandalone],
+  );
 
-  const handleJoinRoom = useCallback((playerName: string, code: string) => {
-    const transport = new StandaloneClientTransport({
-      playerName,
-      roomCode: code,
-      onHostDisconnected: () => leaveStandalone('O host encerrou a sala.'),
-      onLeave: () => leaveStandalone(),
-    });
-    void connectStandalone(transport);
-  }, [connectStandalone, leaveStandalone]);
+  const handleJoinRoom = useCallback(
+    (playerName: string, code: string) => {
+      setConnecting(true);
+      setLobbyError(null);
+      void import('./transport/standaloneP2P')
+        .then(({ StandaloneClientTransport }) => {
+          const transport = new StandaloneClientTransport({
+            playerName,
+            roomCode: code,
+            onHostDisconnected: () => leaveStandalone('O host encerrou a sala.'),
+            onLeave: () => leaveStandalone(),
+          });
+          return connectStandalone(transport);
+        })
+        .catch((err) => {
+          setConnecting(false);
+          setLobbyError(err instanceof Error ? err.message : 'Não foi possível conectar à sala.');
+        });
+    },
+    [connectStandalone, leaveStandalone],
+  );
 
   if (!embedded && !standaloneTransport) {
     return (
       <I18nextProvider i18n={i18n}>
-        <StandaloneLobby
-          initialRoomCode={readInitialRoomParam()}
-          disconnectNotice={disconnectNotice}
-          connecting={connecting}
-          error={lobbyError}
-          onCreateRoom={handleCreateRoom}
-          onJoinRoom={handleJoinRoom}
-        />
+        <Suspense fallback={LoadingScreen}>
+          <StandaloneLobby
+            initialRoomCode={readInitialRoomParam()}
+            disconnectNotice={disconnectNotice}
+            connecting={connecting}
+            error={lobbyError}
+            onCreateRoom={handleCreateRoom}
+            onJoinRoom={handleJoinRoom}
+          />
+        </Suspense>
       </I18nextProvider>
     );
   }
@@ -143,11 +188,11 @@ export function App() {
         <JunoSounds />
         <JunoMusic />
         {connected && context ? (
-          <JunoTable />
+          <Suspense fallback={LoadingScreen}>
+            <JunoTable />
+          </Suspense>
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#090814] text-txt-secondary text-sm">
-            Loading Juno...
-          </div>
+          LoadingScreen
         )}
       </div>
     </I18nextProvider>

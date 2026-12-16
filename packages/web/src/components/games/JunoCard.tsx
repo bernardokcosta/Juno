@@ -1,11 +1,19 @@
+import { memo } from 'react';
 import type { JunoCard as Card } from '@juno/engine';
 import { junoCardSrcSet, junoCardUrl, resolveJunoDubbing, JUNO_ASSETS, JUNO_CARD_SIZES } from './junoAssets';
 import { useJunoPreferences } from '../../stores/junoPreferences';
 import { useTranslation } from 'react-i18next';
 export { JUNO_PALETTE } from './junoAssets';
 
+interface JunoCardProps {
+  card?: Card;
+  back?: boolean;
+  floured?: boolean;
+  egg?: 'heavy' | 'light';
+}
+
 /** The enclosing localized control owns the accessible card name. */
-export function JunoCard({ card, back = false, floured = false, egg }: { card?: Card; back?: boolean; floured?: boolean; egg?: 'heavy' | 'light' }) {
+export const JunoCard = memo(function JunoCard({ card, back = false, floured = false, egg }: JunoCardProps) {
   const dubbing = useJunoPreferences(s => s.dubbingLanguage);
   const { i18n } = useTranslation('voice');
   const eggState = back ? undefined : (card?.egg ?? egg);
@@ -22,4 +30,4 @@ export function JunoCard({ card, back = false, floured = false, egg }: { card?: 
     {heavyEgg && <img className="juno-card-egg-heavy" src={JUNO_ASSETS.eggHeavy} srcSet={junoCardSrcSet(JUNO_ASSETS.eggHeavy)} sizes={JUNO_CARD_SIZES} alt="" width="720" height="1056" draggable={false} decoding="async" />}
     {lightEgg && <img className="juno-card-egg-light" src={JUNO_ASSETS.eggLight} srcSet={junoCardSrcSet(JUNO_ASSETS.eggLight)} sizes={JUNO_CARD_SIZES} alt="" width="720" height="1056" draggable={false} decoding="async" />}
   </span> : image;
-}
+});

@@ -110,6 +110,17 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
     transport.onInvalidated(() => {
       void get().load();
     });
+    transport.onSnapshot?.((next) => {
+      const prev = get().snapshot;
+      if (!prev || next.revision > prev.revision || next.game?.id !== prev.game?.id) {
+        set({ snapshot: next, observedAt: Date.now(), loading: false, stale: false, error: null });
+      } else if (next.revision === prev.revision && next.game?.phase === 'playing') {
+        set({ snapshot: next, observedAt: Date.now(), loading: false, stale: false, error: null });
+      }
+      if (next.game === null) {
+        transport.leaveRoom();
+      }
+    });
     await get().load();
   },
 
@@ -134,7 +145,14 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
       try {
         const next = await transport.readState(FULL_CAPABILITY_QUERY);
         const prev = get().snapshot;
-        if (!prev || next.revision >= prev.revision || next.game?.id !== prev.game?.id) {
+        const sameNonPlaying =
+          !!prev &&
+          next.revision === prev.revision &&
+          next.game?.id === prev.game?.id &&
+          next.game?.phase !== 'playing';
+        if (sameNonPlaying) {
+          set({ observedAt: Date.now(), loading: false, stale: false, error: null });
+        } else if (!prev || next.revision >= prev.revision || next.game?.id !== prev.game?.id) {
           set({ snapshot: next, observedAt: Date.now(), loading: false, stale: false, error: null });
         } else {
           set({ observedAt: Date.now(), loading: false, stale: false, error: null });

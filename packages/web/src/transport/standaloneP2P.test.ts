@@ -95,20 +95,28 @@ describe('Standalone P2P WebRTC transport', () => {
     });
     expect(afterJoin.game?.players).toHaveLength(2);
 
-    // Alice starts the round
+    // Alice starts the round -> client receives a private pushed snapshot directly
+    const pushedSnapshots: unknown[] = [];
+    client.onSnapshot((snap) => pushedSnapshots.push(snap));
     const hostStarted = await host.sendCommand({
       type: 'start',
       gameId: afterJoin.game!.id,
       revision: afterJoin.revision,
     });
+    expect(pushedSnapshots.length).toBeGreaterThanOrEqual(1);
     const clientView = await client.readState();
 
     expect(hostStarted.game?.phase).toBe('playing');
     expect(hostStarted.game?.hand).toHaveLength(7);
     expect(clientView.game?.hand).toHaveLength(7);
-    // Hands must be strictly private and disjoint card IDs
+    // Hands must be strictly private and disjoint card IDs (both on pushed snapshot and readState)
     const hostCardIds = new Set(hostStarted.game!.hand.map((c) => c.id));
     for (const card of clientView.game!.hand) {
+      expect(hostCardIds.has(card.id)).toBe(false);
+    }
+    const lastPushed = pushedSnapshots[pushedSnapshots.length - 1] as typeof clientView;
+    expect(lastPushed.game?.hand).toHaveLength(7);
+    for (const card of lastPushed.game!.hand) {
       expect(hostCardIds.has(card.id)).toBe(false);
     }
 

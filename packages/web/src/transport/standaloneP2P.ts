@@ -13,23 +13,11 @@ import {
   type JunoStorageBridge,
   type JunoTransport,
 } from './types';
+import { generateRoomCode, normalizeRoomCode } from './roomCode';
 
-const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export { generateRoomCode, normalizeRoomCode };
+
 const PEER_PREFIX = 'veyvox-juno-';
-
-export function generateRoomCode(length = 6): string {
-  const bytes = new Uint8Array(length);
-  globalThis.crypto.getRandomValues(bytes);
-  let code = '';
-  for (let i = 0; i < length; i++) {
-    code += ROOM_ALPHABET[bytes[i]! % ROOM_ALPHABET.length];
-  }
-  return code;
-}
-
-export function normalizeRoomCode(raw: string): string {
-  return raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-}
 
 /** Minimal channel abstraction so unit tests can run P2P flows deterministically in memory. */
 export interface P2PChannel {
@@ -134,16 +122,76 @@ function createLocalStorageBridge(): JunoStorageBridge {
 function createDirectAudioBridge(): JunoAudioBridge & { dispose(): void } {
   let musicEl: HTMLAudioElement | null = null;
   let currentMusicSrc: string | null = null;
+  let audioCtx: AudioContext | null = null;
+  const sfxBuffers = new Map<string, Promise<AudioBuffer | null>>();
+
+  const getAudioContext = (): AudioContext | null => {
+    if (audioCtx) return audioCtx;
+    const Ctor =
+      typeof window !== 'undefined'
+        ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+        : undefined;
+    if (!Ctor) return null;
+    try {
+      audioCtx = new Ctor();
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  };
+
+  const playHtmlFallback = (src: string, volume: number) => {
+    if (typeof Audio === 'undefined') return;
+    try {
+      const audio = new Audio(src);
+      audio.volume = volume;
+      void audio.play().catch(() => {});
+    } catch {
+      /* Ignore autoplay blocks */
+    }
+  };
+
+  const loadSfxBuffer = (ctx: AudioContext, src: string): Promise<AudioBuffer | null> => {
+    const cached = sfxBuffers.get(src);
+    if (cached) return cached;
+    const promise = fetch(src)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
+      .catch(() => null);
+    sfxBuffers.set(src, promise);
+    return promise;
+  };
+
   return {
     playSfx: (assetPath, volume) => {
-      if (volume <= 0 || typeof Audio === 'undefined') return;
-      try {
-        const audio = new Audio(`./${assetPath.replace(/^\/+/, '')}`);
-        audio.volume = Math.max(0, Math.min(1, volume));
-        void audio.play().catch(() => {});
-      } catch {
-        /* Ignore autoplay blocks */
+      const clamped = Math.max(0, Math.min(1, volume));
+      if (clamped <= 0) return;
+      const src = `./${assetPath.replace(/^\/+/, '')}`;
+      const ctx = getAudioContext();
+      if (!ctx || typeof fetch === 'undefined') {
+        playHtmlFallback(src, clamped);
+        return;
       }
+      if (ctx.state === 'suspended') {
+        void ctx.resume().catch(() => {});
+      }
+      void loadSfxBuffer(ctx, src).then((buffer) => {
+        if (!buffer || !audioCtx || audioCtx.state === 'closed') {
+          if (!buffer) playHtmlFallback(src, clamped);
+          return;
+        }
+        try {
+          const source = audioCtx.createBufferSource();
+          const gain = audioCtx.createGain();
+          source.buffer = buffer;
+          gain.gain.value = clamped;
+          source.connect(gain);
+          gain.connect(audioCtx.destination);
+          source.start(0);
+        } catch {
+          playHtmlFallback(src, clamped);
+        }
+      });
     },
     playMusic: (assetPath, volume, loop = true) => {
       if (typeof Audio === 'undefined') return;
@@ -151,6 +199,7 @@ function createDirectAudioBridge(): JunoAudioBridge & { dispose(): void } {
       if (!musicEl || currentMusicSrc !== src) {
         musicEl?.pause();
         musicEl = new Audio(src);
+        musicEl.preload = 'metadata';
         currentMusicSrc = src;
       }
       musicEl.loop = loop;
@@ -167,6 +216,11 @@ function createDirectAudioBridge(): JunoAudioBridge & { dispose(): void } {
       musicEl?.pause();
       musicEl = null;
       currentMusicSrc = null;
+      sfxBuffers.clear();
+      if (audioCtx && audioCtx.state !== 'closed') {
+        void audioCtx.close().catch(() => {});
+      }
+      audioCtx = null;
     },
   };
 }
@@ -180,6 +234,7 @@ type P2PWireResponse =
   | { type: 'welcome'; userId: string; roomCode: string }
   | { type: 'response'; requestId: string; ok: true; data: JunoSnapshot }
   | { type: 'response'; requestId: string; ok: false; status: number; code?: string; error: string }
+  | { type: 'snapshot'; data: JunoSnapshot }
   | { type: 'invalidated' };
 
 function hydrateNames(snapshot: JunoSnapshot, names: Map<string, string>): JunoSnapshot {
@@ -210,10 +265,13 @@ export class StandaloneHostTransport implements JunoTransport {
   private readonly hostUserId = `host_${globalThis.crypto.randomUUID().slice(0, 8)}`;
   private readonly playerNames = new Map<string, string>();
   private readonly peers = new Map<string, P2PChannel>();
+  private readonly welcomedPeers = new Set<string>();
   private readonly invalidationListeners = new Set<() => void>();
+  private readonly snapshotListeners = new Set<(snapshot: JunoSnapshot) => void>();
   private readonly contextListeners = new Set<(ctx: JunoHostContextState) => void>();
   private readonly rooms: JunoRooms;
   private roomId = '';
+  private activeCommandUserId: string | null = null;
   private context: JunoHostContextState;
   private hostHandle: { close(): void } | null = null;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
@@ -251,7 +309,7 @@ export class StandaloneHostTransport implements JunoTransport {
 
     this.rooms = new JunoRooms({
       present: (_channelId, userId) => userId === this.hostUserId || this.peers.has(userId),
-      changed: () => this.broadcastInvalidated(),
+      changed: () => this.broadcastStateChanged(),
       spaceIdForChannel: () => null,
     });
 
@@ -288,8 +346,9 @@ export class StandaloneHostTransport implements JunoTransport {
       if (msg.type === 'hello') {
         const clean = String(msg.name || 'Player').trim().slice(0, 24) || 'Player';
         this.playerNames.set(peerUserId, clean);
+        this.welcomedPeers.add(peerUserId);
         channel.send({ type: 'welcome', userId: peerUserId, roomCode: this.roomCode } satisfies P2PWireResponse);
-        this.broadcastInvalidated();
+        this.broadcastStateChanged();
         return;
       }
       if (msg.type === 'read') {
@@ -313,8 +372,9 @@ export class StandaloneHostTransport implements JunoTransport {
 
     channel.onClose(() => {
       this.peers.delete(peerUserId);
+      this.welcomedPeers.delete(peerUserId);
       this.rooms.tick();
-      this.broadcastInvalidated();
+      this.broadcastStateChanged();
     });
   }
 
@@ -331,10 +391,32 @@ export class StandaloneHostTransport implements JunoTransport {
     } satisfies P2PWireResponse);
   }
 
-  private broadcastInvalidated(): void {
-    for (const listener of this.invalidationListeners) listener();
-    for (const channel of this.peers.values()) {
-      channel.send({ type: 'invalidated' } satisfies P2PWireResponse);
+  private broadcastStateChanged(): void {
+    if (this.disposed || !this.roomId) return;
+    // Notify host UI unless the host itself is already receiving the snapshot from its own command response.
+    if (this.activeCommandUserId !== this.hostUserId) {
+      if (this.snapshotListeners.size > 0) {
+        try {
+          const hostSnap = this.readFor(this.hostUserId);
+          for (const listener of this.snapshotListeners) listener(hostSnap);
+        } catch {
+          for (const listener of this.invalidationListeners) listener();
+        }
+      } else {
+        for (const listener of this.invalidationListeners) listener();
+      }
+    }
+
+    // Push each peer's own private snapshot directly (0.5 RTT instead of 1.5 RTT) while preserving hidden-hand privacy.
+    for (const [peerUserId, channel] of this.peers) {
+      if (peerUserId === this.activeCommandUserId) continue;
+      if (!this.welcomedPeers.has(peerUserId)) continue;
+      try {
+        const peerSnap = this.readFor(peerUserId);
+        channel.send({ type: 'snapshot', data: peerSnap } satisfies P2PWireResponse);
+      } catch {
+        channel.send({ type: 'invalidated' } satisfies P2PWireResponse);
+      }
     }
   }
 
@@ -345,8 +427,13 @@ export class StandaloneHostTransport implements JunoTransport {
 
   private commandFor(userId: string, body: JunoCommand): JunoSnapshot {
     const name = this.playerNames.get(userId) ?? 'Player';
-    const snap = this.rooms.command(this.roomId, { userId, name }, body, true, true, true, true, true, true, true, true, true);
-    return hydrateNames(snap, this.playerNames);
+    this.activeCommandUserId = userId;
+    try {
+      const snap = this.rooms.command(this.roomId, { userId, name }, body, true, true, true, true, true, true, true, true, true);
+      return hydrateNames(snap, this.playerNames);
+    } finally {
+      this.activeCommandUserId = null;
+    }
   }
 
   ready(): Promise<JunoHostContextState> {
@@ -379,6 +466,11 @@ export class StandaloneHostTransport implements JunoTransport {
     return () => this.invalidationListeners.delete(listener);
   }
 
+  onSnapshot(listener: (snapshot: JunoSnapshot) => void): () => void {
+    this.snapshotListeners.add(listener);
+    return () => this.snapshotListeners.delete(listener);
+  }
+
   onContextChanged(listener: (ctx: JunoHostContextState) => void): () => void {
     this.contextListeners.add(listener);
     return () => this.contextListeners.delete(listener);
@@ -400,9 +492,11 @@ export class StandaloneHostTransport implements JunoTransport {
     this.audio.dispose();
     for (const ch of this.peers.values()) ch.close();
     this.peers.clear();
+    this.welcomedPeers.clear();
     this.hostHandle?.close();
     this.rooms.dispose();
     this.invalidationListeners.clear();
+    this.snapshotListeners.clear();
     this.contextListeners.clear();
   }
 }
@@ -418,6 +512,7 @@ export class StandaloneClientTransport implements JunoTransport {
   private nextReq = 1;
   private readonly pending = new Map<string, { resolve: (d: JunoSnapshot) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   private readonly invalidationListeners = new Set<() => void>();
+  private readonly snapshotListeners = new Set<(snapshot: JunoSnapshot) => void>();
   private readonly contextListeners = new Set<(ctx: JunoHostContextState) => void>();
   private readonly readyPromise: Promise<JunoHostContextState>;
   private readonly onHostDisconnected?: () => void;
@@ -472,6 +567,14 @@ export class StandaloneClientTransport implements JunoTransport {
               };
               resolve(this.context);
               for (const l of this.contextListeners) l(this.context);
+              return;
+            }
+            if (msg.type === 'snapshot') {
+              if (this.snapshotListeners.size > 0) {
+                for (const l of this.snapshotListeners) l(msg.data);
+              } else {
+                for (const l of this.invalidationListeners) l();
+              }
               return;
             }
             if (msg.type === 'invalidated') {
@@ -539,6 +642,11 @@ export class StandaloneClientTransport implements JunoTransport {
     return () => this.invalidationListeners.delete(listener);
   }
 
+  onSnapshot(listener: (snapshot: JunoSnapshot) => void): () => void {
+    this.snapshotListeners.add(listener);
+    return () => this.snapshotListeners.delete(listener);
+  }
+
   onContextChanged(listener: (ctx: JunoHostContextState) => void): () => void {
     this.contextListeners.add(listener);
     return () => this.contextListeners.delete(listener);
@@ -565,6 +673,7 @@ export class StandaloneClientTransport implements JunoTransport {
     }
     this.pending.clear();
     this.invalidationListeners.clear();
+    this.snapshotListeners.clear();
     this.contextListeners.clear();
   }
 }

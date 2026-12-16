@@ -3,7 +3,7 @@ import { availableLanguages, getLanguageDirection, normalizeLanguage, type Suppo
 import { useJunoPreferences } from '../stores/junoPreferences';
 import { JUNO_ASSETS } from './games/junoAssets';
 import { JunoBackdrop } from './games/JunoBackdrop';
-import { normalizeRoomCode } from '../transport/standaloneP2P';
+import { normalizeRoomCode } from '../transport/roomCode';
 
 interface StandaloneLobbyProps {
   initialRoomCode: string;

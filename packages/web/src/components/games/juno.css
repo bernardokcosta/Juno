@@ -229,10 +229,11 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .juno-pile > span { font-size: 10px; color: #d2def4; }
 .juno-draw-art, .juno-discard { width: clamp(46px, 10.5cqh, 84px); aspect-ratio: 720 / 1056; }
-.juno-draw-art { transform: rotate(5deg); border-radius: 9px; box-shadow: 3px 3px 0 #122653, 6px 6px 0 #102047; transition: transform .16s ease, box-shadow .16s ease; }
+.juno-draw-art { position: relative; transform: rotate(5deg); border-radius: 9px; box-shadow: 3px 3px 0 #122653, 6px 6px 0 #102047; transition: transform .16s ease, box-shadow .16s ease; }
 .juno-draw-art:not(:disabled):is(button):hover { transform: rotate(2deg) translateY(-3px); }
 .juno-draw-art:not(:disabled):is(button):active { transform: rotate(2deg) scale(.95); }
-.juno-draw-suggested:not(:disabled) { box-shadow: 0 0 0 2.5px #38d6ff, 0 0 22px #38d6ff99, 3px 3px 0 #122653, 6px 6px 0 #102047; animation: juno-draw-beacon 1.35s ease-in-out infinite; }
+.juno-draw-suggested:not(:disabled) { box-shadow: 0 0 0 2px #38d6ff, 0 0 18px #38d6ff80, 3px 3px 0 #122653, 6px 6px 0 #102047; }
+.juno-draw-suggested:not(:disabled)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 3px #ffce29, 0 0 28px #ffce29bb; opacity: 0; animation: juno-draw-beacon 1.35s ease-in-out infinite; }
 .juno-discard { transform: rotate(-5deg); }
 .juno-table-info { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 3px 12px; border-radius: 999px; background: #090f29b8; border: 1px solid #7f97bf40; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--juno-muted); font-size: 11px; }
 .juno-active-color i { display: block; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff55, 0 0 12px currentColor; }
@@ -679,7 +680,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-announce { height: 24px; }
   .juno-hand-actions > .juno-text-button { min-height: 24px; height: 24px; padding: 2px; }
 }
-@keyframes juno-draw-beacon { 0%, 100% { box-shadow: 0 0 0 2px #38d6ff, 0 0 18px #38d6ff80, 3px 3px 0 #122653, 6px 6px 0 #102047; } 50% { box-shadow: 0 0 0 3px #ffce29, 0 0 28px #ffce29bb, 3px 3px 0 #122653, 6px 6px 0 #102047; } }
+@keyframes juno-draw-beacon { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes juno-hammer-fade { 0%,85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes juno-report-flash { from { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } to { opacity: 0; transform: scale(1.25); } }
 @keyframes juno-report-ring { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(2.4); } }

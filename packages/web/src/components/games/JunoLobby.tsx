@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShallow } from 'zustand/react/shallow';
 import {
   JUNO_MAX_PLAYERS,
   JUNO_MAX_DUO_PLAYERS,
@@ -30,7 +31,18 @@ const SPECIAL_LABEL_KEYS: Record<JunoSpecialFace, string> = {
 export function JunoLobby({ onRanking }: { onRanking: () => void }) {
   const { t } = useTranslation(['voice', 'common']);
   const { formatNumber } = useFormatters();
-  const { snapshot, target, context, connected, pending, stale, loading, command } = useJunoStore();
+  const { snapshot, target, context, connected, pending, stale, loading, command } = useJunoStore(
+    useShallow(s => ({
+      snapshot: s.snapshot,
+      target: s.target,
+      context: s.context,
+      connected: s.connected,
+      pending: s.pending,
+      stale: s.stale,
+      loading: s.loading,
+      command: s.command,
+    })),
+  );
   const supportsRanking = context?.capabilities.ranking ?? false;
   const [optionsOpen, setOptionsOpen] = useState(false);
   const self = useAuthStore(s => s.user);

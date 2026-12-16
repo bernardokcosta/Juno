@@ -1,29 +1,53 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { availableLanguages, supportedLanguages, type SupportedLanguage } from './languages';
+import enLocale from '../locales/en.json';
+import { availableLanguages, normalizeLanguage, supportedLanguages, type SupportedLanguage } from './languages';
 
 export { availableLanguages, supportedLanguages, type SupportedLanguage };
 
-import type { Resource } from 'i18next';
-
 type LocaleBundle = Record<string, Record<string, unknown>>;
 
-const localeModules = import.meta.glob<{ default: LocaleBundle }>('../locales/*.json', { eager: true });
+const localeLoaders = import.meta.glob<{ default: LocaleBundle }>(['../locales/*.json', '!../locales/en.json']);
+const loadedBundles = new Map<string, Promise<LocaleBundle>>();
 
-const resources: Resource = {};
-for (const [filePath, mod] of Object.entries(localeModules)) {
-  const match = /\/([^/]+)\.json$/.exec(filePath);
-  if (match && match[1]) {
-    resources[match[1]] = mod.default;
-  }
+function loadLocaleBundle(language: string): Promise<LocaleBundle> {
+  const code = normalizeLanguage(language);
+  if (code === 'en') return Promise.resolve(enLocale as LocaleBundle);
+  const existing = loadedBundles.get(code);
+  if (existing) return existing;
+  const loader = localeLoaders[`../locales/${code}.json`];
+  if (!loader) return Promise.resolve(enLocale as LocaleBundle);
+  const promise = loader()
+    .then((mod) => mod.default)
+    .catch(() => enLocale as LocaleBundle);
+  loadedBundles.set(code, promise);
+  return promise;
 }
 
-void i18n.use(initReactI18next).init({
-  resources,
-  lng: 'en',
-  fallbackLng: 'en',
-  defaultNS: 'voice',
-  interpolation: { escapeValue: false },
-});
+const lazyLocaleBackend: BackendModule = {
+  type: 'backend',
+  init() {
+    /* No-op */
+  },
+  read(language, namespace, callback) {
+    void loadLocaleBundle(language).then(
+      (bundle) => callback(null, bundle[namespace] ?? {}),
+      (err) => callback(err instanceof Error ? err : new Error(String(err)), false),
+    );
+  },
+};
+
+void i18n
+  .use(lazyLocaleBackend)
+  .use(initReactI18next)
+  .init({
+    resources: { en: enLocale as LocaleBundle },
+    partialBundledLanguages: true,
+    lng: 'en',
+    fallbackLng: 'en',
+    ns: ['voice', 'common'],
+    defaultNS: 'voice',
+    interpolation: { escapeValue: false },
+  });
 
 export default i18n;

@@ -4,6 +4,7 @@ import type { JunoColor } from '@juno/engine';
 interface JunoBackdropProps {
   activeColor?: JunoColor | null;
   variant?: 'table' | 'lobby';
+  reducedMotionOverride?: boolean;
 }
 
 interface Star {
@@ -16,6 +17,7 @@ interface Star {
   twinkleSpeed: number;
   twinklePhase: number;
   color: string;
+  tintIndex: number;
   layer: 0 | 1 | 2;
 }
 
@@ -67,6 +69,26 @@ function createSeededRandom(seed: number): () => number {
   };
 }
 
+function createRadialSprite(
+  size: number,
+  stops: ReadonlyArray<readonly [number, string]>,
+): HTMLCanvasElement | null {
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (!octx) return null;
+  const half = size * 0.5;
+  const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+  for (let i = 0; i < stops.length; i++) {
+    const stop = stops[i]!;
+    grad.addColorStop(stop[0], stop[1]);
+  }
+  octx.fillStyle = grad;
+  octx.fillRect(0, 0, size, size);
+  return off;
+}
+
 function buildStars(count: number, rand: () => number): Star[] {
   const stars: Star[] = [];
   for (let i = 0; i < count; i++) {
@@ -74,6 +96,7 @@ function buildStars(count: number, rand: () => number): Star[] {
     const layer: 0 | 1 | 2 = roll < 0.56 ? 0 : roll < 0.88 ? 1 : 2;
     const speedScale = layer === 0 ? 0.0045 : layer === 1 ? 0.01 : 0.018;
     const angle = -0.35 + (rand() - 0.5) * 0.25;
+    const tintIndex = Math.floor(rand() * STAR_TINTS.length);
     stars.push({
       x: rand(),
       y: rand(),
@@ -83,7 +106,8 @@ function buildStars(count: number, rand: () => number): Star[] {
       baseAlpha: layer === 0 ? 0.26 + rand() * 0.34 : layer === 1 ? 0.44 + rand() * 0.38 : 0.64 + rand() * 0.32,
       twinkleSpeed: 0.7 + rand() * 1.9,
       twinklePhase: rand() * Math.PI * 2,
-      color: STAR_TINTS[Math.floor(rand() * STAR_TINTS.length)] ?? '#ffffff',
+      color: STAR_TINTS[tintIndex] ?? '#ffffff',
+      tintIndex,
       layer,
     });
   }
@@ -119,31 +143,25 @@ function drawFourPointSparkle(
   size: number,
   alpha: number,
   tint: string,
+  glowSprite: HTMLCanvasElement | null,
 ): void {
-  ctx.save();
-  ctx.translate(x, y);
   ctx.globalAlpha = alpha;
 
-  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 1.25);
-  glow.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-  glow.addColorStop(0.35, 'rgba(190, 220, 255, 0.22)');
-  glow.addColorStop(1, 'rgba(190, 220, 255, 0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(0, 0, size * 1.25, 0, Math.PI * 2);
-  ctx.fill();
+  const glowR = size * 1.25;
+  if (glowSprite) {
+    ctx.drawImage(glowSprite, x - glowR, y - glowR, glowR * 2, glowR * 2);
+  }
 
   ctx.fillStyle = tint;
   ctx.beginPath();
   const inner = size * 0.12;
-  ctx.moveTo(0, -size);
-  ctx.quadraticCurveTo(inner, -inner, size, 0);
-  ctx.quadraticCurveTo(inner, inner, 0, size);
-  ctx.quadraticCurveTo(-inner, inner, -size, 0);
-  ctx.quadraticCurveTo(-inner, -inner, 0, -size);
+  ctx.moveTo(x, y - size);
+  ctx.quadraticCurveTo(x + inner, y - inner, x + size, y);
+  ctx.quadraticCurveTo(x + inner, y + inner, x, y + size);
+  ctx.quadraticCurveTo(x - inner, y + inner, x - size, y);
+  ctx.quadraticCurveTo(x - inner, y - inner, x, y - size);
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
 }
 
 interface CornerArcSpec {
@@ -156,57 +174,73 @@ interface CornerArcSpec {
   glowStroke: string;
 }
 
-function drawCornerArcs(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  activeColor: JunoColor | null | undefined,
-  time: number,
-  isCompact: boolean,
-): void {
+interface CornerArcLayout {
+  rx: number;
+  ry: number;
+  lineWidth: number;
+  corners: CornerArcSpec[];
+}
+
+function buildCornerArcLayout(width: number, height: number, isCompact: boolean): CornerArcLayout {
   const minDim = Math.min(width, height);
   const rx = Math.max(width * 0.26, minDim * (isCompact ? 0.34 : 0.32));
   const ry = Math.max(height * 0.24, minDim * (isCompact ? 0.3 : 0.32));
   const lineWidth = Math.max(12, Math.min(34, minDim * (isCompact ? 0.042 : 0.046)));
 
-  const corners: CornerArcSpec[] = [
-    {
-      color: 'coral',
-      cx: -rx * 0.18,
-      cy: -ry * 0.18,
-      startAngle: 0,
-      endAngle: Math.PI * 0.5,
-      mainStroke: '#ff2f5e',
-      glowStroke: 'rgba(255, 47, 94, 0.45)',
-    },
-    {
-      color: 'amber',
-      cx: width + rx * 0.18,
-      cy: -ry * 0.18,
-      startAngle: Math.PI * 0.5,
-      endAngle: Math.PI,
-      mainStroke: '#ffc41e',
-      glowStroke: 'rgba(255, 196, 30, 0.42)',
-    },
-    {
-      color: 'mint',
-      cx: -rx * 0.18,
-      cy: height + ry * 0.18,
-      startAngle: Math.PI * 1.5,
-      endAngle: Math.PI * 2,
-      mainStroke: '#24dd3a',
-      glowStroke: 'rgba(36, 221, 58, 0.42)',
-    },
-    {
-      color: 'sky',
-      cx: width + rx * 0.18,
-      cy: height + ry * 0.18,
-      startAngle: Math.PI,
-      endAngle: Math.PI * 1.5,
-      mainStroke: '#1297ff',
-      glowStroke: 'rgba(18, 151, 255, 0.45)',
-    },
-  ];
+  return {
+    rx,
+    ry,
+    lineWidth,
+    corners: [
+      {
+        color: 'coral',
+        cx: -rx * 0.18,
+        cy: -ry * 0.18,
+        startAngle: 0,
+        endAngle: Math.PI * 0.5,
+        mainStroke: '#ff2f5e',
+        glowStroke: 'rgba(255, 47, 94, 0.45)',
+      },
+      {
+        color: 'amber',
+        cx: width + rx * 0.18,
+        cy: -ry * 0.18,
+        startAngle: Math.PI * 0.5,
+        endAngle: Math.PI,
+        mainStroke: '#ffc41e',
+        glowStroke: 'rgba(255, 196, 30, 0.42)',
+      },
+      {
+        color: 'mint',
+        cx: -rx * 0.18,
+        cy: height + ry * 0.18,
+        startAngle: Math.PI * 1.5,
+        endAngle: Math.PI * 2,
+        mainStroke: '#24dd3a',
+        glowStroke: 'rgba(36, 221, 58, 0.42)',
+      },
+      {
+        color: 'sky',
+        cx: width + rx * 0.18,
+        cy: height + ry * 0.18,
+        startAngle: Math.PI,
+        endAngle: Math.PI * 1.5,
+        mainStroke: '#1297ff',
+        glowStroke: 'rgba(18, 151, 255, 0.45)',
+      },
+    ],
+  };
+}
+
+function drawCornerArcs(
+  ctx: CanvasRenderingContext2D,
+  layout: CornerArcLayout,
+  activeColor: JunoColor | null | undefined,
+  time: number,
+): void {
+  const { rx, ry, lineWidth, corners } = layout;
+  const thinWidth = Math.max(1.25, lineWidth * 0.08);
+  ctx.lineCap = 'round';
 
   for (let i = 0; i < corners.length; i++) {
     const arc = corners[i]!;
@@ -218,9 +252,7 @@ function drawCornerArcs(
         : 0.42 + breathe * 0.08
       : 0.78 + breathe * 0.12;
 
-    ctx.save();
     ctx.globalAlpha = baseOpacity;
-    ctx.lineCap = 'round';
 
     // Outer soft neon aura
     ctx.beginPath();
@@ -230,38 +262,36 @@ function drawCornerArcs(
     ctx.stroke();
 
     // Main vibrant band
-    ctx.beginPath();
-    ctx.ellipse(arc.cx, arc.cy, rx, ry, 0, arc.startAngle, arc.endAngle);
     ctx.strokeStyle = arc.mainStroke;
     ctx.lineWidth = lineWidth;
     ctx.stroke();
 
     // Signature thin inner white highlight line
-    ctx.beginPath();
-    ctx.ellipse(arc.cx, arc.cy, rx, ry, 0, arc.startAngle, arc.endAngle);
     ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.52)';
-    ctx.lineWidth = Math.max(1.25, lineWidth * 0.08);
+    ctx.lineWidth = thinWidth;
     ctx.stroke();
-    ctx.restore();
   }
+  ctx.globalAlpha = 1;
 }
 
-export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBackdropProps) {
+export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMotionOverride = false }: JunoBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeColorRef = useRef<JunoColor | null>(activeColor);
+  const reducedMotionOverrideRef = useRef<boolean>(reducedMotionOverride);
   const staticRedrawRef = useRef<(() => void) | null>(null);
   activeColorRef.current = activeColor;
+  reducedMotionOverrideRef.current = reducedMotionOverride;
 
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let reducedMotion = motionQuery.matches;
+    let reducedMotion = motionQuery.matches || reducedMotionOverrideRef.current;
 
     const rand = createSeededRandom(variant === 'lobby' ? 918273 : 424242);
     let width = Math.max(1, container.clientWidth);
@@ -272,6 +302,39 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
     const starCount = () => (isCompactViewport() ? 85 : 135);
     const sparkleCount = () => (isCompactViewport() ? 7 : 11);
 
+    // Pre-render static radial gradient sprites once to avoid per-frame gradient allocations and full-screen overdraw.
+    const nebulaSpriteA = createRadialSprite(256, [
+      [0, 'rgba(54, 34, 138, 0.24)'],
+      [1, 'rgba(6, 10, 39, 0)'],
+    ]);
+    const nebulaSpriteB = createRadialSprite(256, [
+      [0, 'rgba(28, 52, 138, 0.22)'],
+      [1, 'rgba(6, 10, 39, 0)'],
+    ]);
+    const nebulaSpriteC = createRadialSprite(256, [
+      [0, 'rgba(64, 28, 128, 0.2)'],
+      [1, 'rgba(6, 10, 39, 0)'],
+    ]);
+    const starHaloSprites = STAR_TINTS.map((tint) =>
+      createRadialSprite(64, [
+        [0, tint],
+        [0.4, 'rgba(180, 210, 255, 0.25)'],
+        [1, 'rgba(180, 210, 255, 0)'],
+      ]),
+    );
+    const sparkleGlowSprite = createRadialSprite(64, [
+      [0, 'rgba(255, 255, 255, 0.75)'],
+      [0.35, 'rgba(190, 220, 255, 0.22)'],
+      [1, 'rgba(190, 220, 255, 0)'],
+    ]);
+
+    // Reusable offscreen sprite for the active-color ambient nebula (only re-rendered when RGB/alpha actually changes).
+    const tintNebulaCanvas = document.createElement('canvas');
+    tintNebulaCanvas.width = 256;
+    tintNebulaCanvas.height = 256;
+    const tintNebulaCtx = tintNebulaCanvas.getContext('2d');
+    let lastTintKey = '';
+
     let stars = buildStars(starCount(), rand);
     let sparkles = buildSparkles(sparkleCount(), rand);
     const meteors: ShootingStar[] = [];
@@ -280,6 +343,9 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
     const currentTint: Rgb = {
       ...(activeColorRef.current ? ACTIVE_COLOR_RGB[activeColorRef.current] : NEUTRAL_RGB),
     };
+
+    let bgGrad: CanvasGradient | null = null;
+    let cornerLayout = buildCornerArcLayout(width, height, isCompactViewport());
 
     const resize = () => {
       const nextWidth = Math.max(1, container.clientWidth);
@@ -292,6 +358,20 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgGrad = ctx.createRadialGradient(
+        width * 0.5,
+        height * 0.45,
+        0,
+        width * 0.5,
+        height * 0.5,
+        Math.hypot(width, height) * 0.68,
+      );
+      bgGrad.addColorStop(0, '#0d1438');
+      bgGrad.addColorStop(0.55, '#080c29');
+      bgGrad.addColorStop(1, '#04071a');
+      cornerLayout = buildCornerArcLayout(width, height, isCompactViewport());
+
       if (prevCompact !== (width < 600)) {
         stars = buildStars(starCount(), createSeededRandom(variant === 'lobby' ? 918273 : 424242));
         sparkles = buildSparkles(sparkleCount(), createSeededRandom(variant === 'lobby' ? 518273 : 724242));
@@ -322,6 +402,18 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
       });
     };
 
+    const updateTintNebulaSprite = (r: number, g: number, b: number, a: number) => {
+      const key = `${r},${g},${b},${a}`;
+      if (key === lastTintKey || !tintNebulaCtx) return;
+      lastTintKey = key;
+      tintNebulaCtx.clearRect(0, 0, 256, 256);
+      const grad = tintNebulaCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
+      grad.addColorStop(1, 'rgba(6, 10, 39, 0)');
+      tintNebulaCtx.fillStyle = grad;
+      tintNebulaCtx.fillRect(0, 0, 256, 256);
+    };
+
     const renderFrame = (dt: number) => {
       elapsed += dt;
 
@@ -332,59 +424,46 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
       currentTint.g += (targetRgb.g - currentTint.g) * lerp;
       currentTint.b += (targetRgb.b - currentTint.b) * lerp;
 
-      // 1. Deep cosmic base gradient
-      const bgGrad = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.45,
-        0,
-        width * 0.5,
-        height * 0.5,
-        Math.hypot(width, height) * 0.68,
-      );
-      bgGrad.addColorStop(0, '#0d1438');
-      bgGrad.addColorStop(0.55, '#080c29');
-      bgGrad.addColorStop(1, '#04071a');
-      ctx.fillStyle = bgGrad;
+      // 1. Deep cosmic base gradient (cached on resize)
+      ctx.fillStyle = bgGrad ?? '#080c29';
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Drifting cosmic nebulae
-      const nebulae = [
-        {
-          x: width * (0.24 + Math.sin(elapsed * 0.13) * 0.06),
-          y: height * (0.28 + Math.cos(elapsed * 0.11) * 0.05),
-          r: Math.max(width, height) * 0.42,
-          color: 'rgba(54, 34, 138, 0.24)',
-        },
-        {
-          x: width * (0.78 + Math.cos(elapsed * 0.1) * 0.06),
-          y: height * (0.26 + Math.sin(elapsed * 0.14) * 0.05),
-          r: Math.max(width, height) * 0.4,
-          color: 'rgba(28, 52, 138, 0.22)',
-        },
-        {
-          x: width * (0.72 + Math.sin(elapsed * 0.09 + 2) * 0.05),
-          y: height * (0.76 + Math.cos(elapsed * 0.12 + 1) * 0.05),
-          r: Math.max(width, height) * 0.44,
-          color: 'rgba(64, 28, 128, 0.2)',
-        },
-        {
-          x: width * (0.5 + Math.cos(elapsed * 0.16) * 0.04),
-          y: height * (0.48 + Math.sin(elapsed * 0.14) * 0.04),
-          r: Math.max(width, height) * 0.48,
-          color: `rgba(${Math.round(currentTint.r)}, ${Math.round(currentTint.g)}, ${Math.round(currentTint.b)}, ${activeColorRef.current ? 0.11 : 0.08})`,
-        },
-      ];
-
-      for (const cloud of nebulae) {
-        const grad = ctx.createRadialGradient(cloud.x, cloud.y, 0, cloud.x, cloud.y, cloud.r);
-        grad.addColorStop(0, cloud.color);
-        grad.addColorStop(1, 'rgba(6, 10, 39, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
+      // 2. Drifting cosmic nebulae (GPU-blitted offscreen sprites)
+      const maxDim = Math.max(width, height);
+      if (nebulaSpriteA) {
+        const r = maxDim * 0.42;
+        const x = width * (0.24 + Math.sin(elapsed * 0.13) * 0.06);
+        const y = height * (0.28 + Math.cos(elapsed * 0.11) * 0.05);
+        ctx.drawImage(nebulaSpriteA, x - r, y - r, r * 2, r * 2);
+      }
+      if (nebulaSpriteB) {
+        const r = maxDim * 0.4;
+        const x = width * (0.78 + Math.cos(elapsed * 0.1) * 0.06);
+        const y = height * (0.26 + Math.sin(elapsed * 0.14) * 0.05);
+        ctx.drawImage(nebulaSpriteB, x - r, y - r, r * 2, r * 2);
+      }
+      if (nebulaSpriteC) {
+        const r = maxDim * 0.44;
+        const x = width * (0.72 + Math.sin(elapsed * 0.09 + 2) * 0.05);
+        const y = height * (0.76 + Math.cos(elapsed * 0.12 + 1) * 0.05);
+        ctx.drawImage(nebulaSpriteC, x - r, y - r, r * 2, r * 2);
+      }
+      {
+        const r = maxDim * 0.48;
+        const x = width * (0.5 + Math.cos(elapsed * 0.16) * 0.04);
+        const y = height * (0.48 + Math.sin(elapsed * 0.14) * 0.04);
+        updateTintNebulaSprite(
+          Math.round(currentTint.r),
+          Math.round(currentTint.g),
+          Math.round(currentTint.b),
+          activeColorRef.current ? 0.11 : 0.08,
+        );
+        ctx.drawImage(tintNebulaCanvas, x - r, y - r, r * 2, r * 2);
       }
 
       // 3. Multi-layer drifting & twinkling stars
-      for (const star of stars) {
+      for (let i = 0; i < stars.length; i++) {
+        const star = stars[i]!;
         if (!reducedMotion) {
           star.x = wrap01(star.x + star.vx * dt);
           star.y = wrap01(star.y + star.vy * dt);
@@ -394,18 +473,14 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
         const twinkle = reducedMotion
           ? 1
           : 0.58 + 0.42 * Math.sin(elapsed * star.twinkleSpeed + star.twinklePhase);
-        const alpha = star.baseAlpha * twinkle;
+        ctx.globalAlpha = star.baseAlpha * twinkle;
 
-        ctx.globalAlpha = alpha;
         if (star.layer === 2) {
-          const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, star.radius * 3.2);
-          halo.addColorStop(0, star.color);
-          halo.addColorStop(0.4, 'rgba(180, 210, 255, 0.25)');
-          halo.addColorStop(1, 'rgba(180, 210, 255, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(sx, sy, star.radius * 3.2, 0, Math.PI * 2);
-          ctx.fill();
+          const haloSprite = starHaloSprites[star.tintIndex];
+          if (haloSprite) {
+            const haloR = star.radius * 3.2;
+            ctx.drawImage(haloSprite, sx - haloR, sy - haloR, haloR * 2, haloR * 2);
+          }
         }
         ctx.fillStyle = star.color;
         ctx.beginPath();
@@ -415,7 +490,8 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
       ctx.globalAlpha = 1;
 
       // 4. Signature 4-point sparkle stars
-      for (const sp of sparkles) {
+      for (let i = 0; i < sparkles.length; i++) {
+        const sp = sparkles[i]!;
         if (!reducedMotion) {
           sp.x = wrap01(sp.x + sp.vx * dt);
           sp.y = wrap01(sp.y + sp.vy * dt);
@@ -428,8 +504,10 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
           sp.size * (0.78 + 0.3 * pulse),
           0.35 + pulse * 0.6,
           sp.tint,
+          sparkleGlowSprite,
         );
       }
+      ctx.globalAlpha = 1;
 
       // 5. Occasional shooting stars
       if (!reducedMotion) {
@@ -457,7 +535,6 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
           grad.addColorStop(0.35, `rgba(186, 224, 255, ${(fade * 0.45).toFixed(3)})`);
           grad.addColorStop(1, 'rgba(186, 224, 255, 0)');
 
-          ctx.save();
           ctx.strokeStyle = grad;
           ctx.lineWidth = 2;
           ctx.lineCap = 'round';
@@ -471,39 +548,50 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
           ctx.beginPath();
           ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
+          ctx.globalAlpha = 1;
         }
       }
 
       // 6. Signature Juno colored corner arcs
-      drawCornerArcs(ctx, width, height, activeColorRef.current, elapsed, isCompactViewport());
+      drawCornerArcs(ctx, cornerLayout, activeColorRef.current, elapsed);
+    };
+
+    const startLoop = () => {
+      if (rafId || reducedMotion || document.visibilityState === 'hidden') return;
+      lastTs = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
     };
 
     const tick = (now: number) => {
+      rafId = 0;
+      if (reducedMotion || document.visibilityState === 'hidden') return;
       const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
       lastTs = now;
-      if (document.visibilityState !== 'hidden') {
-        renderFrame(dt);
-      }
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(tick);
-      }
+      renderFrame(dt);
+      rafId = window.requestAnimationFrame(tick);
     };
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        lastTs = performance.now();
+      if (document.visibilityState === 'hidden') {
+        stopLoop();
+      } else if (!reducedMotion) {
+        startLoop();
       }
     };
 
     const handleMotionChange = (event: MediaQueryListEvent) => {
-      reducedMotion = event.matches;
-      window.cancelAnimationFrame(rafId);
+      reducedMotion = event.matches || reducedMotionOverrideRef.current;
+      stopLoop();
       if (reducedMotion) {
         renderFrame(0);
       } else {
-        lastTs = performance.now();
-        rafId = window.requestAnimationFrame(tick);
+        startLoop();
       }
     };
 
@@ -516,19 +604,24 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
     motionQuery.addEventListener('change', handleMotionChange);
 
     staticRedrawRef.current = () => {
-      if (reducedMotion) renderFrame(0);
+      reducedMotion = motionQuery.matches || reducedMotionOverrideRef.current;
+      if (reducedMotion) {
+        stopLoop();
+        renderFrame(0);
+      } else {
+        startLoop();
+      }
     };
 
     if (reducedMotion) {
       renderFrame(0);
     } else {
-      lastTs = performance.now();
-      rafId = window.requestAnimationFrame(tick);
+      startLoop();
     }
 
     return () => {
       staticRedrawRef.current = null;
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       motionQuery.removeEventListener('change', handleMotionChange);
@@ -537,7 +630,7 @@ export function JunoBackdrop({ activeColor = null, variant = 'table' }: JunoBack
 
   useEffect(() => {
     staticRedrawRef.current?.();
-  }, [activeColor]);
+  }, [activeColor, reducedMotionOverride]);
 
   return (
     <div ref={containerRef} className="juno-backdrop" aria-hidden="true">

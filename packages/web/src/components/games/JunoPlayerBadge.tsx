@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { User } from '@juno/engine';
 import type { JunoPerson } from '@juno/engine';
 import { useTranslation } from 'react-i18next';
@@ -8,14 +8,14 @@ import { uploadUrl } from '../../utils/assetUrls';
 import { JUNO_ASSETS } from './junoAssets';
 
 interface BadgeProps { person: JunoPerson; spaceId: string; active?: boolean; next?: boolean; self?: boolean; detail?: ReactNode; reportControl?: ReactNode; team?: 1 | 2 }
-export function JunoPlayerBadge(props: BadgeProps) {
+export const JunoPlayerBadge = memo(function JunoPlayerBadge(props: BadgeProps) {
   // A hydrated profile must match this seat's native account ID.
   const { t } = useTranslation('voice');
   if (props.person.computer) return <Badge {...props} name={t('juno.botName', { number: props.person.computer })} />;
   const user = props.person.user?.id === props.person.userId ? props.person.user : undefined;
   return user ? <KnownPlayer key={`${props.spaceId}:${user.id}`} {...props} user={user} />
     : <Badge {...props} name={props.person.name} />;
-}
+});
 function KnownPlayer(props: BadgeProps & { user: User }) {
   const user = useCanonicalUserView(props.user);
   return <Badge {...props} user={user} name={user.isDeleted ? props.person.name : props.person.nickname ?? user.displayName ?? user.username} />;

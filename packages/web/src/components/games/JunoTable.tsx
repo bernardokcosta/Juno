@@ -1,25 +1,37 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShallow } from 'zustand/react/shallow';
 import { useJunoStore, type JunoTarget } from '../../stores/junoStore';
 import { describeError } from '../../i18n/errors';
 import { JunoLobby } from './JunoLobby';
-import { JunoMatch } from './JunoMatch';
-import { JunoResult } from './JunoResult';
-import { JunoRanking } from './JunoRanking';
 import { JUNO_ASSETS } from './junoAssets';
 import { JunoLocale, useJunoLanguage } from './JunoLocale';
 import { useJunoMusicView } from './JunoMusic';
-import { JunoSettings } from './JunoSettings';
 import { JunoRules } from './JunoRules';
 import { JunoBackdrop } from './JunoBackdrop';
 import './juno.css';
+
+const JunoMatch = lazy(() => import('./JunoMatch').then(m => ({ default: m.JunoMatch })));
+const JunoResult = lazy(() => import('./JunoResult').then(m => ({ default: m.JunoResult })));
+const JunoRanking = lazy(() => import('./JunoRanking').then(m => ({ default: m.JunoRanking })));
+const JunoSettings = lazy(() => import('./JunoSettings').then(m => ({ default: m.JunoSettings })));
 
 export function JunoTable() {
   return <JunoLocale><JunoTableContent /></JunoLocale>;
 }
 function JunoTableContent() {
   const { t, i18n } = useTranslation(['voice', 'common']);
-  const { snapshot, target, context: hostContext, connected, pending, stale, error } = useJunoStore();
+  const { snapshot, target, hostContext, connected, pending, stale, error } = useJunoStore(
+    useShallow(s => ({
+      snapshot: s.snapshot,
+      target: s.target,
+      hostContext: s.context,
+      connected: s.connected,
+      pending: s.pending,
+      stale: s.stale,
+      error: s.error,
+    })),
+  );
   const supportsRanking = hostContext?.capabilities.ranking ?? false;
   const isStandalone = hostContext?.mode === 'standalone';
   const table = useRef<HTMLElement>(null);
@@ -55,7 +67,7 @@ function JunoTableContent() {
       if (!control || control.matches(':disabled,[aria-disabled="true"]')) return;
       useJunoStore.getState().playFeedback?.(control.classList.contains('juno-hand-card') ? 'select' : 'button');
     }}>
-    <JunoBackdrop activeColor={backdropColor} variant="table" />
+    <JunoBackdrop activeColor={backdropColor} variant="table" reducedMotionOverride={hostContext?.reducedMotion} />
     <header className="juno-header">
       <div className="juno-header-brand"><img className="juno-header-logo" src={JUNO_ASSETS.logo} alt={t('juno.name')} />
         {game?.practice && <span className="juno-practice" title={t('juno.practiceHint')}>{t('juno.practice')}</span>}</div>
@@ -85,7 +97,11 @@ function JunoTableContent() {
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg></button>}
       </div>
     </header>
-    {!!target && settingsTarget === target && <JunoSettings trigger={settingsTrigger} onClose={() => setSettingsTarget(null)} />}
+    {!!target && settingsTarget === target && (
+      <Suspense fallback={null}>
+        <JunoSettings trigger={settingsTrigger} onClose={() => setSettingsTarget(null)} />
+      </Suspense>
+    )}
     {!connected && <p className="juno-notice" role="status">{t('juno.reconnecting')}</p>}
     {!!error && <div className="juno-error" role="alert"><span>{describeError(error, i18n)}</span>
       <button type="button" className="juno-text-button" onClick={() => void useJunoStore.getState().load()}>{t('common:actions.retry')}</button></div>}
@@ -103,8 +119,12 @@ function JunoTableContent() {
         <button type="button" autoFocus className="juno-text-button" onClick={() => { setLeave(null); leaveTrigger.current?.focus(); }}>{t('common:actions.cancel')}</button>
       </div>
     </div>}
-    <div className="juno-content">{rankingOpen ? <JunoRanking key={context} onBack={() => setRankingContext(null)} />
-      : !game || game.phase === 'lobby' ? <JunoLobby onRanking={() => setRankingContext(context)} />
-        : game.phase === 'finished' ? <JunoResult /> : <JunoMatch key={`${context}:${game.id}`} />}</div>
+    <div className="juno-content">
+      <Suspense fallback={null}>
+        {rankingOpen ? <JunoRanking key={context} onBack={() => setRankingContext(null)} />
+          : !game || game.phase === 'lobby' ? <JunoLobby onRanking={() => setRankingContext(context)} />
+            : game.phase === 'finished' ? <JunoResult /> : <JunoMatch key={`${context}:${game.id}`} />}
+      </Suspense>
+    </div>
   </section>;
 }

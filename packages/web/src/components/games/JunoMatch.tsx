@@ -1,6 +1,7 @@
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { JUNO_COLORS, canPlayJuno, type JunoCard as Card, type JunoColor, type JunoPerson } from '@juno/engine';
+import { useShallow } from 'zustand/react/shallow';
+import { JUNO_COLORS, canPlayJuno, type JunoCard as Card, type JunoColor, type JunoPerson, type JunoReportOpportunity } from '@juno/engine';
 import { useJunoStore } from '../../stores/junoStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useSharedSecondBeat } from '../../hooks/useSharedSecondBeat';
@@ -19,11 +20,74 @@ import { useJunoPizzaPresentation } from './useJunoPizzaPresentation';
 
 const COLOR_KEYS = { coral: 'juno.colors.coral', amber: 'juno.colors.amber', mint: 'juno.colors.mint', sky: 'juno.colors.sky' } as const;
 const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title' } as const;
+
+function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
+  const { t } = useTranslation('voice');
+  const { formatDuration } = useFormatters();
+  const now = useSharedSecondBeat(true);
+  const elapsed = Math.max(0, now - observedAt);
+  const turnElapsed = Math.max(0, elapsed - resolutionMs);
+  const seconds = Math.ceil(Math.max(0, remainingMs - turnElapsed) / 1000);
+  return <span className="juno-timer" aria-label={t('juno.turnTime')}>{formatDuration(seconds)}</span>;
+}
+
+function JunoReportButton({
+  opportunity,
+  observedAt,
+  resolutionMs,
+  disabled,
+  label,
+  descriptionId,
+  onReport,
+}: {
+  opportunity: JunoReportOpportunity;
+  observedAt: number;
+  resolutionMs: number;
+  disabled: boolean;
+  label: string;
+  descriptionId: string;
+  onReport: () => void;
+}) {
+  const { t } = useTranslation('voice');
+  const { formatNumber } = useFormatters();
+  const now = useSharedSecondBeat(true);
+  const elapsed = Math.max(0, now - observedAt);
+  const turnElapsed = Math.max(0, elapsed - resolutionMs);
+  const reportSeconds = Math.ceil(Math.max(0, opportunity.remainingMs - turnElapsed) / 1000);
+  return <>
+    <button
+      type="button"
+      className="juno-report"
+      aria-label={label}
+      aria-describedby={descriptionId}
+      title={label}
+      disabled={disabled || reportSeconds <= 0}
+      onClick={() => {
+        if (!disabled && opportunity.remainingMs > Math.max(0, Date.now() - observedAt - resolutionMs)) {
+          onReport();
+        }
+      }}
+    >
+      <img src={JUNO_ASSETS.hammerStill} alt="" aria-hidden="true" draggable={false} />
+    </button>
+    <span id={descriptionId} className="sr-only">{t('juno.reportTime', { seconds: formatNumber(reportSeconds) })}</span>
+  </>;
+}
+
 export function JunoMatch() {
-  const { t } = useTranslation(['voice', 'common']); const { formatNumber, formatDuration } = useFormatters();
-  const { snapshot, target, connected, pending, stale, command, observedAt } = useJunoStore();
+  const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
+  const { snapshot, target, connected, pending, stale, command, observedAt } = useJunoStore(
+    useShallow(s => ({
+      snapshot: s.snapshot,
+      target: s.target,
+      connected: s.connected,
+      pending: s.pending,
+      stale: s.stale,
+      command: s.command,
+      observedAt: s.observedAt,
+    })),
+  );
   const spaceId = useSpaceStore(s => target ? s.spaceChannelIndex.get(target.channelId)?.spaceId ?? '' : '');
-  const now = useSharedSecondBeat();
   const [colorChoice, setColorChoice] = useState<{ card: Card; revision: number; gameId: string } | null>(null);
   const [monarchChoice, setMonarchChoice] = useState<{ card: Card; revision: number; gameId: string } | null>(null);
   const [monarchHoverTarget, setMonarchHoverTarget] = useState<string | null>(null);
@@ -31,15 +95,31 @@ export function JunoMatch() {
   const [zikaNewIds, setZikaNewIds] = useState<string[]>([]);
   const [galinhauvesNewIds, setGalinhauvesNewIds] = useState<string[]>([]);
   const [announceRevision, setAnnounceRevision] = useState<number | null>(null);
+  const [resolutionDoneAt, setResolutionDoneAt] = useState(0);
   const colorTrigger = useRef<HTMLButtonElement | null>(null);
   const monarchTrigger = useRef<HTMLButtonElement | null>(null);
   const reportDescriptionId = useId();
   const presentation = useJunoPizzaPresentation(snapshot?.game ?? null, target?.userId, observedAt, connected && !stale);
   const game = presentation.game;
+  const resolutionMs = game?.pizzaResolution?.remainingMs ?? 0;
+
+  useEffect(() => {
+    if (resolutionMs <= 0) return;
+    const wait = Math.max(0, resolutionMs - Math.max(0, Date.now() - observedAt));
+    if (wait <= 0) {
+      setResolutionDoneAt(Date.now());
+      return;
+    }
+    const id = window.setTimeout(() => setResolutionDoneAt(Date.now()), wait + 20);
+    return () => window.clearTimeout(id);
+  }, [resolutionMs, observedAt]);
+
+  const zikaNewSet = useMemo(() => new Set(zikaNewIds), [zikaNewIds]);
+  const galinhauvesNewSet = useMemo(() => new Set(galinhauvesNewIds), [galinhauvesNewIds]);
+
   if (!snapshot || !game || game.phase !== 'playing') return null;
   const revision = snapshot.revision; const selfId = target?.userId;
-  const elapsed = Math.max(0, now - observedAt), resolutionMs = game.pizzaResolution?.remainingMs ?? 0;
-  const resolving = resolutionMs > elapsed, turnElapsed = Math.max(0, elapsed - resolutionMs);
+  const resolving = resolutionMs > 0 && resolutionMs > Math.max(0, Math.max(Date.now(), resolutionDoneAt) - observedAt);
   const disabled = !connected || pending || stale || resolving; const myTurn = game.currentPlayerId === selfId;
   const isPlayer = game.players.some(p => p.userId === selfId);
   const blind = isPlayer && game.memoryCurse?.targetUserId === selfId;
@@ -52,7 +132,6 @@ export function JunoMatch() {
   const next = game.players[(game.players.findIndex(p => p.userId === game.currentPlayerId) + game.direction + game.players.length) % game.players.length];
   const chosen = colorChoice?.revision === revision && colorChoice.gameId === game.id && myTurn && !resolving ? colorChoice.card : null;
   const chosenMonarch = monarchChoice?.revision === revision && monarchChoice.gameId === game.id && myTurn && !resolving ? monarchChoice.card : null;
-  const seconds = Math.ceil(Math.max(0, game.remainingMs - turnElapsed) / 1000);
   const faceLabel = (card: Card) => /^\d$/.test(card.face) ? formatNumber(Number(card.face)) : t(FACE_KEYS[card.face as keyof typeof FACE_KEYS]);
   const cardLabel = (card: Card) => card.egg === 'heavy'
     ? `${t('juno.galinhauves.coveredCard')}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}`
@@ -81,12 +160,15 @@ export function JunoMatch() {
     const visibleCards = Math.min(10, person?.cardCount ?? 0);
     const opportunity = game.supportsReports && isPlayer && person?.userId !== selfId && person?.cardCount === 1 && !person.announced
       ? game.reportOpportunities?.find(window => window.targetUserId === person?.userId) : undefined;
-    const reportSeconds = Math.ceil(Math.max(0, (opportunity?.remainingMs ?? 0) - turnElapsed) / 1000);
-    const reportControl = game.supportsReports && person && <div className="juno-report-anchor">{opportunity && <><button type="button" className="juno-report" aria-label={t('juno.reportPlayer', { name: playerName(person) })}
-      aria-describedby={`${reportDescriptionId}-${position}`} title={t('juno.reportPlayer', { name: playerName(person) })} disabled={disabled || reportSeconds <= 0}
-      onClick={() => { if (!disabled && opportunity.remainingMs > Math.max(0, Date.now() - observedAt - resolutionMs)) void command({ type: 'report', targetUserId: opportunity.targetUserId, opportunityId: opportunity.id }); }}>
-      <img src={JUNO_ASSETS.hammerStill} alt="" aria-hidden="true" draggable={false} />
-    </button><span id={`${reportDescriptionId}-${position}`} className="sr-only">{t('juno.reportTime', { seconds: formatNumber(reportSeconds) })}</span></>}</div>;
+    const reportControl = game.supportsReports && person && <div className="juno-report-anchor">{opportunity && <JunoReportButton
+      opportunity={opportunity}
+      observedAt={observedAt}
+      resolutionMs={resolutionMs}
+      disabled={disabled}
+      label={t('juno.reportPlayer', { name: playerName(person) })}
+      descriptionId={`${reportDescriptionId}-${position}`}
+      onReport={() => void command({ type: 'report', targetUserId: opportunity.targetUserId, opportunityId: opportunity.id })}
+    />}</div>;
     return <div key={position} data-seat={position} className={`juno-seat juno-seat-${position}${showPartnerHand ? ' juno-seat-partner' : ''}${person && game.memoryCurse?.targetUserId === person.userId ? ' juno-seat-memory' : ''}${person && game.intoxication?.targetUserId === person.userId ? ' juno-seat-intoxicated' : ''}${chosenMonarch && person && monarchHoverTarget === person.userId ? ' juno-seat-monarch-target' : ''}`}>
       {person ? <>
         {game.memoryCurse?.targetUserId === person.userId && <span className="sr-only">{t('juno.memory.affected', { name: playerName(person) })}</span>}
@@ -132,7 +214,7 @@ export function JunoMatch() {
         {blind ? <span className="juno-memory-indicator" title={t('juno.memory.title')} aria-label={t('juno.memory.title')} />
           : game.color && <span className="juno-active-color" title={t('juno.activeColor', { color: t(COLOR_KEYS[game.color]) })} aria-label={t('juno.activeColor', { color: t(COLOR_KEYS[game.color]) })}><i style={{ backgroundColor: JUNO_PALETTE[game.color] }} /></span>}
         <span className="juno-direction" title={game.direction === 1 ? t('juno.clockwise') : t('juno.counterclockwise')}><b aria-hidden="true">{game.direction === 1 ? '↻' : '↺'}</b></span>
-        <span className="juno-timer" aria-label={t('juno.turnTime')}>{formatDuration(seconds)}</span>
+        <JunoTurnTimer remainingMs={game.remainingMs} observedAt={observedAt} resolutionMs={resolutionMs} />
       </div>{blind && <p id={`${reportDescriptionId}-memory`} className="juno-memory-message" role="status">{t('juno.memory.instruction')}</p>}
       {intoxicated && <p id={`${reportDescriptionId}-intoxicated`} className="juno-intoxicated-message glass" role="status">{t('juno.intoxicated.instruction')}</p>}</div>
       {resolving && <p className="juno-pizza-status glass" role="status">{t('juno.pizza.resolving')}</p>}
@@ -143,7 +225,7 @@ export function JunoMatch() {
         {blind ? (game.maskedHand ?? []).map((slot, index) => <button key={slot.id} type="button" className="juno-hand-card juno-hidden-card"
           disabled={disabled || !myTurn} aria-label={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })} title={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })}
           onClick={() => void command({ type: 'play', cardId: slot.id, announce: sayJuno })}><span className="juno-hidden-face" aria-hidden="true" /></button>)
-          : game.hand.map(card => <button key={card.id} data-card-id={card.id} type="button" className={`juno-hand-card${canPlay(card) ? ' juno-card-legal' : ''}${zikaNewIds.includes(card.id) ? ' juno-hand-card-zika-new' : ''}${card.egg === 'heavy' ? ' juno-hand-card-egg-heavy' : ''}${galinhauvesNewIds.includes(card.id) ? ' juno-hand-card-egg-new' : ''}`}
+          : game.hand.map(card => <button key={card.id} data-card-id={card.id} type="button" className={`juno-hand-card${canPlay(card) ? ' juno-card-legal' : ''}${zikaNewSet.has(card.id) ? ' juno-hand-card-zika-new' : ''}${card.egg === 'heavy' ? ' juno-hand-card-egg-heavy' : ''}${galinhauvesNewSet.has(card.id) ? ' juno-hand-card-egg-new' : ''}`}
           disabled={disabled || !canPlay(card)} aria-label={t('juno.playCard', { card: cardLabel(card) })} title={cardLabel(card)}
           onClick={event => {
             if (card.egg === 'heavy') play(card);

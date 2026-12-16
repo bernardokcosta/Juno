@@ -53,6 +53,7 @@ export interface JunoTransport {
   sendCommand(body: JunoCommand, query?: Record<string, string>): Promise<JunoSnapshot>;
   readRanking(limit: number, offset: number): Promise<JunoRankingPage>;
   onInvalidated(listener: () => void): () => void;
+  onSnapshot?(listener: (snapshot: JunoSnapshot) => void): () => void;
   onContextChanged(listener: (ctx: JunoHostContextState) => void): () => void;
   readonly storage: JunoStorageBridge;
   readonly audio: JunoAudioBridge;
