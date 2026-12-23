@@ -10,14 +10,14 @@ const people = [
 ];
 
 describe('Juno Zika rare card', () => {
-  it('adds four colorless zika cards to the deck only when enabled with specials', () => {
+  it('adds one colorless zika card to the deck only when enabled with specials', () => {
     const full = createJunoDeck(true, true, true, true, true, true);
-    expect(full).toHaveLength(128);
+    expect(full).toHaveLength(113);
     const zikas = full.filter(c => c.face === 'zika');
-    expect(zikas).toHaveLength(4);
+    expect(zikas).toHaveLength(1);
     expect(zikas.every(c => c.color === null)).toBe(true);
     expect(createJunoDeck(true, true, true, false, true, true)).toHaveLength(108);
-    expect(createJunoDeck(true, true, true, true, true, false)).toHaveLength(124);
+    expect(createJunoDeck(true, true, true, true, true, false)).toHaveLength(112);
   });
 
   it('plays over any color or face without changing color, and refuses pending stacks', () => {

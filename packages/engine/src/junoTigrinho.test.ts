@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomInt } from './crypto.js';
 import {
   JUNO_DOIDOCAO_MS,
-  JUNO_MAX_DECK_SIZE,
   JUNO_PIZZA_MS,
   JUNO_REPORT_MS,
   JUNO_SPECIAL_FACES,
@@ -76,12 +75,11 @@ function table(count = 3, counts?: Partial<JunoSpecialCounts>) {
 beforeEach(() => { random.mockClear(); });
 
 describe('Juno Tigrinho special card', () => {
-  it('adds four colorless cards to the 140-card full deck and plays over anything but a pending stack', () => {
+  it('adds one colorless card to the 116-card default full deck and plays over anything but a pending stack', () => {
     const deck = createJunoDeck(true, true, true, true, true, true, true, true, true);
-    expect(JUNO_MAX_DECK_SIZE).toBe(140);
-    expect(deck).toHaveLength(140);
+    expect(deck).toHaveLength(116);
     const tigers = deck.filter(c => c.face === 'tigrinho');
-    expect(tigers).toHaveLength(4);
+    expect(tigers).toHaveLength(1);
     expect(tigers.every(c => c.color === null)).toBe(true);
     const top = card('top', 'sky', '7');
     expect(canPlayJuno(tigers[0]!, tigers, top, 'coral')).toBe(true);

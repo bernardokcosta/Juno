@@ -144,6 +144,21 @@
 .juno-switch-sm .juno-switch-track { width: 34px; height: 20px; }
 .juno-switch-sm .juno-switch-track::after { width: 14px; height: 14px; }
 .juno-switch-sm input:checked + .juno-switch-track::after { transform: translateX(14px); }
+.juno-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; transition: opacity .18s ease; }
+.juno-presets-off { opacity: .6; }
+.juno-preset { --preset: #54f179; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 4px 9px; border: 1px solid #ffffff14; border-radius: 12px; background: #090e26b8; color: #b9c8e7; text-align: center; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease; }
+.juno-preset-crazy { --preset: #ffc24b; }
+.juno-preset-psycho { --preset: #ff6b7d; }
+.juno-preset-custom { --preset: #a78bfa; }
+.juno-preset strong { max-width: 100%; font-size: 12.5px; font-weight: 750; line-height: 1.25; color: #f2f6ff; overflow-wrap: anywhere; }
+.juno-preset > span { font-size: 11px; line-height: 1.3; color: var(--juno-muted); }
+.juno-preset-icon { width: 48px; height: 30px; margin-bottom: 4px; color: var(--preset); }
+.juno-preset-card { fill: color-mix(in srgb, var(--preset) 45%, #0b1030); stroke: var(--preset); stroke-width: 1.1; }
+.juno-preset:hover:not(:disabled) { background: #ffffff0e; border-color: #ffffff2e; }
+.juno-preset:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.juno-preset:disabled { cursor: default; }
+.juno-preset-active, .juno-preset-active:hover:not(:disabled) { background: color-mix(in srgb, var(--preset) 16%, #0b1030); border-color: var(--preset); box-shadow: 0 4px 16px color-mix(in srgb, var(--preset) 20%, transparent); }
+.juno-preset-active > span { color: #dbe5fb; }
 .juno-specials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 2px; transition: opacity .18s ease; }
 .juno-specials-grid-off { opacity: .5; }
 .juno-special-item { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 12px; background: #090e26b8; border: 1px solid #ffffff10; transition: border-color .16s ease, background-color .16s ease, opacity .16s ease; }
@@ -161,6 +176,7 @@
 .juno-stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
 .juno-stepper-value { min-width: 20px; text-align: center; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; color: #f5f8ff; }
 @media (max-width: 520px) {
+  .juno-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .juno-specials-grid { grid-template-columns: 1fr; }
   .juno-stepper-btn { width: 28px; height: 28px; }
 }

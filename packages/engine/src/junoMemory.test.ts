@@ -102,7 +102,7 @@ describe('Juno memory curse', () => {
           moves,
         );
         const cards = [...state.drawPile, ...state.discard, ...state.players.flatMap(p => p.hand)];
-        expect(cards).toHaveLength(112);
+        expect(cards).toHaveLength(109);
         expect(new Set(cards.map(c => c.id))).toEqual(original);
       }
       expect(state.result).toBeTruthy();
@@ -160,14 +160,14 @@ describe('Juno memory curse', () => {
     expect(next.table.round.result).toBe('playersLeft');
   });
 
-  it('adds four rare cards only in an enabled deck and never starts on them', () => {
+  it('adds one rare card only in an enabled deck and never starts on them', () => {
     expect(createJunoDeck()).toHaveLength(108);
     const deck = createJunoDeck(true);
-    expect(deck).toHaveLength(112);
-    expect(new Set(deck.map(c => c.id)).size).toBe(112);
-    expect(deck.filter(c => c.face === 'memory')).toHaveLength(4);
+    expect(deck).toHaveLength(109);
+    expect(new Set(deck.map(c => c.id)).size).toBe(109);
+    expect(deck.filter(c => c.face === 'memory')).toHaveLength(1);
     const state = startRound([{ userId: 'a', name: 'A' }, { userId: 'b', name: 'B' }], 0, true);
-    expect(total(state)).toBe(112);
+    expect(total(state)).toBe(109);
     expect(state.discard[0]!.face).toMatch(/^\d$/);
   });
 

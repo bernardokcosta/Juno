@@ -17,11 +17,11 @@ const card = (id: string, color: JunoCard['color'], face: JunoCard['face'], egg?
 });
 
 describe('Juno Galinhauves special card', () => {
-  it('adds four colorless galinhauves cards to the deck and plays over any color/face', () => {
+  it('adds one colorless galinhauves card to the deck and plays over any color/face', () => {
     const deck = createJunoDeck(true, true, true, true, true, true, true);
-    expect(deck).toHaveLength(132);
+    expect(deck).toHaveLength(114);
     const gal = deck.filter(c => c.face === 'galinhauves');
-    expect(gal).toHaveLength(4);
+    expect(gal).toHaveLength(1);
     expect(gal[0]!.color).toBeNull();
 
     const top = card('top', 'coral', '5');

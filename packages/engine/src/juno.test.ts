@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  JUNO_SPECIAL_FACES,
+  JUNO_SPECIAL_PRESETS,
   JUNO_TURN_MS,
   canPlayJuno,
+  defaultJunoSpecialCounts,
+  junoSpecialPresetOf,
+  uniformJunoSpecialCounts,
   type JunoAction,
   type JunoCard,
   type JunoScoreboard,
@@ -545,27 +550,27 @@ describe('Juno immutable settlement lifecycle', () => {
     const created = rooms.read(roomId, 'a');
     expect(created.game?.options.specials).toBe(true);
     expect(created.game?.options.specialCounts).toEqual({
-      memory: 4,
-      intoxicated: 4,
-      pizza: 4,
-      monarch: 4,
-      zika: 4,
-      galinhauves: 4,
-      doidocao: 4,
-      tigrinho: 4,
+      memory: 1,
+      intoxicated: 1,
+      pizza: 1,
+      monarch: 1,
+      zika: 1,
+      galinhauves: 1,
+      doidocao: 1,
+      tigrinho: 1,
     });
 
     const updated = send('a', { type: 'options', specialCounts: { memory: 0, zika: 6 } });
     expect(updated.game?.options.specials).toBe(true);
     expect(updated.game?.options.specialCounts).toEqual({
       memory: 0,
-      intoxicated: 4,
-      pizza: 4,
-      monarch: 4,
+      intoxicated: 1,
+      pizza: 1,
+      monarch: 1,
       zika: 6,
-      galinhauves: 4,
-      doidocao: 4,
-      tigrinho: 4,
+      galinhauves: 1,
+      doidocao: 1,
+      tigrinho: 1,
     });
 
     // Rejects out-of-range counts
@@ -579,18 +584,35 @@ describe('Juno immutable settlement lifecycle', () => {
     });
     expect(allZero.game?.options.specials).toBe(false);
 
-    // Turning specials back on restores default 4 of each
+    // Turning specials back on restores the default, one of each
     const restored = send('a', { type: 'options', specials: true });
     expect(restored.game?.options.specials).toBe(true);
     expect(restored.game?.options.specialCounts).toEqual({
-      memory: 4,
-      intoxicated: 4,
-      pizza: 4,
-      monarch: 4,
-      zika: 4,
-      galinhauves: 4,
-      doidocao: 4,
-      tigrinho: 4,
+      memory: 1,
+      intoxicated: 1,
+      pizza: 1,
+      monarch: 1,
+      zika: 1,
+      galinhauves: 1,
+      doidocao: 1,
+      tigrinho: 1,
     });
+  });
+
+  it('recognizes each lobby preset from its counts and anything else as custom', () => {
+    expect(junoSpecialPresetOf(defaultJunoSpecialCounts())).toBe('normal');
+    expect(junoSpecialPresetOf(uniformJunoSpecialCounts(4))).toBe('crazy');
+    expect(junoSpecialPresetOf(uniformJunoSpecialCounts(8))).toBe('psycho');
+    expect(junoSpecialPresetOf(uniformJunoSpecialCounts(2))).toBeNull();
+    expect(junoSpecialPresetOf({ ...uniformJunoSpecialCounts(4), zika: 5 })).toBeNull();
+  });
+
+  it.each([['normal', 116], ['crazy', 140], ['psycho', 172]] as const)('deals the %s preset from a %i-card deck', (preset, size) => {
+    const deck = createJunoDeck(true, true, true, true, true, true, true, true, true,
+      uniformJunoSpecialCounts(JUNO_SPECIAL_PRESETS[preset]));
+    expect(deck).toHaveLength(size);
+    for (const face of JUNO_SPECIAL_FACES) {
+      expect(deck.filter(card => card.face === face)).toHaveLength(JUNO_SPECIAL_PRESETS[preset]);
+    }
   });
 });

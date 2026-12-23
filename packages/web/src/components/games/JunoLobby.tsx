@@ -7,8 +7,12 @@ import {
   JUNO_MAX_SPECIAL_CARD_COPIES,
   JUNO_SPECIAL_CARD_COPIES,
   JUNO_SPECIAL_FACES,
+  JUNO_SPECIAL_PRESETS,
   defaultJunoSpecialCounts,
+  junoSpecialPresetOf,
+  uniformJunoSpecialCounts,
   type JunoSpecialFace,
+  type JunoSpecialPreset,
 } from '@juno/engine';
 import { useJunoStore } from '../../stores/junoStore';
 import { useSpaceStore } from '../../stores/spaceStore';
@@ -30,6 +34,31 @@ const SPECIAL_LABEL_KEYS: Record<JunoSpecialFace, string> = {
   tigrinho: 'juno.tigrinho.title',
 };
 
+const PRESET_OPTIONS: { id: JunoSpecialPreset | 'custom'; labelKey: string }[] = [
+  { id: 'normal', labelKey: 'juno.options.presetNormal' },
+  { id: 'crazy', labelKey: 'juno.options.presetCrazy' },
+  { id: 'psycho', labelKey: 'juno.options.presetPsycho' },
+  { id: 'custom', labelKey: 'juno.options.presetCustom' },
+];
+
+/** A fan with as many cards as the preset adds of each special; sliders for the custom mix. */
+function PresetIcon({ preset }: { preset: JunoSpecialPreset | 'custom' }) {
+  if (preset === 'custom') {
+    return <svg className="juno-preset-icon" viewBox="0 0 48 30" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <path d="M11 7h12M31 7h6M11 15h3M22 15h15M11 23h15M34 23h3" />
+      <circle cx="27" cy="7" r="3.2" /><circle cx="18" cy="15" r="3.2" /><circle cx="30" cy="23" r="3.2" />
+    </svg>;
+  }
+  const cards = JUNO_SPECIAL_PRESETS[preset];
+  const step = cards > 1 ? Math.min(16, 84 / (cards - 1)) : 0;
+  return <svg className="juno-preset-icon" viewBox="0 0 48 30" aria-hidden="true">
+    {Array.from({ length: cards }, (_, i) => (
+      <rect key={i} className="juno-preset-card" {...(cards === 1 ? { x: 16.5, y: 3, width: 15, height: 23 } : { x: 18.5, y: 4, width: 11, height: 17 })} rx="2.2"
+        transform={`rotate(${(i - (cards - 1) / 2) * step} 24 30)`} />
+    ))}
+  </svg>;
+}
+
 export function JunoLobby({ onRanking }: { onRanking: () => void }) {
   const { t } = useTranslation(['voice', 'common']);
   const { formatNumber } = useFormatters();
@@ -47,6 +76,12 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
   );
   const supportsRanking = context?.capabilities.ranking ?? false;
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // Keeps the per-card steppers open while the host edits, even if the mix happens to match a preset.
+  const [customOpen, setCustomOpen] = useState(false);
+  const closeOptions = () => {
+    setOptionsOpen(false);
+    setCustomOpen(false);
+  };
   const self = useAuthStore(s => s.user);
   const spaceId = useSpaceStore(s => target ? s.spaceChannelIndex.get(target.channelId)?.spaceId ?? '' : '');
   const game = snapshot?.game;
@@ -64,7 +99,13 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
   const totalDeckCards = 108 + totalSpecialCards;
   const updateSpecialCount = (face: JunoSpecialFace, nextCount: number) => {
     const clamped = Math.max(0, Math.min(JUNO_MAX_SPECIAL_CARD_COPIES, nextCount));
-    void command({ type: 'options', specialCounts: { [face]: clamped } });
+    // With specials off every stepper reads 0, so adding one card must not bring the others back.
+    void command({ type: 'options', specialCounts: { ...(options?.specials ? {} : uniformJunoSpecialCounts(0)), [face]: clamped } });
+  };
+  const selectedPreset = customOpen ? 'custom' : options?.specials ? junoSpecialPresetOf(specialCounts) ?? 'custom' : null;
+  const selectPreset = (preset: JunoSpecialPreset | 'custom') => {
+    setCustomOpen(preset === 'custom');
+    if (preset !== 'custom') void command({ type: 'options', specialCounts: uniformJunoSpecialCounts(JUNO_SPECIAL_PRESETS[preset]) });
   };
   // Older hosts never advertise six seats; until a snapshot says otherwise, offer the full table.
   // Duos lobbies cap at four seats for two fixed pairs.
@@ -91,14 +132,14 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
     </div>}
     {game && options && game.phase === 'lobby' && snapshot?.supportsOptions === true && <>
       {supportsRanking && <button type="button" className="juno-secondary juno-options-toggle" disabled={disabled} onClick={() => setOptionsOpen(true)}>{t('juno.options.title')}</button>}
-      <Modal isOpen={optionsOpen} onClose={() => setOptionsOpen(false)} maxWidth="max-w-lg" mobileStyle="sheet">
+      <Modal isOpen={optionsOpen} onClose={closeOptions} maxWidth="max-w-lg" mobileStyle="sheet">
         <div className="juno-options" role="dialog" aria-modal="true" aria-label={t('juno.options.title')}>
           <div className="juno-options-heading">
             <div className="juno-options-title-group">
               <h2>{t('juno.options.title')}</h2>
               <span className="juno-options-deck-pill">{t('juno.cardCount', { count: totalDeckCards })}</span>
             </div>
-            <button type="button" onClick={() => setOptionsOpen(false)} className="juno-settings-close" aria-label={t('common:actions.close')}>
+            <button type="button" onClick={closeOptions} className="juno-settings-close" aria-label={t('common:actions.close')}>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
@@ -169,13 +210,34 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
                   type="checkbox"
                   checked={options.specials}
                   disabled={optionsDisabled}
-                  onChange={event => void command({ type: 'options', specials: event.target.checked })}
+                  onChange={event => {
+                    setCustomOpen(false);
+                    void command({ type: 'options', specials: event.target.checked });
+                  }}
                 />
                 <span className="juno-switch-track" aria-hidden="true" />
               </span>
             </label>
 
-            <div className={`juno-specials-grid${!options.specials ? ' juno-specials-grid-off' : ''}`}>
+            <div className={`juno-presets${selectedPreset === null ? ' juno-presets-off' : ''}`} role="radiogroup" aria-label={t('juno.options.presets')}>
+              {PRESET_OPTIONS.map(({ id, labelKey }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedPreset === id}
+                  disabled={optionsDisabled}
+                  className={`juno-preset juno-preset-${id}${selectedPreset === id ? ' juno-preset-active' : ''}`}
+                  onClick={() => selectPreset(id)}
+                >
+                  <PresetIcon preset={id} />
+                  <strong>{t(labelKey)}</strong>
+                  <span>{id === 'custom' ? t('juno.options.presetCustomHint') : t('juno.options.presetEach', { count: JUNO_SPECIAL_PRESETS[id] })}</span>
+                </button>
+              ))}
+            </div>
+
+            {selectedPreset === 'custom' && <div className={`juno-specials-grid${!options.specials ? ' juno-specials-grid-off' : ''}`}>
               {JUNO_SPECIAL_FACES.map(face => {
                 const count = options.specials ? (specialCounts[face] ?? JUNO_SPECIAL_CARD_COPIES) : 0;
                 const active = count > 0;
@@ -224,7 +286,7 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
                   </div>
                 );
               })}
-            </div>
+            </div>}
           </section>
         </div>
       </Modal>

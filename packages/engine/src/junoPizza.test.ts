@@ -153,15 +153,15 @@ describe('Pizza Maluca authoritative exchange', () => {
     }
   });
 
-  it('adds four pizzas only to the enhanced deck and starts with a numeric discard', () => {
+  it('adds one pizza only to the enhanced deck and starts with a numeric discard', () => {
     expect(createJunoDeck()).toHaveLength(108);
-    expect(createJunoDeck(true)).toHaveLength(112);
-    expect(createJunoDeck(true, true)).toHaveLength(116);
+    expect(createJunoDeck(true)).toHaveLength(109);
+    expect(createJunoDeck(true, true)).toHaveLength(110);
     const deck = createJunoDeck(true, true, true);
-    expect(deck).toHaveLength(120);
-    expect(deck.filter(c => c.face === 'pizza')).toHaveLength(4);
+    expect(deck).toHaveLength(111);
+    expect(deck.filter(c => c.face === 'pizza')).toHaveLength(1);
     const state = startRound([{ userId: '0', name: 'A' }, { userId: '1', name: 'B' }], 0, true, true, true);
-    expect(cards(state)).toHaveLength(120);
+    expect(cards(state)).toHaveLength(111);
     expect(state.discard[0]!.face).toMatch(/^\d$/);
   });
 
@@ -336,10 +336,10 @@ describe('Pizza Maluca resolution and projection', () => {
     const enhanced = room();
     expect(enhanced.view.supportsPizza).toBe(true);
     expect(enhanced.table.round.pizzaEnabled).toBe(true);
-    expect(cards(enhanced.table.round)).toHaveLength(120);
+    expect(cards(enhanced.table.round)).toHaveLength(111);
     const mixed = room(3, false);
     expect(mixed.table.round.pizzaEnabled).toBe(false);
-    expect(cards(mixed.table.round)).toHaveLength(116);
+    expect(cards(mixed.table.round)).toHaveLength(110);
     expect(() => enhanced.rooms.read(enhanced.roomId, 'watcher', true, true)).toThrow('juno_update_required');
     expect(() =>
       enhanced.rooms.command(

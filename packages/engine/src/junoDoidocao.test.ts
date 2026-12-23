@@ -36,11 +36,11 @@ const playDog = (round: JunoRound, announce = true, now = 1_000) =>
   actInRound(round, '0', { type: 'play', cardId: 'dog', announce }, now);
 
 describe('Juno Doidocão special card', () => {
-  it('adds four colorless cards and plays over anything but a pending stack', () => {
+  it('adds one colorless card and plays over anything but a pending stack', () => {
     const deck = createJunoDeck(true, true, true, true, true, true, true, true);
-    expect(deck).toHaveLength(136);
+    expect(deck).toHaveLength(115);
     const dogs = deck.filter(c => c.face === 'doidocao');
-    expect(dogs).toHaveLength(4);
+    expect(dogs).toHaveLength(1);
     expect(dogs.every(c => c.color === null)).toBe(true);
     const top = card('top', 'sky', '7');
     expect(canPlayJuno(dogs[0]!, dogs, top, 'coral')).toBe(true);

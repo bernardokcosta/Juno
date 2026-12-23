@@ -21,13 +21,14 @@ export type JunoSpecialFace = (typeof JUNO_SPECIAL_FACES)[number];
 export type JunoTigrinhoFace = Exclude<JunoSpecialFace, 'tigrinho'>;
 export type JunoSpecialCounts = Record<JunoSpecialFace, number>;
 
-export const JUNO_SPECIAL_CARD_COPIES = 4;
-export const JUNO_MAX_SPECIAL_CARD_COPIES = 8;
-export const JUNO_MAX_DECK_SIZE = 108 + JUNO_SPECIAL_FACES.length * JUNO_SPECIAL_CARD_COPIES;
+/** Copies of every special card each lobby preset puts in the deck. */
+export const JUNO_SPECIAL_PRESETS = { normal: 1, crazy: 4, psycho: 8 } as const;
+export type JunoSpecialPreset = keyof typeof JUNO_SPECIAL_PRESETS;
+export const JUNO_SPECIAL_CARD_COPIES = JUNO_SPECIAL_PRESETS.normal;
+export const JUNO_MAX_SPECIAL_CARD_COPIES = JUNO_SPECIAL_PRESETS.psycho;
 export const JUNO_ABSOLUTE_MAX_DECK_SIZE = 108 + JUNO_SPECIAL_FACES.length * JUNO_MAX_SPECIAL_CARD_COPIES;
 
-export function defaultJunoSpecialCounts(enabled = true): JunoSpecialCounts {
-  const count = enabled ? JUNO_SPECIAL_CARD_COPIES : 0;
+export function uniformJunoSpecialCounts(count: number): JunoSpecialCounts {
   return {
     memory: count,
     intoxicated: count,
@@ -38,6 +39,16 @@ export function defaultJunoSpecialCounts(enabled = true): JunoSpecialCounts {
     doidocao: count,
     tigrinho: count,
   };
+}
+
+export function defaultJunoSpecialCounts(enabled = true): JunoSpecialCounts {
+  return uniformJunoSpecialCounts(enabled ? JUNO_SPECIAL_CARD_COPIES : 0);
+}
+
+/** The preset these counts match, or null when the host picked their own mix. */
+export function junoSpecialPresetOf(counts: JunoSpecialCounts): JunoSpecialPreset | null {
+  const presets = Object.keys(JUNO_SPECIAL_PRESETS) as JunoSpecialPreset[];
+  return presets.find(preset => JUNO_SPECIAL_FACES.every(face => counts[face] === JUNO_SPECIAL_PRESETS[preset])) ?? null;
 }
 export const JUNO_PIZZA_MS = 5_000;
 /** The table waits while one dog per player carries each hand to the next seat. */
