@@ -4,7 +4,7 @@ export type JunoColor = (typeof JUNO_COLORS)[number];
 export type JunoFace =
   | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
   | 'skip' | 'reverse' | 'draw2' | 'wild' | 'draw4'
-  | 'memory' | 'intoxicated' | 'pizza' | 'monarch' | 'zika' | 'galinhauves' | 'doidocao';
+  | 'memory' | 'intoxicated' | 'pizza' | 'monarch' | 'zika' | 'galinhauves' | 'doidocao' | 'tigrinho';
 
 export const JUNO_SPECIAL_FACES = [
   'memory',
@@ -14,8 +14,11 @@ export const JUNO_SPECIAL_FACES = [
   'zika',
   'galinhauves',
   'doidocao',
+  'tigrinho',
 ] as const;
 export type JunoSpecialFace = (typeof JUNO_SPECIAL_FACES)[number];
+/** Tigrinho never turns into another Tigrinho. */
+export type JunoTigrinhoFace = Exclude<JunoSpecialFace, 'tigrinho'>;
 export type JunoSpecialCounts = Record<JunoSpecialFace, number>;
 
 export const JUNO_SPECIAL_CARD_COPIES = 4;
@@ -33,11 +36,18 @@ export function defaultJunoSpecialCounts(enabled = true): JunoSpecialCounts {
     zika: count,
     galinhauves: count,
     doidocao: count,
+    tigrinho: count,
   };
 }
 export const JUNO_PIZZA_MS = 5_000;
 /** The table waits while one dog per player carries each hand to the next seat. */
 export const JUNO_DOIDOCAO_MS = 4_000;
+/** Tigrinho deals this many cards to whoever played it when luck runs out. */
+export const JUNO_TIGRINHO_DRAW = 10;
+/** The table waits while Tigrinho throws the cards. */
+export const JUNO_TIGRINHO_DEAL_MS = 3_600;
+/** The table waits for the finger snap; the drawn power only takes effect afterwards. */
+export const JUNO_TIGRINHO_SNAP_MS = 3_000;
 export const JUNO_TURN_MS = 45_000;
 export const JUNO_REPORT_MS = 10_000;
 export const JUNO_MIN_PLAYERS = 2;
@@ -189,6 +199,10 @@ export interface JunoMove {
   pizzaTransfers?: JunoPizzaTransfer[];
   /** Public quantities only; every hand moves one seat in the play direction. */
   handPasses?: JunoHandPass[];
+  /** Public coin toss: either `amount` cards for the author, or the special this card turns into. */
+  tigrinho?: { outcome: 'deal' } | { outcome: 'transform'; face: JunoTigrinhoFace };
+  /** The power of a Tigrinho already on the pile: no card leaves the author's hand in this move. */
+  viaTigrinho?: true;
   /** Private feedback: serialized only to the player targeted by Zika. */
   zikaSwap?: { removed: JunoCard[]; added: JunoCard[] };
   /** Private feedback: serialized only to the player targeted by Galinhauves. */
@@ -248,6 +262,8 @@ export interface JunoView {
   galinhauvesEnabled?: boolean;
   doidocaoEnabled?: boolean;
   doidocaoResolution?: { id: string; remainingMs: number };
+  tigrinhoEnabled?: boolean;
+  tigrinhoResolution?: { id: string; remainingMs: number };
   /** A cursed viewer receives opaque owned slots, never the concealed faces. */
   maskedHand?: { id: string }[];
 }
@@ -262,6 +278,7 @@ export interface JunoSnapshot {
   supportsZika?: boolean;
   supportsGalinhauves?: boolean;
   supportsDoidocao?: boolean;
+  supportsTigrinho?: boolean;
   supportsSix?: boolean;
   supportsOptions?: boolean;
   supportsStacking?: boolean;
@@ -296,6 +313,7 @@ export function canPlayJuno(
     card.face === 'zika' ||
     card.face === 'galinhauves' ||
     card.face === 'doidocao' ||
+    card.face === 'tigrinho' ||
     card.face === 'wild' ||
     card.color === color ||
     card.face === top.face

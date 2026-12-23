@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "每只小狗都把一手牌叼给了下一位玩家！"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "可以打在任何颜色或数字上，且不改变当前颜色。全凭运气：一半概率 Tigrinho 打个响指，这张牌变成本局中的另一张特殊牌，效果立即生效；另一半概率他会从牌堆扔 10 张牌到你手里。如果变成 君主，交换的对手随机选出。如果是你的最后一张牌，你立即获胜。",
+        "banner": "TIGRINHO！",
+        "dealt": "{{name}} +{{amount}} 张牌！",
+        "transformed": "变成了{{card}}！"
+      },
       "intoxicated": {
         "title": "迷醉",
         "instruction": "本回合迷醉：有50%概率出错牌或选错万能牌颜色。",

@@ -19,9 +19,11 @@ import { JunoGalinhauvesEffects } from './JunoGalinhauvesEffects';
 import { JunoDoidocaoEffects } from './JunoDoidocaoEffects';
 import { useJunoPizzaPresentation } from './useJunoPizzaPresentation';
 import { useJunoDoidocaoPresentation } from './useJunoDoidocaoPresentation';
+import { JunoTigrinhoEffects } from './JunoTigrinhoEffects';
+import { useJunoTigrinhoPresentation } from './useJunoTigrinhoPresentation';
 
 const COLOR_KEYS = { coral: 'juno.colors.coral', amber: 'juno.colors.amber', mint: 'juno.colors.mint', sky: 'juno.colors.sky' } as const;
-const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title', doidocao: 'juno.doidocao.title' } as const;
+const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title', doidocao: 'juno.doidocao.title', tigrinho: 'juno.tigrinho.title' } as const;
 
 function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
   const { t } = useTranslation('voice');
@@ -78,7 +80,7 @@ function JunoReportButton({
 
 export function JunoMatch() {
   const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
-  const { snapshot, target, connected, pending, stale, command, observedAt } = useJunoStore(
+  const { snapshot, target, connected, pending, stale, command, load, observedAt } = useJunoStore(
     useShallow(s => ({
       snapshot: s.snapshot,
       target: s.target,
@@ -86,6 +88,7 @@ export function JunoMatch() {
       pending: s.pending,
       stale: s.stale,
       command: s.command,
+      load: s.load,
       observedAt: s.observedAt,
     })),
   );
@@ -102,26 +105,34 @@ export function JunoMatch() {
   const monarchTrigger = useRef<HTMLButtonElement | null>(null);
   const reportDescriptionId = useId();
   const presentation = useJunoPizzaPresentation(snapshot?.game ?? null, target?.userId, observedAt, connected && !stale);
-  const { game, stage: doidocaoStage } = useJunoDoidocaoPresentation(presentation.game, target?.userId, observedAt, connected && !stale);
-  const resolutionMs = (game?.pizzaResolution ?? game?.doidocaoResolution)?.remainingMs ?? 0;
+  const { game: carriedGame, stage: doidocaoStage } = useJunoDoidocaoPresentation(presentation.game, target?.userId, observedAt, connected && !stale);
+  const game = useJunoTigrinhoPresentation(carriedGame, target?.userId, observedAt, connected && !stale);
+  const resolutionMs = (game?.pizzaResolution ?? game?.doidocaoResolution ?? game?.tigrinhoResolution)?.remainingMs ?? 0;
+  // The snap ends with a new move from the server: the power the Tigrinho turned into.
+  const powerPending = !!game?.tigrinhoResolution && game.lastMove?.tigrinho?.outcome !== 'deal';
 
   useEffect(() => {
     if (resolutionMs <= 0) return;
     const wait = Math.max(0, resolutionMs - Math.max(0, Date.now() - observedAt));
+    const done = () => {
+      setResolutionDoneAt(Date.now());
+      // Ask for the drawn power right away instead of waiting for the next server tick.
+      if (powerPending) void load();
+    };
     if (wait <= 0) {
       setResolutionDoneAt(Date.now());
       return;
     }
-    const id = window.setTimeout(() => setResolutionDoneAt(Date.now()), wait + 20);
+    const id = window.setTimeout(done, wait + 20);
     return () => window.clearTimeout(id);
-  }, [resolutionMs, observedAt]);
+  }, [resolutionMs, observedAt, powerPending, load]);
 
   const zikaNewSet = useMemo(() => new Set(zikaNewIds), [zikaNewIds]);
   const galinhauvesNewSet = useMemo(() => new Set(galinhauvesNewIds), [galinhauvesNewIds]);
 
   if (!snapshot || !game || game.phase !== 'playing') return null;
   const revision = snapshot.revision; const selfId = target?.userId;
-  const resolving = resolutionMs > 0 && resolutionMs > Math.max(0, Math.max(Date.now(), resolutionDoneAt) - observedAt);
+  const resolving = powerPending || resolutionMs > 0 && resolutionMs > Math.max(0, Math.max(Date.now(), resolutionDoneAt) - observedAt);
   const disabled = !connected || pending || stale || resolving; const myTurn = game.currentPlayerId === selfId;
   const isPlayer = game.players.some(p => p.userId === selfId);
   const blind = isPlayer && game.memoryCurse?.targetUserId === selfId;
@@ -138,11 +149,11 @@ export function JunoMatch() {
   const cardLabel = (card: Card) => card.egg === 'heavy'
     ? `${t('juno.galinhauves.coveredCard')}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}`
     : `${t('juno.card', { color: card.color ? t(COLOR_KEYS[card.color]) : '', face: faceLabel(card) })}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}${card.egg === 'light' ? `, ${t('juno.galinhauves.stainedCard')}` : ''}`;
-  const canPlay = (card: Card) => myTurn && !!game.topCard && !!game.color
+  const canPlay = (card: Card) => myTurn && !powerPending && !!game.topCard && !!game.color
     && (!game.drawnCardId || game.drawnCardId === card.id)
     && ((card.egg === 'heavy' && game.stackDraw === 0) || canPlayJuno(card, game.hand, game.topCard, game.color, game.stackDraw));
   const hasPlayableCard = !blind && myTurn && game.hand.some(card => canPlay(card));
-  const mustDraw = isPlayer && myTurn && !blind && !game.drawnCardId && !hasPlayableCard;
+  const mustDraw = isPlayer && myTurn && !powerPending && !blind && !game.drawnCardId && !hasPlayableCard;
   const handDensityClass = handCount >= 11 ? ' juno-hand-dense' : handCount >= 7 ? ' juno-hand-crowded' : '';
   const play = (card: Card, color?: JunoColor, targetUserId?: string) => {
     void command({ type: 'play', cardId: card.id, ...(color ? { color } : {}), ...(targetUserId ? { targetUserId } : {}), announce: sayJuno });
@@ -203,6 +214,7 @@ export function JunoMatch() {
     <JunoZikaEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onZikaHighlight={setZikaNewIds} />
     <JunoGalinhauvesEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onEggHighlight={setGalinhauvesNewIds} />
     {game.doidocaoEnabled && <JunoDoidocaoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.doidocaoResolution} active={connected && !stale} />}
+    {game.tigrinhoEnabled && <JunoTigrinhoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.tigrinhoResolution} active={connected && !stale} playerName={playerName} faceLabel={faceLabel} />}
     <div className={`juno-arena${teams ? ' juno-arena-duo' : ''}`}>
       <img className="juno-orbit" src={JUNO_ASSETS.orbit} alt="" aria-hidden="true" />
       {seat('top')}{seats.topLeft && seat('topLeft')}{seats.topRight && seat('topRight')}{seat('left')}{seat('right')}
@@ -235,7 +247,7 @@ export function JunoMatch() {
             else if (card.face === 'monarch') {
               if (game.hand.length <= 1) play(card);
               else { monarchTrigger.current = event.currentTarget; setColorChoice(null); setMonarchChoice({ card, revision, gameId: game.id }); }
-            } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves' || card.face === 'doidocao') play(card);
+            } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves' || card.face === 'doidocao' || card.face === 'tigrinho') play(card);
             else { colorTrigger.current = event.currentTarget; setMonarchChoice(null); setColorChoice({ card, revision, gameId: game.id }); }
           }}><JunoCard card={card} /></button>)}
       </div>
@@ -268,7 +280,7 @@ export function JunoMatch() {
       </>}
     </div>
     {game.lastMove?.type === 'play' && <p className="sr-only" role="status">{t('juno.lastPlay', { name: movePlayer?.name ?? '', card: game.lastMove.card ? cardLabel(game.lastMove.card) : '' })}
-      {!!game.lastMove.amount && game.lastMove.card?.face !== 'zika' && game.lastMove.card?.face !== 'galinhauves' && <span> {t('juno.missedJuno')}</span>}</p>}
+      {!!game.lastMove.amount && game.lastMove.card?.face !== 'zika' && game.lastMove.card?.face !== 'galinhauves' && game.lastMove.card?.face !== 'tigrinho' && <span> {t('juno.missedJuno')}</span>}</p>}
     {game.lastMove?.type === 'play' && game.lastMove.card?.face === 'monarch' && game.lastMove.targetUserId && <p className="sr-only" role="status">{t('juno.monarch.swapped', { actor: playerName(movePlayer), target: playerName(moveTarget) })}</p>}
     {game.lastMove?.type === 'play' && game.lastMove.card?.face === 'zika' && game.lastMove.targetUserId && <p className="sr-only" role="status">
       {(game.lastMove.amount ?? 0) === 0

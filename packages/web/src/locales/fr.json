@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Chaque chien a porté une main au joueur suivant !"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Peut être jouée sur n'importe quelle couleur ou n'importe quel chiffre sans changer la couleur active. C'est de la pure chance : une fois sur deux, Tigrinho claque des doigts et la carte devient une autre carte spéciale de la partie, dont le pouvoir s'applique aussitôt. Sinon, il vous lance 10 cartes de la pioche. Si elle devient Monarque, l'adversaire de l'échange est tiré au sort. Si c'est votre dernière carte, vous gagnez immédiatement.",
+        "banner": "TIGRINHO !",
+        "dealt": "+{{amount}} cartes pour {{name}} !",
+        "transformed": "Transformée en {{card}} !"
+      },
       "intoxicated": {
         "title": "Étourdi",
         "instruction": "Étourdi pour ce tour : 50% de risque de mauvaise carte ou couleur de joker.",

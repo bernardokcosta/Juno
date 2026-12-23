@@ -16,6 +16,7 @@ const FULL_QUERY: Record<string, string> = {
   zika: '1',
   galinhauves: '1',
   doidocao: '1',
+  tigrinho: '1',
   six: '1',
   stacking: '1',
   duos: '1',

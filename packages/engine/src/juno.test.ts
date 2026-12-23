@@ -510,7 +510,7 @@ describe('Juno immutable settlement lifecycle', () => {
   });
 
   it('supports configuring per-card special counts with default 4 each', () => {
-    const customDeck = createJunoDeck(true, true, true, true, true, true, true, true, {
+    const customDeck = createJunoDeck(true, true, true, true, true, true, true, true, true, {
       memory: 0,
       intoxicated: 2,
       pizza: 6,
@@ -518,6 +518,7 @@ describe('Juno immutable settlement lifecycle', () => {
       zika: 8,
       galinhauves: 0,
       doidocao: 3,
+      tigrinho: 5,
     });
     expect(customDeck.filter(c => c.face === 'memory')).toHaveLength(0);
     expect(customDeck.filter(c => c.face === 'intoxicated')).toHaveLength(2);
@@ -526,7 +527,7 @@ describe('Juno immutable settlement lifecycle', () => {
     expect(customDeck.filter(c => c.face === 'zika')).toHaveLength(8);
     expect(customDeck.filter(c => c.face === 'galinhauves')).toHaveLength(0);
     expect(customDeck.filter(c => c.face === 'doidocao')).toHaveLength(3);
-    expect(customDeck).toHaveLength(108 + 2 + 6 + 1 + 8 + 3);
+    expect(customDeck).toHaveLength(108 + 2 + 6 + 1 + 8 + 3 + 5);
 
     const rooms = new JunoRooms({
       present: () => true,
@@ -551,6 +552,7 @@ describe('Juno immutable settlement lifecycle', () => {
       zika: 4,
       galinhauves: 4,
       doidocao: 4,
+      tigrinho: 4,
     });
 
     const updated = send('a', { type: 'options', specialCounts: { memory: 0, zika: 6 } });
@@ -563,6 +565,7 @@ describe('Juno immutable settlement lifecycle', () => {
       zika: 6,
       galinhauves: 4,
       doidocao: 4,
+      tigrinho: 4,
     });
 
     // Rejects out-of-range counts
@@ -572,7 +575,7 @@ describe('Juno immutable settlement lifecycle', () => {
     // Setting all special counts to 0 automatically turns specials off
     const allZero = send('a', {
       type: 'options',
-      specialCounts: { memory: 0, intoxicated: 0, pizza: 0, monarch: 0, zika: 0, galinhauves: 0, doidocao: 0 },
+      specialCounts: { memory: 0, intoxicated: 0, pizza: 0, monarch: 0, zika: 0, galinhauves: 0, doidocao: 0, tigrinho: 0 },
     });
     expect(allZero.game?.options.specials).toBe(false);
 
@@ -587,6 +590,7 @@ describe('Juno immutable settlement lifecycle', () => {
       zika: 4,
       galinhauves: 4,
       doidocao: 4,
+      tigrinho: 4,
     });
   });
 });

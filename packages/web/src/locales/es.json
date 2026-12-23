@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "¡Cada perrito llevó una mano al siguiente jugador!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. Es pura suerte: la mitad de las veces Tigrinho chasquea los dedos y la carta se convierte en otra carta especial de la partida, con su poder al instante. La otra mitad, te lanza 10 cartas del mazo a la mano. Si se convierte en Monarca, el rival del intercambio se elige al azar. Si es tu última carta, ganas al instante.",
+        "banner": "¡TIGRINHO!",
+        "dealt": "¡+{{amount}} cartas para {{name}}!",
+        "transformed": "¡Se convirtió en {{card}}!"
+      },
       "intoxicated": {
         "title": "Aturdido",
         "instruction": "Aturdido este turno: 50% de probabilidad de equivocarte de carta o color del comodín.",

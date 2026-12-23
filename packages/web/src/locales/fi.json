@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Jokainen koira vei käden seuraavalle pelaajalle!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle vaihtamatta väriä. Puhdasta tuuria: puolet kerroista Tigrinho napsauttaa sormiaan ja kortti muuttuu toiseksi pelin erikoiskortiksi, jonka vaikutus alkaa heti. Muulloin hän heittää käteesi 10 korttia pakasta. Jos kortista tulee Monarkki, vaihdon vastustaja arvotaan. Viimeisenä korttina voitat heti.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} korttia: {{name}}!",
+        "transformed": "Uusi kortti: {{card}}!"
+      },
       "intoxicated": {
         "title": "Tokkurainen",
         "instruction": "Tokkurassa tämän vuoron: 50% mahdollisuus väärään korttiin tai jokerin väriin.",

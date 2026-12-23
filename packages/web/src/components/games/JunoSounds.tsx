@@ -30,7 +30,8 @@ export function JunoSounds() {
         name === 'monarch' ||
         name === 'zika' ||
         name === 'galinhauves' ||
-        name === 'doidocao'
+        name === 'doidocao' ||
+        name === 'tigrinho'
       ) {
         const language = prefs.language === 'auto' ? (appI18n.resolvedLanguage ?? appI18n.language) : prefs.language;
         const edition = JUNO_DUBBINGS[resolveJunoDubbing(prefs.dubbingLanguage, language)];
@@ -42,6 +43,7 @@ export function JunoSounds() {
           zika: edition.zikaSound,
           galinhauves: edition.galinhauvesSound,
           doidocao: edition.doidocaoSound,
+          tigrinho: edition.tigrinhoSound,
         }[name];
       }
 

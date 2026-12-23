@@ -18,7 +18,7 @@ Play classic 108-card rounds or turn on seven chaotic special cards, team up in 
 
 - **2–6 Players:** Supports 2 to 6 seats per table, with multiple independent rooms allowed in the same Veyvox voice channel.
 - **Classic 108-Card Deck:** Four colors (`coral`, `amber`, `mint`, `sky`), numbers `0–9`, `Skip`, `Reverse`, `Draw 2`, `Wild`, and `Wild Draw 4`.
-- **7 Special Cards** (toggleable in lobby options):
+- **8 Special Cards** (toggleable in lobby options):
   - **Memory (*Maldição da Memória*):** Curses the next player for one turn — their hand and the table are concealed until they attempt a blind play (wrong play draws 2).
   - **Entorpecido:** Intoxicates the next player for one turn — 50% chance an ordinary play misfires (draws 2) or a wild card picks a different color.
   - **Pizza Maluca:** Every player with 2+ cards flings 1–5 random cards to other hands, dusting transferred cards with flour while pausing the table for 5 seconds.
@@ -26,6 +26,7 @@ Play classic 108-card rounds or turn on seven chaotic special cards, team up in 
   - **Zika:** Replaces every non-numeric card in the next player's hand with random `0–9` cards from the deck.
   - **Galinhauves:** Eggs 1–4 random cards in the next player's hand, hiding their faces until played (`egg_miss` draws 2 if illegal, reveals as lightly egged).
   - **Doidocão:** A little dog grabs every player's hand and runs it to the next player in the current direction of play, pausing the table for 4 seconds.
+  - **Tigrinho:** Pure luck — 50% chance it turns into another special card in the game (all equally likely) and runs its power, 50% chance whoever played it takes 10 cards from the deck.
 - **Duos (2v2):** Team mode for 4 players — partners see each other's hands and share 1st place & XP on victory.
 - **Draw Stacking:** Chain `+2` and `+4` cards onto pending draw penalties (toggleable in lobby options).
 - **Bot Opponents:** Add up to 5 fair bots (seeing only their own hand) for practice rounds.

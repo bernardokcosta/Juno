@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Każdy piesek zaniósł karty następnemu graczowi!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Można ją zagrać na dowolny kolor lub liczbę bez zmiany aktywnego koloru. To czyste szczęście: w połowie przypadków Tigrinho pstryka palcami, a karta zmienia się w inną kartę specjalną z tej gry i od razu działa jej moc. W drugiej połowie rzuca ci na rękę 10 kart z talii. Jeśli zmieni się w Monarcha, przeciwnik do wymiany jest losowany. Jako ostatnia karta daje natychmiastowe zwycięstwo.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} kart dla: {{name}}!",
+        "transformed": "Nowa karta: {{card}}!"
+      },
       "intoxicated": {
         "title": "Odurzenie",
         "instruction": "Odurzenie w tej turze: 50% szans na złą kartę lub kolor jokera.",

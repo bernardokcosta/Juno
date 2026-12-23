@@ -26,7 +26,7 @@ export function useJunoPizzaPresentation(game: JunoView | null, viewerId: string
     // A missed intervening move is not a reliable pre-exchange view.
     if (before.players.some(person => {
       const after = game.players.find(p => p.userId === person.userId)!;
-      return person.cardCount - (person.userId === move.userId ? 1 : 0)
+      return person.cardCount - (person.userId === move.userId && !move.viaTigrinho ? 1 : 0)
         - flights.filter(f => f.fromUserId === person.userId).length
         + flights.filter(f => f.toUserId === person.userId).length !== after.cardCount;
     })) return null;

@@ -36,6 +36,7 @@ interface ParsedCapabilities {
   zika: boolean;
   galinhauves: boolean;
   doidocao: boolean;
+  tigrinho: boolean;
   six: boolean;
   stacking: boolean;
   duos: boolean;
@@ -49,6 +50,7 @@ const ALLOWED_QUERY_KEYS = new Set([
   'zika',
   'galinhauves',
   'doidocao',
+  'tigrinho',
   'six',
   'stacking',
   'duos',
@@ -84,7 +86,7 @@ function parseCapabilities(query: Record<string, string>): ParsedCapabilities {
       throw new JunoError('invalid_body', 400);
     }
   }
-  const { memory, intoxicated, pizza, monarch, zika, galinhauves, doidocao, six, stacking, duos } = query;
+  const { memory, intoxicated, pizza, monarch, zika, galinhauves, doidocao, tigrinho, six, stacking, duos } = query;
   const invalid =
     (memory !== undefined && memory !== '1') ||
     (intoxicated !== undefined && (intoxicated !== '1' || memory !== '1')) ||
@@ -107,6 +109,15 @@ function parseCapabilities(query: Record<string, string>): ParsedCapabilities {
         monarch !== '1' ||
         zika !== '1' ||
         galinhauves !== '1')) ||
+    (tigrinho !== undefined &&
+      (tigrinho !== '1' ||
+        memory !== '1' ||
+        intoxicated !== '1' ||
+        pizza !== '1' ||
+        monarch !== '1' ||
+        zika !== '1' ||
+        galinhauves !== '1' ||
+        doidocao !== '1')) ||
     (six !== undefined && six !== '1') ||
     (stacking !== undefined && stacking !== '1') ||
     (duos !== undefined && duos !== '1');
@@ -121,6 +132,7 @@ function parseCapabilities(query: Record<string, string>): ParsedCapabilities {
     zika: zika === '1',
     galinhauves: galinhauves === '1',
     doidocao: doidocao === '1',
+    tigrinho: tigrinho === '1',
     six: six === '1',
     stacking: stacking === '1',
     duos: duos === '1',
@@ -496,6 +508,7 @@ export function createGamePlugin(
         caps.zika,
         caps.galinhauves,
         caps.doidocao,
+        caps.tigrinho,
       );
       return {
         roomId,
@@ -519,6 +532,7 @@ export function createGamePlugin(
         caps.zika,
         caps.galinhauves,
         caps.doidocao,
+        caps.tigrinho,
       );
       return hydrateSnapshot(host, channelId, snapshot);
     },
@@ -542,6 +556,7 @@ export function createGamePlugin(
         caps.zika,
         caps.galinhauves,
         caps.doidocao,
+        caps.tigrinho,
       );
       return hydrateSnapshot(host, channelId, snapshot);
     },

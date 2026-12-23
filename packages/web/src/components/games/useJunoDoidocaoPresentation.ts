@@ -26,7 +26,7 @@ export function useJunoDoidocaoPresentation(
     // A missed intervening move is not a reliable view of the hands being picked up.
     const reliable = move.handPasses?.every(pass =>
       last.game!.players.find(p => p.userId === pass.fromUserId)?.cardCount
-        === pass.amount + (pass.fromUserId === move.userId ? 1 : 0));
+        === pass.amount + (pass.fromUserId === move.userId && !move.viaTigrinho ? 1 : 0));
     return {
       id: move.id,
       startedAt: observedAt - (JUNO_DOIDOCAO_MS - resolution.remainingMs),

@@ -1227,6 +1227,119 @@
       "hasAlpha": true,
       "bytes": 9428,
       "sha256": "855e04a88569c4acee77d5b23adc4e20ff25132d717c2f91ffe400fef8dc44f8"
+    },
+    {
+      "path": "cards/tigrinho.webp",
+      "sourceFile": "Tigrinho neon com moeda dourada (1).png",
+      "sourceSha256": "4f28122fefce9db557bb40a50e0dd6da2ff063a90594f1afdf8591964bc55a29",
+      "sourceDimensions": [
+        1086,
+        1448
+      ],
+      "sourceCrop": [
+        15,
+        7,
+        1058,
+        1430
+      ],
+      "roundedMaskRadius": 66,
+      "fit": "fill; transparent margin cropped, then normalized to existing card dimensions without padding",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 181896,
+      "sha256": "9653a895108dfdd95ce2fd4e2e94c3d3fb87203cf4ebd966e9399ed116f876f8"
+    },
+    {
+      "path": "ui/tigrinho-deal.webp",
+      "sourceFile": "tigrinho-cartas.gif",
+      "sourceSha256": "8a41e8e2683d2a30a653987c17818880d8851e8c5484d517edec396b6a6e41a8",
+      "sourceDimensions": [
+        896,
+        640
+      ],
+      "sourceFrames": 90,
+      "sourceCrop": [
+        0,
+        56,
+        816,
+        584
+      ],
+      "sheet": {
+        "columns": 8,
+        "rows": 8,
+        "frame": [
+          384,
+          275
+        ],
+        "firstSourceFrame": 8,
+        "frames": 64
+      },
+      "dimensions": [
+        3072,
+        2200
+      ],
+      "hasAlpha": true,
+      "bytes": 942342,
+      "sha256": "edeb7d16d12848f07a3a55469768709b6fbffd209553b150ec6426c5a77db5ca"
+    },
+    {
+      "path": "ui/tigrinho-snap.webp",
+      "sourceFile": "tigrinho-estalo.gif",
+      "sourceSha256": "9166e3a001b8627758d4bf2874fe433985796795b0aae3df588175cff34177d2",
+      "sourceDimensions": [
+        640,
+        640
+      ],
+      "sourceFrames": 55,
+      "sourceCrop": [
+        38,
+        70,
+        550,
+        516
+      ],
+      "sheet": {
+        "columns": 8,
+        "rows": 6,
+        "frame": [
+          288,
+          270
+        ],
+        "firstSourceFrame": 6,
+        "frames": 48
+      },
+      "dimensions": [
+        2304,
+        1620
+      ],
+      "hasAlpha": true,
+      "bytes": 710976,
+      "sha256": "eabf1dc1a5298788a25d7f54161e9548c1a32c6bf58a05c5920b881e8d5f9ea6"
+    },
+    {
+      "path": "ui/tigrinho.webp",
+      "sourceFile": "tigrinho-estalo.gif",
+      "sourceSha256": "9166e3a001b8627758d4bf2874fe433985796795b0aae3df588175cff34177d2",
+      "sourceDimensions": [
+        640,
+        640
+      ],
+      "sourceFrame": 28,
+      "sourceCrop": [
+        232,
+        84,
+        288,
+        240
+      ],
+      "dimensions": [
+        160,
+        133
+      ],
+      "hasAlpha": true,
+      "bytes": 11310,
+      "sha256": "2f554f96dfb31b4496e02f832c051b2283e7ee9dad480737dfc35449e0855872"
     }
   ],
   "pizzaAudio": {
@@ -1283,5 +1396,16 @@
     "channels": 2,
     "bytes": 25659,
     "sha256": "a13d805708bb23f6ddbd33399ec41a73ea8eab0ecc27f3dc44a99db48b5f696b"
+  },
+  "tigrinhoAudio": {
+    "path": "/sounds/juno_tigrinho.ogg",
+    "sourceFile": "tigrinho.mp3",
+    "sourceSha256": "6b46512c03dc975a1a0d7bb15bf3dd25d68b96dcff0ec0d2f860f1fedee7c146",
+    "format": "Ogg Vorbis",
+    "durationSeconds": 3.09,
+    "sampleRate": 44100,
+    "channels": 2,
+    "bytes": 40099,
+    "sha256": "757c0ed61ef13bd2edad5d7c3941a72a7f1df1db15e6055ba326cb89ea9ea77e"
   }
 }

@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Mỗi chú chó đã mang bài đến người chơi tiếp theo!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Có thể đánh lên bất kỳ màu hoặc số nào mà không đổi màu hiện tại. Hoàn toàn may rủi: một nửa số lần Tigrinho búng tay và lá bài biến thành một lá đặc biệt khác trong ván, có hiệu lực ngay. Nửa còn lại, chú ném 10 lá từ chồng bài vào tay bạn. Nếu thành Quân Chủ, đối thủ để đổi bài được chọn ngẫu nhiên. Nếu là lá cuối cùng, bạn thắng ngay.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} lá cho {{name}}!",
+        "transformed": "Đã biến thành {{card}}!"
+      },
       "intoxicated": {
         "title": "Choáng váng",
         "instruction": "Choáng váng trong lượt này: 50% khả năng đánh nhầm lá hoặc chọn nhầm màu đổi màu.",

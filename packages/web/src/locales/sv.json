@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Varje hund bar en hand till nästa spelare!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Kan spelas på vilken färg eller siffra som helst utan att ändra aktiv färg. Ren tur: hälften av gångerna knäpper Tigrinho med fingrarna och kortet blir ett annat specialkort i spelet, vars effekt gäller direkt. Den andra hälften kastar han 10 kort från högen till din hand. Blir det Monark lottas motståndaren du byter med. Som sista kort vinner du direkt.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} kort till {{name}}!",
+        "transformed": "Det blev {{card}}!"
+      },
       "intoxicated": {
         "title": "Omtöcknad",
         "instruction": "Omtöcknad denna tur: 50% risk för fel kort eller jokerfärg.",

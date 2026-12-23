@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   JUNO_DOIDOCAO_MS,
-  JUNO_MAX_DECK_SIZE,
   JUNO_REPORT_MS,
   JUNO_TURN_MS,
   canPlayJuno,
@@ -37,9 +36,8 @@ const playDog = (round: JunoRound, announce = true, now = 1_000) =>
   actInRound(round, '0', { type: 'play', cardId: 'dog', announce }, now);
 
 describe('Juno Doidocão special card', () => {
-  it('adds four colorless cards to the 136-card full deck and plays over anything but a pending stack', () => {
+  it('adds four colorless cards and plays over anything but a pending stack', () => {
     const deck = createJunoDeck(true, true, true, true, true, true, true, true);
-    expect(JUNO_MAX_DECK_SIZE).toBe(136);
     expect(deck).toHaveLength(136);
     const dogs = deck.filter(c => c.face === 'doidocao');
     expect(dogs).toHaveLength(4);

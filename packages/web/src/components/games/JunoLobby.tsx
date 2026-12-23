@@ -27,6 +27,7 @@ const SPECIAL_LABEL_KEYS: Record<JunoSpecialFace, string> = {
   zika: 'juno.zika.title',
   galinhauves: 'juno.galinhauves.title',
   doidocao: 'juno.doidocao.title',
+  tigrinho: 'juno.tigrinho.title',
 };
 
 export function JunoLobby({ onRanking }: { onRanking: () => void }) {

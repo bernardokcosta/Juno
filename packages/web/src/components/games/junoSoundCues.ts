@@ -1,4 +1,4 @@
-import { JUNO_DOIDOCAO_MS, JUNO_TURN_MS, JUNO_PIZZA_MS, type JunoView } from '@juno/engine';
+import { JUNO_DOIDOCAO_MS, JUNO_TIGRINHO_DEAL_MS, JUNO_TIGRINHO_SNAP_MS, JUNO_TURN_MS, JUNO_PIZZA_MS, type JunoView } from '@juno/engine';
 
 /** Names resolve through AudioManager's existing /sounds/${name}.ogg cache. */
 export const JUNO_SOUNDS = {
@@ -16,6 +16,7 @@ export const JUNO_SOUNDS = {
   zika: { sound: 'juno_zika', gain: 1, lane: 'move' },
   galinhauves: { sound: 'juno_galinhauves', gain: 1, lane: 'move' },
   doidocao: { sound: 'juno_doidocao', gain: 1, lane: 'move' },
+  tigrinho: { sound: 'juno_tigrinho', gain: 1, lane: 'move' },
   turn: { sound: 'juno/seu_turno', gain: .65, lane: 'turn' },
   announce: { sound: 'juno/uno', gain: .70, lane: 'announcement' },
   report: { sound: 'juno/denuncia_martelo', gain: .70, lane: 'move' },
@@ -29,7 +30,7 @@ export const JUNO_SOUNDS = {
 export type JunoSoundCue = keyof typeof JUNO_SOUNDS;
 export type JunoSoundLane = typeof JUNO_SOUNDS[JunoSoundCue]['lane'];
 
-const pausedResolution = (game: JunoView) => game.pizzaResolution ?? game.doidocaoResolution;
+const pausedResolution = (game: JunoView) => game.pizzaResolution ?? game.doidocaoResolution ?? game.tigrinhoResolution;
 
 /** Only compare consecutive confirmed views in the same round, never history. */
 export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: string): JunoSoundCue[] {
@@ -45,6 +46,8 @@ export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: strin
   }
   if (move.card?.face === 'pizza' && (!game.pizzaResolution || game.pizzaResolution.remainingMs < JUNO_PIZZA_MS - 3_000)) return [];
   if (move.card?.face === 'doidocao' && (!game.doidocaoResolution || game.doidocaoResolution.remainingMs < JUNO_DOIDOCAO_MS - 3_000)) return [];
+  if (move.card?.face === 'tigrinho' && (!game.tigrinhoResolution || game.tigrinhoResolution.remainingMs
+    < (move.tigrinho?.outcome === 'deal' ? JUNO_TIGRINHO_DEAL_MS : JUNO_TIGRINHO_SNAP_MS) - 2_000)) return [];
   // Announce/report and a playable draw keep the current deadline. An unplayable
   // draw (actor is no longer current) and every memory miss advance/reset it.
   const resetsTurn = move.type === 'play' || move.type === 'start' || move.type === 'timeout' || move.type === 'pass' || move.type === 'leave'
@@ -54,7 +57,7 @@ export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: strin
   if (move.type === 'start') cues.push('shuffle');
   else if (move.type === 'play' && move.card) {
     const face = move.card.face;
-    cues.push(face === 'draw2' || face === 'draw4' || face === 'reverse' || face === 'skip' || face === 'wild' || face === 'memory' || face === 'intoxicated' || face === 'pizza' || face === 'monarch' || face === 'zika' || face === 'galinhauves' || face === 'doidocao' ? face : 'play');
+    cues.push(face === 'draw2' || face === 'draw4' || face === 'reverse' || face === 'skip' || face === 'wild' || face === 'memory' || face === 'intoxicated' || face === 'pizza' || face === 'monarch' || face === 'zika' || face === 'galinhauves' || face === 'doidocao' || face === 'tigrinho' ? face : 'play');
   } else if (move.type === 'report' && (move.amount ?? 0) > 0) cues.push('report');
   else if ((move.type === 'draw' || move.type === 'timeout') && (move.amount ?? 0) > 0) cues.push('draw');
   else if (move.type === 'memory_miss' || move.type === 'intoxicated_miss' || move.type === 'egg_miss') {

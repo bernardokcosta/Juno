@@ -1085,6 +1085,67 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   100% { opacity: 1; transform: scale(1); }
 }
 
+.juno-tigrinho-effects { z-index: 7; }
+/* --u is one pixel of the supplied art, so the tiger keeps one size in both animations. */
+.juno-tigrinho-scene {
+  --u: min(calc(48cqh / 516), calc(320px / 516), calc(94cqw / 816));
+  position: absolute; left: 50%; top: 42%; translate: -50% -50%;
+  animation: juno-tigrinho-in .3s cubic-bezier(.2, 1.4, .4, 1) var(--tigrinho-from, 0ms) both, juno-tigrinho-out .3s ease-in var(--tigrinho-out, 3.3s) forwards;
+}
+.juno-tigrinho-deal { width: calc(816 * var(--u)); height: calc(584 * var(--u)); }
+.juno-tigrinho-snap { width: calc(700 * var(--u)); height: calc(516 * var(--u)); }
+.juno-tigrinho-glow {
+  position: absolute; inset: -6% 0 -4%; border-radius: 50%;
+  background: radial-gradient(closest-side, #0b0722e6 0%, #3b1270b8 46%, #ff8a1e33 72%, transparent 100%);
+}
+.juno-tigrinho-sprite { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; filter: drop-shadow(0 8px 14px #000000a6); }
+.juno-tigrinho-deal .juno-tigrinho-sprite { background-size: 800% 800%; }
+.juno-tigrinho-snap .juno-tigrinho-sprite { left: calc(150 * var(--u)); background-size: 800% 600%; }
+.juno-tigrinho-flight { position: absolute; border-radius: 6px; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 4px 8px #000000b0) drop-shadow(0 0 8px #ffce2999); }
+.juno-tigrinho-card {
+  position: absolute; left: 0; top: calc(66 * var(--u)); width: calc(184 * var(--u)); aspect-ratio: 720 / 1056; perspective: 800px;
+  filter: drop-shadow(0 0 14px #ffce29cc) drop-shadow(0 0 26px #ff36e888);
+  /* Fades here: opacity on the turning element would flatten its two faces. */
+  animation: juno-tigrinho-appear .15s linear var(--tigrinho-snap) both;
+}
+.juno-tigrinho-card-inner {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(180deg);
+  animation: juno-tigrinho-flip 1s cubic-bezier(.2, .8, .3, 1) var(--tigrinho-snap) both;
+}
+.juno-tigrinho-card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.juno-tigrinho-card-face .juno-card-art { width: 100%; height: 100%; }
+.juno-tigrinho-card-new { transform: rotateY(180deg); }
+.juno-tigrinho-flash {
+  position: absolute; left: calc(260 * var(--u)); top: calc(168 * var(--u)); width: calc(340 * var(--u)); aspect-ratio: 1; margin: calc(-170 * var(--u)); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #ffffff 0%, #ffe45ccc 22%, #ff36e866 48%, transparent 70%);
+  animation: juno-tigrinho-flash .6s ease-out var(--tigrinho-snap) both;
+}
+.juno-tigrinho-banner {
+  position: absolute; left: 50%; top: calc(100% - 26px); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  padding: 9px 20px; border-radius: 16px; width: max-content; max-width: min(92cqw, 420px);
+  background: linear-gradient(135deg, #3a1c06f2, #1c0f38f5 54%, #2b0f3cf2);
+  border: 1.5px solid #ffce29cc; box-shadow: 0 0 28px #ff8a1e66, 0 0 46px #a03cff55, 0 10px 28px #040615c0;
+}
+.juno-tigrinho-banner-head { display: flex; align-items: center; gap: 8px; }
+.juno-tigrinho-banner-icon { width: 40px; height: auto; filter: drop-shadow(0 0 8px #ff8a1eaa); }
+.juno-tigrinho-banner strong {
+  font-size: clamp(14px, 2.5cqh, 18px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+  background: linear-gradient(90deg, #ffb02e, #ffffff 45%, #ff8a1e 82%, #c56cff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* The result only shows once the fingers snap or the first cards fly. */
+.juno-tigrinho-banner-copy { font-size: 13px; font-weight: 700; color: #fff3dc; animation: juno-tigrinho-copy .3s ease-out var(--tigrinho-snap) both; }
+@keyframes juno-tigrinho-in { from { opacity: 0; transform: translateY(24px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes juno-tigrinho-out { to { opacity: 0; transform: scale(.7); } }
+@keyframes juno-tigrinho-copy { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes juno-tigrinho-flash { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes juno-tigrinho-flip {
+  0% { transform: translate(calc(168 * var(--u)), calc(-34 * var(--u))) scale(.12) rotateY(0deg); }
+  100% { transform: translate(0, 0) scale(1) rotateY(540deg); }
+}
+@keyframes juno-tigrinho-appear { from { opacity: 0; } to { opacity: 1; } }
+
 @keyframes juno-egg-splat-card {
   0% { transform: translateY(0) scale(1); filter: none; }
   22% { transform: translateY(-10px) scale(1.12, .88); filter: drop-shadow(0 0 18px #ffce29ee); }
@@ -1134,6 +1195,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-effect-card, .juno-effect-draw { display: none; }
   .juno-effect-report { display: none; }
   .juno-monarch-effects, .juno-zika-effects, .juno-galinhauves-effects, .juno-doidocao-effects { display: none; }
+  .juno-tigrinho-flash { display: none; }
   .juno-monarch-banner, .juno-zika-banner, .juno-zika-showcase, .juno-galinhauves-banner, .juno-galinhauves-miss, .juno-doidocao-banner { transform: translateX(-50%); }
   .juno-zika-flip-inner { transform: rotateY(180deg); }
   .juno-zika-flip-flash { display: none; }
@@ -1143,5 +1205,5 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-card-legal:hover:not(:disabled), .juno-card-legal:focus-visible { transform: translateY(-3px); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .juno-table .juno-notice, .juno-table .juno-color-picker, .juno-table .juno-monarch-picker, .juno-table .juno-monarch-banner, .juno-table .juno-zika-banner, .juno-table .juno-zika-showcase, .juno-table .juno-galinhauves-banner, .juno-table .juno-galinhauves-miss, .juno-table .juno-doidocao-banner, .juno-rules-content { background: #090f29; backdrop-filter: none; }
+  .juno-table .juno-notice, .juno-table .juno-color-picker, .juno-table .juno-monarch-picker, .juno-table .juno-monarch-banner, .juno-table .juno-zika-banner, .juno-table .juno-zika-showcase, .juno-table .juno-galinhauves-banner, .juno-table .juno-galinhauves-miss, .juno-table .juno-doidocao-banner, .juno-table .juno-tigrinho-banner, .juno-rules-content { background: #090f29; backdrop-filter: none; }
 }

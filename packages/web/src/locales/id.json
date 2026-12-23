@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Setiap anjing membawa kartu ke pemain berikutnya!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Bisa dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Murni keberuntungan: separuh peluang Tigrinho menjentikkan jari dan kartu berubah menjadi kartu spesial lain dalam permainan, dengan kekuatan yang langsung berlaku. Separuh lainnya, ia melempar 10 kartu dari dek ke tanganmu. Jika menjadi Monarki, lawan untuk bertukar dipilih acak. Sebagai kartu terakhir, kamu langsung menang.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} kartu untuk {{name}}!",
+        "transformed": "Berubah menjadi {{card}}!"
+      },
       "intoxicated": {
         "title": "Teler",
         "instruction": "Teler selama giliran ini: peluang 50% salah kartu atau warna joker.",

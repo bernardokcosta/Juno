@@ -63,7 +63,7 @@ export function JunoEffects({ move, position, name, viewerId, stackDraw = 0, top
       {cue.move.userId === viewerId && cue.move.misplayedCard && <div className="juno-intoxicated-wrong-card"><JunoCard card={cue.move.misplayedCard} /></div>}
       <span>{t('juno.intoxicated.miss', { name: cue.name, amount: formatNumber(cue.move.amount ?? 0) })}</span>
     </div> : <>
-    {cue.move.card && <div key={`${cue.move.id}:card`} className="juno-effect-card" data-from={cue.position}><JunoCard card={cue.move.card} /></div>}
+    {cue.move.card && !cue.move.viaTigrinho && <div key={`${cue.move.id}:card`} className="juno-effect-card" data-from={cue.position}><JunoCard card={cue.move.card} /></div>}
     {!cue.move.card && !announcement && <div key={`${cue.move.id}:draw`} className="juno-effect-draw" data-from={cue.position}><JunoCard back /></div>}
     {symbol && <strong key={`${cue.move.id}:special`} className="juno-effect-special">{symbol}</strong>}
     {cue.move.intoxicatedColor && <div className="juno-effect-intoxicated-color glass">{t('juno.intoxicated.colorChanged', { name: cue.name })}</div>}

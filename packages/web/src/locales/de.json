@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Jeder Hund hat eine Hand zum nächsten Spieler getragen!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Kann auf jede Farbe oder Zahl gespielt werden, ohne die aktive Farbe zu ändern. Reine Glückssache: In der Hälfte der Fälle schnippt Tigrinho mit den Fingern und die Karte wird zu einer anderen Spezialkarte der Partie, deren Wirkung sofort eintritt. In der anderen Hälfte wirft er dir 10 Karten vom Stapel auf die Hand. Wird sie zu Herrscher, wird der Tauschgegner ausgelost. Als letzte Karte gewinnst du sofort.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} Karten für {{name}}!",
+        "transformed": "Verwandelt in {{card}}!"
+      },
       "intoxicated": {
         "title": "Benommen",
         "instruction": "Für diesen Zug benommen: 50% Risiko einer falschen Karte oder Jokerfarbe.",

@@ -25,7 +25,7 @@ function RuleCard({ face, color = null }: { face: Card['face']; color?: Card['co
   return <JunoCard card={{ id: `guide-${color ?? 'wild'}-${face}`, face, color }} />;
 }
 interface Props {
-  game: Pick<JunoView, 'phase' | 'mode' | 'supportsReports' | 'memoryEnabled' | 'supportsBots' | 'intoxicatedEnabled' | 'pizzaEnabled' | 'monarchEnabled' | 'zikaEnabled' | 'galinhauvesEnabled' | 'doidocaoEnabled' | 'options'> | null;
+  game: Pick<JunoView, 'phase' | 'mode' | 'supportsReports' | 'memoryEnabled' | 'supportsBots' | 'intoxicatedEnabled' | 'pizzaEnabled' | 'monarchEnabled' | 'zikaEnabled' | 'galinhauvesEnabled' | 'doidocaoEnabled' | 'tigrinhoEnabled' | 'options'> | null;
   supportsMemory?: boolean;
   supportsIntoxicated?: boolean;
   supportsPizza?: boolean;
@@ -33,10 +33,11 @@ interface Props {
   supportsZika?: boolean;
   supportsGalinhauves?: boolean;
   supportsDoidocao?: boolean;
+  supportsTigrinho?: boolean;
 }
 
 /** Public teaching material only: examples never read the current hand or send moves. */
-export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika, supportsGalinhauves, supportsDoidocao }: Props) {
+export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika, supportsGalinhauves, supportsDoidocao, supportsTigrinho }: Props) {
   const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
   const supportsRanking = useJunoStore(s => s.context?.capabilities.ranking ?? false);
   const id = useId(), details = useRef<HTMLDetailsElement>(null), trigger = useRef<HTMLElement>(null);
@@ -50,7 +51,8 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
   const zika = game?.zikaEnabled === true || supportsZika === true && (!game || game.phase === 'lobby');
   const galinhauves = game?.galinhauvesEnabled === true || supportsGalinhauves === true && (!game || game.phase === 'lobby');
   const doidocao = game?.doidocaoEnabled === true || supportsDoidocao === true && (!game || game.phase === 'lobby');
-  const specialCards = memory || intoxicated || pizza || monarch || zika || galinhauves || doidocao;
+  const tigrinho = game?.tigrinhoEnabled === true || supportsTigrinho === true && (!game || game.phase === 'lobby');
+  const specialCards = memory || intoxicated || pizza || monarch || zika || galinhauves || doidocao || tigrinho;
   const stacking = game?.options?.stacking === true;
   const specialsOff = game?.options !== undefined && !game.options.specials;
   const showMemory = (specialCards && !specialsOff) || specialsOff;
@@ -176,6 +178,9 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
               </figure>}
               {doidocao && <figure className="juno-guide-memory">
                 <RuleCard face="doidocao" /><figcaption><h4>{t('juno.doidocao.title')}</h4><p>{t('juno.doidocao.rules')}</p></figcaption>
+              </figure>}
+              {tigrinho && <figure className="juno-guide-memory">
+                <RuleCard face="tigrinho" /><figcaption><h4>{t('juno.tigrinho.title')}</h4><p>{t('juno.tigrinho.rules')}</p></figcaption>
               </figure>}
             </> : <p className="juno-guide-note">{t('juno.guide.memory.disabled')}</p>}
           </section>}

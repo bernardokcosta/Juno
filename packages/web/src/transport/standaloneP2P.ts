@@ -316,7 +316,7 @@ export class StandaloneHostTransport implements JunoTransport {
     const created = this.rooms.createRoom(
       this.roomCode,
       { userId: this.hostUserId, name: cleanName },
-      true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true,
     );
     this.roomId = created.roomId;
 
@@ -421,7 +421,7 @@ export class StandaloneHostTransport implements JunoTransport {
   }
 
   private readFor(userId: string): JunoSnapshot {
-    const snap = this.rooms.read(this.roomId, userId, true, true, true, true, true, true, true, true, true, true);
+    const snap = this.rooms.read(this.roomId, userId, true, true, true, true, true, true, true, true, true, true, true);
     return hydrateNames(snap, this.playerNames);
   }
 
@@ -429,7 +429,7 @@ export class StandaloneHostTransport implements JunoTransport {
     const name = this.playerNames.get(userId) ?? 'Player';
     this.activeCommandUserId = userId;
     try {
-      const snap = this.rooms.command(this.roomId, { userId, name }, body, true, true, true, true, true, true, true, true, true, true);
+      const snap = this.rooms.command(this.roomId, { userId, name }, body, true, true, true, true, true, true, true, true, true, true, true);
       return hydrateNames(snap, this.playerNames);
     } finally {
       this.activeCommandUserId = null;

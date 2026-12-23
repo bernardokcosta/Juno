@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Every dog carried a hand to the next player!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Can be played on any color or number without changing the active color. It is pure luck: half the time Tigrinho snaps his fingers and the card turns into another special card in the game, with its power taking effect right away. The other half, he throws 10 cards from the deck into your hand. If it turns into Monarch, the opponent you swap with is drawn at random. As your last card, you win immediately.",
+        "banner": "TIGRINHO TIME!",
+        "dealt": "+{{amount}} cards for {{name}}!",
+        "transformed": "It turned into {{card}}!"
+      },
       "intoxicated": {
         "title": "Intoxicated",
         "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
@@ -276,7 +283,7 @@
       "options": {
         "title": "Match options",
         "specials": "Special cards",
-        "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, Galinhauves, and Doidocão. Off: classic 108-card deck.",
+        "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, Galinhauves, Doidocão, and Tigrinho. Off: classic 108-card deck.",
         "stacking": "Allow stacking",
         "stackingHint": "+2 and +4 pile onto each other. No match? Draw the whole pile.",
         "mode": "Game mode",

@@ -40,7 +40,7 @@ export function projectPizzaHands(before: JunoView, after: JunoView, flights: re
     const arrived = incoming.filter(f => f.arrivalMs <= elapsed).length;
     const oldFlourSent = Math.max(0, (previous.flouredCardCount ?? 0) + incoming.length - (person.flouredCardCount ?? 0));
     return { ...person,
-      cardCount: previous.cardCount - (person.userId === after.lastMove?.userId ? 1 : 0) - departed + arrived,
+      cardCount: previous.cardCount - (person.userId === after.lastMove?.userId && !after.lastMove.viaTigrinho ? 1 : 0) - departed + arrived,
       flouredCardCount: Math.max(0, (previous.flouredCardCount ?? 0) - Math.min(departed, oldFlourSent) + arrived) };
   });
   const partnerId = junoPartnerId(after, viewerId);

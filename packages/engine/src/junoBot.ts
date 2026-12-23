@@ -59,7 +59,8 @@ export function chooseJunoBotAction(
     card.face !== 'monarch' &&
     card.face !== 'zika' &&
     card.face !== 'galinhauves' &&
-    card.face !== 'doidocao'
+    card.face !== 'doidocao' &&
+    card.face !== 'tigrinho'
       ? { color: colors[0]!.color }
       : {}),
     ...(targetUserId ? { targetUserId } : {}),

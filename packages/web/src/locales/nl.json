@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Elk hondje bracht een hand naar de volgende speler!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Kan op elke kleur of elk cijfer worden gespeeld zonder de actieve kleur te veranderen. Puur geluk: de helft van de tijd knipt Tigrinho met zijn vingers en verandert de kaart in een andere speciale kaart uit het spel, die meteen werkt. De andere helft gooit hij 10 kaarten van de stapel in je hand. Wordt het Vorst, dan wordt de tegenstander voor de ruil geloot. Als laatste kaart win je meteen.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} kaarten voor {{name}}!",
+        "transformed": "Veranderd in {{card}}!"
+      },
       "intoxicated": {
         "title": "Bedwelmd",
         "instruction": "Deze beurt bedwelmd: 50% kans op een verkeerde kaart of jokerkleur.",

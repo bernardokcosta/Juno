@@ -459,6 +459,13 @@
       "path": "compact/cards/doidocao.webp",
       "bytes": 49836,
       "sha256": "f4698208b6be25dcb97384d831d3fc30a892417d062d55fcbc848aee4422f3ab"
+    },
+    {
+      "source": "cards/tigrinho.webp",
+      "sourceSha256": "9653a895108dfdd95ce2fd4e2e94c3d3fb87203cf4ebd966e9399ed116f876f8",
+      "path": "compact/cards/tigrinho.webp",
+      "bytes": 46292,
+      "sha256": "8f284446f7175150f6e7df2db17b2580626b23591fb03f0212c73e455094eed0"
     }
   ]
 }

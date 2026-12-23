@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Fiecare cățeluș a dus o mână la următorul jucător!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. E noroc pur: în jumătate din cazuri Tigrinho pocnește din degete, iar cartea devine altă carte specială din joc, cu efect imediat. În cealaltă jumătate îți aruncă în mână 10 cărți din pachet. Dacă devine Monarh, adversarul pentru schimb este tras la sorți. Ca ultimă carte, câștigi imediat.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} cărți pentru {{name}}!",
+        "transformed": "S-a transformat în {{card}}!"
+      },
       "intoxicated": {
         "title": "Amețit",
         "instruction": "Amețit în această tură: 50% șanse să greșești cartea sau culoarea jokerului.",

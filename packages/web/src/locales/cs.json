@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Každý pejsek odnesl karty dalšímu hráči!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Lze zahrát na jakoukoli barvu nebo číslo beze změny aktivní barvy. Je to čisté štěstí: v polovině případů Tigrinho luskne prsty a karta se změní v jinou speciální kartu ze hry, která hned působí. V druhé polovině ti hodí do ruky 10 karet z balíčku. Pokud se změní v Monarcha, soupeř pro výměnu se vylosuje. Jako poslední karta znamená okamžitou výhru.",
+        "banner": "TIGRINHO!",
+        "dealt": "+{{amount}} karet pro: {{name}}!",
+        "transformed": "Nová karta: {{card}}!"
+      },
       "intoxicated": {
         "title": "Omámený",
         "instruction": "Omámení na tento tah: 50% šance na chybnou kartu nebo barvu žolíka.",

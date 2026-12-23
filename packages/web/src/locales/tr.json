@@ -44,6 +44,13 @@
         "banner": "DOIDOCÃO!",
         "passed": "Her köpek bir eli sıradaki oyuncuya taşıdı!"
       },
+      "tigrinho": {
+        "title": "Tigrinho",
+        "rules": "Aktif rengi değiştirmeden her renk veya sayının üzerine oynanabilir. Tamamen şans: yarı ihtimalle Tigrinho parmaklarını şıklatır ve kart oyundaki başka bir özel karta dönüşür, gücü hemen işler. Diğer yarısında desteden eline 10 kart atar. Hükümdar olursa takas yapılacak rakip rastgele seçilir. Son kartınsa hemen kazanırsın.",
+        "banner": "TIGRINHO!",
+        "dealt": "{{name}}: +{{amount}} kart!",
+        "transformed": "Yeni kart: {{card}}!"
+      },
       "intoxicated": {
         "title": "Sersemlemiş",
         "instruction": "Bu tur sersemlemiş: yanlış kart veya joker rengi seçme olasılığı %50.",
