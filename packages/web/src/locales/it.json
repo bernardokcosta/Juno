@@ -104,7 +104,7 @@
           "intro": "Un mazzo avanzato aggiunge esattamente una rara carta Alzheimer alle 108 classiche. Giocala su qualsiasi carta: mantiene il colore attivo e obbliga il giocatore successivo, nel senso di gioco attuale, a giocare alla cieca. Solo la mano di quel giocatore, la carta centrale e il colore attivo sono nascosti.",
           "play": "Scegli una delle tue carte nascoste senza vederne l’anteprima. Un abbinamento valido o un jolly consentito toglie la maledizione e applica l’effetto normale di quella carta. Un jolly alla cieca mantiene il colore ereditato senza selettore; la restrizione del +4 si applica comunque.",
           "miss": "Una scelta errata lascia la carta tentata nascosta in mano, fa pescare due carte, toglie la maledizione e passa una volta. Anche l’esaurimento del tempo fa pescare due carte, toglie la maledizione e passa.",
-          "limits": "Non puoi pescare o passare per evitare il tentativo alla cieca. Le segnalazioni non curano la maledizione. Se la carta memoria è la tua ultima carta, vinci senza lasciare un altro giocatore maledetto.",
+          "limits": "In alternativa puoi pescare: senza carte giocabili ne peschi una e la maledizione finisce; se ne avevi una, ne peschi due e passi. Le segnalazioni non curano la maledizione. Se la carta memoria è la tua ultima carta, vinci senza lasciare un altro giocatore maledetto.",
           "inactive": "Non attiva in questa manche: il suo mazzo classico non contiene la rara carta memoria.",
           "lobby": "La carta rara è attiva solo se i client di tutti i giocatori umani la supportano. Un tavolo con versioni miste può usare il mazzo classico; il suo mazzo resta fisso per quella manche."
         },
@@ -142,10 +142,11 @@
         "title": "Memoria nebulosa",
         "hiddenCard": "Carta nascosta {{number}}",
         "hiddenPile": "Ultima carta nascosta",
-        "instruction": "Gioca alla cieca. Un errore fa pescare due carte e passare.",
+        "instruction": "Gioca alla cieca o pesca. Errore, o pesca con una carta giocabile: +2 e passi.",
         "affected": "{{name}} è sotto la maledizione della memoria.",
         "miss": "{{name}} ha fatto un tentativo alla cieca non valido e ha pescato {{amount}}.",
-        "rules": "Una rara carta Alzheimer mantiene il colore attuale e nasconde la mano e il colore del giocatore successivo. Gioca una carta alla cieca: un colore corretto o un jolly valido toglie la maledizione; un errore lascia quella carta in mano, fa pescare due carte e passa. Non puoi pescare o passare per sfuggire; anche il tempo che scade fa pescare due carte. Un jolly alla cieca mantiene il colore attuale. L’effetto termina quando finisce la manche o la partecipazione del giocatore colpito."
+        "drawMiss": "{{name}} aveva una carta giocabile e ha pescato {{amount}}.",
+        "rules": "Una rara carta Alzheimer mantiene il colore attuale e nasconde la mano e il colore del giocatore successivo. Gioca una carta alla cieca: un colore corretto o un jolly valido toglie la maledizione; un errore lascia quella carta in mano, fa pescare due carte e passa. In alternativa puoi pescare: senza carte giocabili ne peschi una e la maledizione finisce; se ne avevi una, ne peschi due e passi. Anche il tempo che scade fa pescare due carte. Un jolly alla cieca mantiene il colore attuale. L’effetto termina quando finisce la manche o la partecipazione del giocatore colpito."
       },
       "addBot": "Aggiungi giocatore computer",
       "removeBot": "Rimuovi il giocatore computer {{name}}",

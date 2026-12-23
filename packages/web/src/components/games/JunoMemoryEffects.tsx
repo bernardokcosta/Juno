@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { JunoMove, JunoView } from '@juno/engine';
 import { JUNO_ASSETS } from './junoAssets';
-import { junoSeats } from './junoSeats';
-import { MEMORY_FADE_MS, MEMORY_WALK_SHEET, memoryWalk, memoryWalkFrames } from './junoMemoryTimeline';
-import { layoutPixels } from '../../platform/interfaceScale';
+import { canAnimateJuno, junoEffectAnchors, type JunoEffectAnchors } from './junoEffectAnchors';
+import { MEMORY_FADE_MS, MEMORY_KEEPSAKES, MEMORY_WALK_SHEET, memoryKeepsakes, memoryThoughts, memoryWalk, memoryWalkFrames } from './junoMemoryTimeline';
 
 interface Props {
   move: JunoMove | null;
@@ -13,6 +12,58 @@ interface Props {
   active: boolean;
 }
 
+const DRIFTING = [0, 1, 2, 3, 4, 5];
+
+/** A thought reaches the next player and their memories (the pictures of the card) slip away. */
+function forget(root: HTMLElement, { hand, pile, table }: JunoEffectAnchors): () => void {
+  const size = hand.own ? Math.min(96, Math.max(58, table.height * .13)) : Math.min(66, Math.max(40, table.height * .09));
+  const nodes: HTMLElement[] = [];
+  let end = 0;
+  const add = (className: string, width: number, height = width) => {
+    const node = document.createElement('span');
+    node.className = className;
+    node.style.width = `${width}px`;
+    node.style.height = `${height}px`;
+    node.style.left = `${-width / 2}px`;
+    node.style.top = `${-height / 2}px`;
+    root.append(node);
+    nodes.push(node);
+    return node;
+  };
+  for (const { x, y, size: width, delay } of memoryThoughts(pile, hand, size)) {
+    const at = `translate3d(${x}px, ${y}px, 0)`;
+    add('juno-memory-thought', width).animate([
+      { transform: `${at} scale(0)`, opacity: 0, easing: 'cubic-bezier(.3, 1.6, .5, 1)' },
+      { transform: `${at} scale(1)`, opacity: 1, offset: .3 },
+      { transform: `${at} scale(1)`, opacity: 1, offset: .65 },
+      { transform: `${at} scale(1.5)`, opacity: 0 },
+    ], { duration: 900, delay, fill: 'both' });
+  }
+  for (const item of memoryKeepsakes(hand, table, size)) {
+    const { sprite, size: width, delay, duration, tilt, from, hover, to } = item;
+    const node = add(sprite === null ? 'juno-memory-question' : 'juno-memory-keepsake', width, sprite === null ? width : width * 136 / 152);
+    if (sprite === null) { node.textContent = '?'; node.style.fontSize = `${width}px`; }
+    else {
+      node.style.backgroundImage = `url("${JUNO_ASSETS.memoryKeepsakes}")`;
+      node.style.backgroundPosition = `${sprite / (MEMORY_KEEPSAKES - 1) * 100}% 0`;
+    }
+    const at = (x: number, y: number, turn: number, scale: number) => `translate3d(${x}px, ${y}px, 0) rotate(${turn}deg) scale(${scale})`;
+    node.animate([
+      { transform: at(from.x, from.y, tilt * -2, .2), opacity: 0, filter: 'grayscale(0) blur(0)', easing: 'cubic-bezier(.2, 1.3, .4, 1)' },
+      { transform: at(hover.x, hover.y, tilt, 1), opacity: 1, filter: 'grayscale(0) blur(0)', offset: .28, easing: 'ease-in-out' },
+      { transform: at(hover.x, hover.y - 5, tilt * .6, 1), opacity: 1, filter: 'grayscale(.25) blur(0)', offset: .58, easing: 'ease-in' },
+      { transform: at(to.x, to.y, tilt * 1.7, 1.18), opacity: 0, filter: 'grayscale(1) blur(9px)' },
+    ], { duration, delay, fill: 'both' });
+    end = Math.max(end, delay + duration);
+  }
+  const stop = () => {
+    window.clearTimeout(timer);
+    for (const node of nodes) node.remove();
+  };
+  const timer = window.setTimeout(stop, end);
+  return stop;
+}
+
 /** The forgetful guy strolls over the cursed hand. Public seats only, no card data. */
 export function JunoMemoryEffects(props: Props) {
   const { move, viewerId, curse, active } = props;
@@ -20,13 +71,14 @@ export function JunoMemoryEffects(props: Props) {
   const seen = useRef(move?.id);
   const latest = useRef(props);
   const walker = useRef<{ targetUserId: string; stop: (fade?: boolean) => void } | null>(null);
+  const memories = useRef<(() => void) | null>(null);
   const id = move?.id, curseId = curse?.id;
 
   useEffect(() => { latest.current = props; }, [props]);
   // Keep the sheet warm: he shows up the instant the play is confirmed.
-  useEffect(() => { new Image().src = JUNO_ASSETS.memoryWalk; }, []);
-  useEffect(() => () => walker.current?.stop(), []);
-  useEffect(() => { if (!active) walker.current?.stop(); }, [active]);
+  useEffect(() => { for (const url of [JUNO_ASSETS.memoryWalk, JUNO_ASSETS.memoryKeepsakes]) new Image().src = url; }, []);
+  useEffect(() => () => { walker.current?.stop(); memories.current?.(); }, []);
+  useEffect(() => { if (!active) { walker.current?.stop(); memories.current?.(); } }, [active]);
   // The viewer's cards are readable again, so nobody may stand on them. Other seats let him finish.
   useEffect(() => { if (!curseId && walker.current?.targetUserId === viewerId) walker.current?.stop(true); }, [curseId, viewerId]);
 
@@ -38,36 +90,21 @@ export function JunoMemoryEffects(props: Props) {
     if (!current.active || current.move?.type !== 'play' || current.move.card?.face !== 'memory'
       || !targetUserId || current.curse?.id !== id) return;
     walker.current?.stop();
-    const root = layer.current, match = root?.closest('.juno-match');
-    if (!root || !match || typeof root.animate !== 'function'
-      || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    memories.current?.();
+    const root = layer.current;
+    if (!root || !canAnimateJuno(root)) return;
 
     try {
-      const box = root.getBoundingClientRect();
-      const position = Object.entries(junoSeats(current.players, current.viewerId)).find(([, person]) => person?.userId === targetUserId)?.[0];
-      const seat = match.querySelector(`[data-seat="${position}"]`);
-      const own = targetUserId === current.viewerId;
-      const hand = own ? match.querySelector('.juno-hand') : seat?.querySelector('.juno-opponent-cards, .juno-partner-hand');
-      let rect = hand?.getBoundingClientRect();
-      if (!rect?.width || !rect.height) rect = seat?.getBoundingClientRect();
-      if (!box.width || !box.height || !rect?.width) return;
-      let { left, right, bottom } = rect;
-      const cards = own ? match.querySelectorAll('.juno-hand-card') : [];
-      if (cards.length) {
-        // The tray spans the whole table; he only crosses the part that has cards on screen.
-        const first = cards[0]!.getBoundingClientRect(), last = cards[cards.length - 1]!.getBoundingClientRect();
-        left = Math.max(left, Math.min(first.left, last.left));
-        right = Math.min(right, Math.max(first.right, last.right));
-        bottom = first.bottom;
-      }
-
-      const tableWidth = layoutPixels(box.width), tableHeight = layoutPixels(box.height);
+      const anchors = junoEffectAnchors(root, current.players, current.viewerId, targetUserId);
+      if (!anchors) return;
+      memories.current = forget(root, anchors);
+      const { left, right, bottom, own } = anchors.hand, { width: tableWidth, height: tableHeight } = anchors.table;
       const body = own
         ? Math.min(160, Math.max(92, tableHeight * .2))
         : Math.min(116, Math.max(68, tableHeight * .15));
       const height = body / MEMORY_WALK_SHEET.body, width = height / MEMORY_WALK_SHEET.ratio;
-      const walk = memoryWalk({ x: layoutPixels((left + right) / 2 - box.x), width: layoutPixels(right - left) }, body, tableWidth);
-      const feet = Math.min(Math.max(layoutPixels(bottom - box.y), height), tableHeight - 2);
+      const walk = memoryWalk({ x: (left + right) / 2, width: right - left }, body, tableWidth);
+      const feet = Math.min(Math.max(bottom, height), tableHeight - 2);
 
       const node = document.createElement('span');
       node.className = 'juno-memory-walker';
@@ -126,5 +163,9 @@ export function JunoMemoryEffects(props: Props) {
     }
   }, [id]);
 
-  return <div ref={layer} className="juno-effects juno-memory-effects" aria-hidden="true" />;
+  const blind = !!viewerId && curse?.targetUserId === viewerId;
+  return <div className="juno-effects juno-memory-effects" aria-hidden="true">
+    <div className={`juno-memory-drift${blind ? ' juno-haze-on' : ''}`}>{DRIFTING.map(i => <i key={i} className="juno-memory-question">?</i>)}</div>
+    <div ref={layer} className="juno-memory-stage" />
+  </div>;
 }

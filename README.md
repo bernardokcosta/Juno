@@ -19,7 +19,7 @@ Play classic 108-card rounds or turn on seven chaotic special cards, team up in 
 - **2–6 Players:** Supports 2 to 6 seats per table, with multiple independent rooms allowed in the same Veyvox voice channel.
 - **Classic 108-Card Deck:** Four colors (`coral`, `amber`, `mint`, `sky`), numbers `0–9`, `Skip`, `Reverse`, `Draw 2`, `Wild`, and `Wild Draw 4`.
 - **8 Special Cards** (toggleable in lobby options):
-  - **Memory (*Maldição da Memória*):** Curses the next player for one turn — their hand and the table are concealed until they attempt a blind play (wrong play draws 2).
+  - **Memory (*Maldição da Memória*):** Curses the next player for one turn — their hand and the table are concealed until they attempt a blind play (wrong play draws 2) or draw instead (free if no card could be played, otherwise draws 2).
   - **Entorpecido:** Intoxicates the next player for one turn — 50% chance an ordinary play misfires (draws 2) or a wild card picks a different color.
   - **Pizza Maluca:** Every player with 2+ cards flings 1–5 random cards to other hands, dusting transferred cards with flour while pausing the table for 5 seconds.
   - **Monarca:** Choose any opponent and swap your entire hand with theirs.

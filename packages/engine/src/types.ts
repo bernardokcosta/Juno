@@ -195,6 +195,8 @@ export interface JunoMove {
   /** Private feedback: serialized only to the player whose attempt failed. */
   misplayedCard?: JunoCard;
   intoxicatedColor?: boolean;
+  /** A cursed player drew although one of their hidden cards could be played. */
+  drewBlind?: true;
   /** Public quantities only; transferred card identities stay private. */
   pizzaTransfers?: JunoPizzaTransfer[];
   /** Public quantities only; every hand moves one seat in the play direction. */

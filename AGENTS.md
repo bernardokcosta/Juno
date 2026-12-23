@@ -10,6 +10,7 @@ pnpm typecheck                       # tsc --noEmit across engine, server-plugin
 pnpm test                            # Vitest across all packages (196+ tests)
 pnpm build                           # engine → server-plugin (esbuild) → web (vite); order matters
 pnpm --filter @juno/web build:pages  # standalone GitHub Pages build (--base=/Juno/)
+pnpm --filter @juno/web dev          # /cards-preview.html: try Entorpecido and Alzheimer from both sides (dev only)
 pnpm pack:plugin                     # packs dist/juno-plugin-<version>.tar.gz + updates manifest.json
 ```
 

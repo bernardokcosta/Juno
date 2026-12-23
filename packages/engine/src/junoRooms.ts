@@ -507,10 +507,11 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
   }
   const top = round.discard[round.discard.length - 1]!;
   const blind = round.memoryCurse?.targetUserId === userId;
-  if (blind && (action.type === 'draw' || action.type === 'pass')) refuse('juno_invalid_move');
+  if (blind && action.type === 'pass') refuse('juno_invalid_move');
   if (round.stacking && round.stackDraw > 0) {
     if (action.type === 'draw') {
       const amount = drawCards(round, player, round.stackDraw).length;
+      if (blind) round.memoryCurse = undefined;
       round.stackDraw = 0;
       round.lastMove = { type: 'draw', userId, amount };
       advance(round, now);
@@ -559,6 +560,15 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
   }
   if (action.type === 'draw') {
     if (round.drawnCardId) refuse('juno_invalid_move');
+    if (blind) {
+      // Drawing is the honest way out of the curse, but only for a hand that really could not play.
+      if (player.hand.some(card => canPlayJuno(card, player.hand, top, round.color))) {
+        missSpecialTurn(round, player, now, 'memory_miss');
+        round.lastMove = { ...round.lastMove!, drewBlind: true };
+        return;
+      }
+      round.memoryCurse = undefined;
+    }
     const drawn = drawCards(round, player, 1)[0];
     round.lastMove = { type: 'draw', userId, amount: drawn ? 1 : 0 };
     if (!drawn) {

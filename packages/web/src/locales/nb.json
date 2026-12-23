@@ -104,7 +104,7 @@
           "intro": "En utvidet stokk legger til nøyaktig ett sjeldent Alzheimer-kort til de klassiske 108. Spill det over ethvert kort: det beholder den aktive fargen og får neste spiller i gjeldende retning til å spille blindt. Bare den spillerens hånd, midtkort og aktive farge er skjult.",
           "play": "Velg ett av dine skjulte kort uten forhåndsvisning. En lovlig match eller tillatt joker opphever forbannelsen og bruker det kortets normale effekt. En blind joker beholder den arvede fargen uten fargevelger; +4-begrensningen gjelder fortsatt.",
           "miss": "Et feil valg holder det forsøkte kortet skjult i hånden din, trekker to, opphever forbannelsen og passer én gang. Tidsutløp trekker også to, opphever forbannelsen og passer.",
-          "limits": "Du kan ikke trekke eller passe for å unngå det blinde forsøket. Rapporter helbreder ikke forbannelsen. Er hukommelseskortet ditt siste kort, vinner du uten å etterlate en annen spiller forbannet.",
+          "limits": "Du kan trekke i stedet: uten et spillbart kort trekker du ett, og forbannelsen slutter; hadde du et, trekker du to og passer. Rapporter helbreder ikke forbannelsen. Er hukommelseskortet ditt siste kort, vinner du uten å etterlate en annen spiller forbannet.",
           "inactive": "Ikke aktiv i denne runden: den klassiske stokken dens inneholder ikke det sjeldne hukommelseskortet.",
           "lobby": "Det sjeldne kortet er bare på når alle menneskers klienter støtter det. Et bord med blandede versjoner bruker kanskje den klassiske stokken; stokken dens er låst for den runden."
         },
@@ -142,10 +142,11 @@
         "title": "Tåkete hukommelse",
         "hiddenCard": "Skjult kort {{number}}",
         "hiddenPile": "Skjult siste kort",
-        "instruction": "Spill blindt. En feil trekker to og passer.",
+        "instruction": "Spill blindt eller trekk. En feil, eller å trekke med et spillbart kort: +2 og pass.",
         "affected": "{{name}} er under hukommelsesforbannelsen.",
         "miss": "{{name}} gjorde et ugyldig blindt forsøk og trakk {{amount}}.",
-        "rules": "Ett sjeldent Alzheimer-kort holder gjeldende farge og skjuler neste spillers hånd og farge. Spill ett kort blindt: riktig farge eller lovlig joker opphever forbannelsen; en feil holder kortet i hånden din, trekker to og passer. Du kan ikke trekke eller passe for å unnslippe; tidsutløp trekker også to. En blind joker holder gjeldende farge. Effekten slutter når runden eller den rammede spillerens deltagelse slutter."
+        "drawMiss": "{{name}} hadde et spillbart kort og trakk {{amount}}.",
+        "rules": "Ett sjeldent Alzheimer-kort holder gjeldende farge og skjuler neste spillers hånd og farge. Spill ett kort blindt: riktig farge eller lovlig joker opphever forbannelsen; en feil holder kortet i hånden din, trekker to og passer. Du kan trekke i stedet: uten et spillbart kort trekker du ett, og forbannelsen slutter; hadde du et, trekker du to og passer. Tidsutløp trekker også to. En blind joker holder gjeldende farge. Effekten slutter når runden eller den rammede spillerens deltagelse slutter."
       },
       "addBot": "Legg til dataspiller",
       "removeBot": "Fjern dataspilleren {{name}}",

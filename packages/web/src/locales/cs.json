@@ -104,7 +104,7 @@
           "intro": "Rozšířený balíček přidává ke klasickým 108 právě jednu vzácnou kartu Alzheimer. Zahraj ji přes jakoukoli kartu: drží aktivní barvu a nutí dalšího hráče v aktuálním směru hrát naslepo. Skryta je jen ruka toho hráče, prostřední karta a aktivní barva.",
           "play": "Vyber jednu ze svých skrytých karet bez náhledu. Platná shoda či povolená divoká kletbu snímá a uplatní běžný efekt té karty. Slepá divoká drží zděděnou barvu bez výběru barvy; omezení +4 platí dál.",
           "miss": "Špatná volba nechá zkoušenou kartu skrytou ve tvé ruce, dober dvě, sejme kletbu a jednou passne. Konec času také bere dvě, snímá kletbu a passne.",
-          "limits": "Dobráním či passem se slepému pokusu nevyhneš. Hlášení kletbu neléčí. Je-li karta paměti tvou poslední kartou, vyhráváš bez prokletí dalšího hráče.",
+          "limits": "Místo toho můžeš líznout: bez hratelné karty bereš jednu a kletba končí; pokud jsi hratelnou měl(a), bereš dvě a passneš. Hlášení kletbu neléčí. Je-li karta paměti tvou poslední kartou, vyhráváš bez prokletí dalšího hráče.",
           "inactive": "V tomto kole neaktivní: jeho klasický balíček vzácnou kartu paměti neobsahuje.",
           "lobby": "Vzácná karta se zapíná, jen když ji podporují klienti všech lidí. Stůl se smíšenými verzemi může použít klasický balíček; jeho balíček je pro to kolo pevný."
         },
@@ -142,10 +142,11 @@
         "title": "Mlhavá paměť",
         "hiddenCard": "Skrytá karta {{number}}",
         "hiddenPile": "Skrytá poslední karta",
-        "instruction": "Hraj naslepo. Chyba bere dvě a passne.",
+        "instruction": "Hraj naslepo, nebo lízni. Chyba či líznutí s hratelnou kartou: +2 a pass.",
         "affected": "{{name}} je pod kletbou paměti.",
         "miss": "{{name}}: neplatný slepý pokus, dobráno {{amount}}.",
-        "rules": "Jedna vzácná karta Alzheimer drží aktuální barvu a skrývá ruku i barvu dalšího hráče. Zahraj jednu kartu naslepo: správná barva či legální divoká kletbu snímá; chyba nechá kartu ve tvé ruce, bere dvě a passne. Dobráním či passem se nevyhneš; konec času také bere dvě. Slepá divoká drží aktuální barvu. Efekt končí s koncem kola či účasti dotčeného hráče."
+        "drawMiss": "{{name}}: v ruce byla hratelná karta, dobráno {{amount}}.",
+        "rules": "Jedna vzácná karta Alzheimer drží aktuální barvu a skrývá ruku i barvu dalšího hráče. Zahraj jednu kartu naslepo: správná barva či legální divoká kletbu snímá; chyba nechá kartu ve tvé ruce, bere dvě a passne. Místo toho můžeš líznout: bez hratelné karty bereš jednu a kletba končí; pokud jsi hratelnou měl(a), bereš dvě a passneš. Konec času také bere dvě. Slepá divoká drží aktuální barvu. Efekt končí s koncem kola či účasti dotčeného hráče."
       },
       "addBot": "Přidat počítačového hráče",
       "removeBot": "Odebrat počítačového hráče {{name}}",

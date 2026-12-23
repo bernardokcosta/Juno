@@ -104,7 +104,7 @@
           "intro": "Bộ mở rộng thêm đúng một bài Alzheimer hiếm vào 108 cổ điển. Chơi nó trên mọi bài: nó giữ màu hiện và buộc người chơi tiếp theo theo chiều hiện chơi mù. Chỉ tay người đó, bài giữa và màu hiện bị giấu.",
           "play": "Chọn một bài ẩn của bạn không xem trước. Khớp hợp lệ hay lá đổi màu cho phép xóa lời nguyền và áp hiệu ứng thường của bài đó. Lá đổi màu mù giữ màu thừa hưởng không cần chọn màu; giới hạn +4 vẫn áp dụng.",
           "miss": "Chọn sai giữ bài thử ẩn trong tay bạn, rút hai, xóa lời nguyền và bỏ qua một. Hết giờ cũng rút hai, xóa lời nguyền và bỏ qua.",
-          "limits": "Bạn không rút hay bỏ qua được để tránh thử mù. Báo cáo không chữa lời nguyền. Nếu bài trí nhớ là bài cuối của bạn, bạn thắng mà không để người khác bị nguyền.",
+          "limits": "Bạn có thể rút bài thay thế: nếu không có lá chơi được, bạn rút một và lời nguyền kết thúc; nếu có, bạn rút hai và bỏ qua. Báo cáo không chữa lời nguyền. Nếu bài trí nhớ là bài cuối của bạn, bạn thắng mà không để người khác bị nguyền.",
           "inactive": "Không hoạt động trong vòng này: bộ cổ điển của nó không chứa bài trí nhớ hiếm.",
           "lobby": "Bài hiếm chỉ bật khi client của mọi người đều hỗ trợ. Bàn phiên bản lẫn dùng được bộ cổ điển; bộ của nó khóa cho vòng đó."
         },
@@ -142,10 +142,11 @@
         "title": "Trí nhớ mờ",
         "hiddenCard": "Bài ẩn {{number}}",
         "hiddenPile": "Bài cuối ẩn",
-        "instruction": "Chơi mù. Trượt rút hai và bỏ qua.",
+        "instruction": "Chơi mù hoặc rút. Trượt, hoặc rút khi có lá chơi được: +2 và bỏ qua.",
         "affected": "{{name}} đang bị lời nguyền trí nhớ.",
         "miss": "{{name}} đã thử mù không hợp lệ và rút {{amount}}.",
-        "rules": "Một bài Alzheimer hiếm giữ màu hiện và giấu tay và màu của người chơi tiếp. Chơi một bài mù: màu đúng hay lá đổi màu hợp lệ xóa lời nguyền; trượt giữ bài đó trong tay bạn, rút hai và bỏ qua. Bạn không rút hay bỏ qua được để thoát; hết giờ cũng rút hai. Lá đổi màu mù giữ màu hiện. Hiệu ứng kết thúc khi vòng hay tham gia của người bị ảnh hưởng kết thúc."
+        "drawMiss": "{{name}} có lá chơi được và đã rút {{amount}}.",
+        "rules": "Một bài Alzheimer hiếm giữ màu hiện và giấu tay và màu của người chơi tiếp. Chơi một bài mù: màu đúng hay lá đổi màu hợp lệ xóa lời nguyền; trượt giữ bài đó trong tay bạn, rút hai và bỏ qua. Bạn có thể rút bài thay thế: nếu không có lá chơi được, bạn rút một và lời nguyền kết thúc; nếu có, bạn rút hai và bỏ qua. Hết giờ cũng rút hai. Lá đổi màu mù giữ màu hiện. Hiệu ứng kết thúc khi vòng hay tham gia của người bị ảnh hưởng kết thúc."
       },
       "addBot": "Thêm người chơi máy",
       "removeBot": "Xóa người chơi máy {{name}}",

@@ -104,7 +104,7 @@
           "intro": "En utökad lek lägger till exakt ett sällsynt Alzheimer-kort till de klassiska 108. Spela det över valfritt kort: det behåller den aktiva färgen och får nästa spelare i aktuell riktning att spela blind. Endast den spelarens hand, mittkort och aktiva färg är dolda.",
           "play": "Välj ett av dina dolda kort utan förhandsvisning. En laglig match eller tillåten wild häver förbannelsen och tillämpar det kortets normala effekt. En blind wild behåller den ärvda färgen utan färgval; +4-begränsningen gäller fortfarande.",
           "miss": "Ett felaktigt val håller det försökta kortet dolt i din hand, drar två, häver förbannelsen och passar en gång. Tidsutgång drar också två, häver förbannelsen och passar.",
-          "limits": "Du kan inte dra eller passa för att undvika det blinda försöket. Rapporter botar inte förbannelsen. Är minneskortet ditt sista kort vinner du utan att lämna en annan spelare förbannad.",
+          "limits": "Du får dra i stället: utan ett spelbart kort drar du ett och förbannelsen upphör; hade du ett drar du två och passar. Rapporter botar inte förbannelsen. Är minneskortet ditt sista kort vinner du utan att lämna en annan spelare förbannad.",
           "inactive": "Inte aktiv i denna runda: dess klassiska lek innehåller inte det sällsynta minneskortet.",
           "lobby": "Det sällsynta kortet är bara på när alla människors klienter stöder det. Ett bord med blandade versioner kan använda den klassiska leken; dess lek är låst för den rundan."
         },
@@ -142,10 +142,11 @@
         "title": "Dimmigt minne",
         "hiddenCard": "Dolt kort {{number}}",
         "hiddenPile": "Dolt senaste kort",
-        "instruction": "Spela blind. En miss drar två och passar.",
+        "instruction": "Spela blint eller dra. En miss, eller att dra med ett spelbart kort: +2 och pass.",
         "affected": "{{name}} är under minnesförbannelsen.",
         "miss": "{{name}} gjorde ett ogiltigt blindt försök och drog {{amount}}.",
-        "rules": "Ett sällsynt Alzheimer-kort behåller aktuell färg och döljer nästa spelares hand och färg. Spela ett kort blindt: rätt färg eller laglig wild häver förbannelsen; en miss behåller kortet i din hand, drar två och passar. Du kan inte dra eller passa för att undkomma; tidsutgång drar också två. En blind wild behåller aktuell färg. Effekten slutar när rundan eller den drabbade spelarens deltagande slutar."
+        "drawMiss": "{{name}} hade ett spelbart kort och drog {{amount}}.",
+        "rules": "Ett sällsynt Alzheimer-kort behåller aktuell färg och döljer nästa spelares hand och färg. Spela ett kort blindt: rätt färg eller laglig wild häver förbannelsen; en miss behåller kortet i din hand, drar två och passar. Du får dra i stället: utan ett spelbart kort drar du ett och förbannelsen upphör; hade du ett drar du två och passar. Tidsutgång drar också två. En blind wild behåller aktuell färg. Effekten slutar när rundan eller den drabbade spelarens deltagande slutar."
       },
       "addBot": "Lägg till datorspelare",
       "removeBot": "Ta bort datorspelaren {{name}}",

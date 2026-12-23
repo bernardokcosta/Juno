@@ -220,11 +220,72 @@ describe('Juno memory curse', () => {
     expect(JSON.stringify(state)).toBe(before);
   });
 
-  it.each(['draw', 'pass'] as const)('cannot bypass the blind attempt with %s', type => {
+  it('cannot bypass the blind attempt with a pass', () => {
     const state = curse();
     const before = JSON.stringify(state);
-    expect(() => actInRound(state, 'b', { type }, 2)).toThrow('juno_invalid_move');
+    expect(() => actInRound(state, 'b', { type: 'pass' }, 2)).toThrow('juno_invalid_move');
     expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it.each([
+    ['a matching color', card('good')],
+    ['a wild', card('wild', 'wild', null)],
+    ['another special', card('monarch', 'monarch', null)],
+    ['a legal +4', card('plus4', 'draw4', null)],
+  ])('punishes drawing while holding %s with two cards and a lost turn', (_, playable) => {
+    const state = round();
+    state.players[1]!.hand = [card('bad', '2', 'sky'), playable];
+    curse(state);
+    const count = total(state);
+    actInRound(state, 'b', { type: 'draw' }, 2);
+    expect(state.players[1]!.hand).toHaveLength(4);
+    expect(state.lastMove).toEqual({ type: 'memory_miss', userId: 'b', amount: 2, drewBlind: true });
+    expect(state.memoryCurse).toBeUndefined();
+    expect(state.drawnCardId).toBeNull();
+    expect(state.turn).toBe(2);
+    expect(total(state)).toBe(count);
+  });
+
+  it('lets a hand without a playable card draw one, lifts the curse and moves on', () => {
+    const state = round();
+    state.players[1]!.hand = [card('bad', '2', 'sky'), card('bad-too', '7', 'coral')];
+    curse(state);
+    actInRound(state, 'b', { type: 'draw' }, 2);
+    expect(state.players[1]!.hand).toHaveLength(3);
+    expect(state.lastMove).toEqual({ type: 'draw', userId: 'b', amount: 1 });
+    expect(state.memoryCurse).toBeUndefined();
+    expect(state.turn).toBe(2);
+  });
+
+  it('allows playing or keeping a playable card found by an honest draw', () => {
+    for (const type of ['play', 'pass'] as const) {
+      const state = round();
+      state.players[1]!.hand = [card('bad', '2', 'sky'), card('bad-too', '7', 'coral')];
+      state.drawPile.push(card('lucky', '6', 'mint'));
+      curse(state);
+      actInRound(state, 'b', { type: 'draw' }, 2);
+      expect(state.turn).toBe(1);
+      expect(state.drawnCardId).toBe('lucky');
+      expect(state.memoryCurse).toBeUndefined();
+      actInRound(state, 'b', type === 'play' ? { type, cardId: 'lucky' } : { type }, 3);
+      expect(state.turn).toBe(2);
+      expect(state.players[1]!.hand).toHaveLength(type === 'play' ? 2 : 3);
+    }
+  });
+
+  it('never tells the cursed player in advance whether drawing is safe', () => {
+    const views = [[card('x')], [card('x', '2', 'sky')]].map(hand => {
+      const { rooms, roomId, table } = room();
+      table.round = round();
+      table.round.players[1]!.hand = hand;
+      curse(table.round);
+      // These four carry random ids.
+      const { memoryCurse, lastMove, reportOpportunities, id, ...game } = rooms.read(roomId, 'b', true).game!;
+      expect(memoryCurse?.targetUserId).toBe('b');
+      expect(id && lastMove && reportOpportunities).toBeTruthy();
+      return { ...game, hostId: null };
+    });
+    expect(views[0]).toEqual(views[1]);
   });
 
   it('plays a blind wild without a color picker and preserves the inherited color', () => {

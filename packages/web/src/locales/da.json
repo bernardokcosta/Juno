@@ -104,7 +104,7 @@
           "intro": "Et udvidet sæt tilføjer præcis ét sjældent Alzheimer-kort til de klassiske 108. Spil det over ethvert kort: det beholder den aktive farve og får næste spiller i den aktuelle retning til at spille blindt. Kun den spillers hånd, midterkort og aktive farve er skjult.",
           "play": "Vælg et af dine skjulte kort uden forhåndsvisning. Et lovligt match eller tilladt wild ophæver forbandelsen og anvender det korts normale effekt. En blind wild beholder den nedarvede farve uden farvevælger; +4-begrænsningen gælder stadig.",
           "miss": "Et forkert valg holder det forsøgte kort skjult i din hånd, trækker to, ophæver forbandelsen og passer én gang. Tidsudløb trækker også to, ophæver forbandelsen og passer.",
-          "limits": "Du kan ikke trække eller passe for at undgå det blinde forsøg. Rapporter helbreder ikke forbandelsen. Er hukommelseskortet dit sidste kort, vinder du uden at efterlade en anden spiller forbandet.",
+          "limits": "Du kan trække i stedet: uden et spilbart kort trækker du ét, og forbandelsen slutter; havde du et, trækker du to og passer. Rapporter helbreder ikke forbandelsen. Er hukommelseskortet dit sidste kort, vinder du uden at efterlade en anden spiller forbandet.",
           "inactive": "Ikke aktiv i denne runde: dens klassiske sæt indeholder ikke det sjældne hukommelseskort.",
           "lobby": "Det sjældne kort er kun til, når alle menneskers klienter understøtter det. Et bord med blandede versioner bruger måske det klassiske sæt; dets sæt er låst for den runde."
         },
@@ -142,10 +142,11 @@
         "title": "Tåget hukommelse",
         "hiddenCard": "Skjult kort {{number}}",
         "hiddenPile": "Skjult sidste kort",
-        "instruction": "Spil blindt. En fejl trækker to og passer.",
+        "instruction": "Spil blindt eller træk. En fejl, eller at trække med et spilbart kort: +2 og pas.",
         "affected": "{{name}} er under hukommelsesforbandelsen.",
         "miss": "{{name}} lavede et ugyldigt blindt forsøg og trak {{amount}}.",
-        "rules": "Ét sjældent Alzheimer-kort holder den aktuelle farve og skjuler næste spillers hånd og farve. Spil ét kort blindt: rigtig farve eller lovlig wild ophæver forbandelsen; en fejl holder kortet i din hånd, trækker to og passer. Du kan ikke trække eller passe for at undslippe; tidsudløb trækker også to. En blind wild holder den aktuelle farve. Effekten slutter, når runden eller den ramte spillers deltagelse slutter."
+        "drawMiss": "{{name}} havde et spilbart kort og trak {{amount}}.",
+        "rules": "Ét sjældent Alzheimer-kort holder den aktuelle farve og skjuler næste spillers hånd og farve. Spil ét kort blindt: rigtig farve eller lovlig wild ophæver forbandelsen; en fejl holder kortet i din hånd, trækker to og passer. Du kan trække i stedet: uden et spilbart kort trækker du ét, og forbandelsen slutter; havde du et, trækker du to og passer. Tidsudløb trækker også to. En blind wild holder den aktuelle farve. Effekten slutter, når runden eller den ramte spillers deltagelse slutter."
       },
       "addBot": "Tilføj computerspiller",
       "removeBot": "Fjern computerspilleren {{name}}",

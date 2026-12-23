@@ -104,7 +104,7 @@
           "intro": "Dek perluasan menambah tepat satu kartu Alzheimer langka ke 108 klasik. Mainkan di atas kartu apa pun: ia mempertahankan warna aktif dan membuat pemain berikut dalam arah kini bermain buta. Hanya tangan pemain itu, kartu tengah, dan warna aktif disembunyikan.",
           "play": "Pilih satu kartu tersembunyi Anda tanpa pratinjau. Kecocokan legal atau wild diizinkan menghapus kutukan dan menerapkan efek normal kartu itu. Wild buta mempertahankan warna warisan tanpa pemilih warna; batasan +4 tetap berlaku.",
           "miss": "Pilihan salah membuat kartu percobaan tetap tersembunyi di tangan Anda, mengambil dua, menghapus kutukan, dan lewat sekali. Waktu habis juga mengambil dua, menghapus kutukan, dan lewat.",
-          "limits": "Anda tak dapat mengambil atau lewat untuk menghindari percobaan buta. Laporan tak menyembuhkan kutukan. Jika kartu memori adalah kartu terakhir Anda, Anda menang tanpa meninggalkan pemain lain terkutuk.",
+          "limits": "Anda boleh mengambil kartu sebagai gantinya: tanpa kartu yang bisa dimainkan, Anda mengambil satu dan kutukan berakhir; jika ada, Anda mengambil dua dan lewat. Laporan tak menyembuhkan kutukan. Jika kartu memori adalah kartu terakhir Anda, Anda menang tanpa meninggalkan pemain lain terkutuk.",
           "inactive": "Tak aktif di ronde ini: dek klasiknya tak berisi kartu memori langka.",
           "lobby": "Kartu langka hanya nyala saat klien semua manusia mendukungnya. Meja versi campuran boleh memakai dek klasik; deknya terkunci untuk ronde itu."
         },
@@ -142,10 +142,11 @@
         "title": "Memori samar",
         "hiddenCard": "Kartu tersembunyi {{number}}",
         "hiddenPile": "Kartu terakhir tersembunyi",
-        "instruction": "Main buta. Luput mengambil dua dan lewat.",
+        "instruction": "Main buta atau ambil. Luput, atau mengambil saat punya kartu yang bisa dimainkan: +2 dan lewat.",
         "affected": "{{name}} di bawah kutukan memori.",
         "miss": "{{name}} melakukan percobaan buta tidak valid dan mengambil {{amount}}.",
-        "rules": "Satu kartu Alzheimer langka mempertahankan warna kini dan menyembunyikan tangan dan warna pemain berikut. Mainkan satu kartu buta: warna benar atau wild legal menghapus kutukan; luput membuat kartu itu di tangan Anda, mengambil dua, dan lewat. Anda tak dapat mengambil atau lewat untuk lolos; waktu habis juga mengambil dua. Wild buta mempertahankan warna kini. Efek berakhir saat ronde atau partisipasi pemain terdampak berakhir."
+        "drawMiss": "{{name}} punya kartu yang bisa dimainkan dan mengambil {{amount}}.",
+        "rules": "Satu kartu Alzheimer langka mempertahankan warna kini dan menyembunyikan tangan dan warna pemain berikut. Mainkan satu kartu buta: warna benar atau wild legal menghapus kutukan; luput membuat kartu itu di tangan Anda, mengambil dua, dan lewat. Anda boleh mengambil kartu sebagai gantinya: tanpa kartu yang bisa dimainkan, Anda mengambil satu dan kutukan berakhir; jika ada, Anda mengambil dua dan lewat. Waktu habis juga mengambil dua. Wild buta mempertahankan warna kini. Efek berakhir saat ronde atau partisipasi pemain terdampak berakhir."
       },
       "addBot": "Tambah pemain komputer",
       "removeBot": "Hapus pemain komputer {{name}}",

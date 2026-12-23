@@ -104,7 +104,7 @@
           "intro": "Rozszerzona talia dodaje dokładnie jedną rzadką kartę Alzheimera do klasycznych 108. Zagraj ją na dowolną kartę: zachowuje aktywny kolor i każe następnemu graczowi w bieżącym kierunku grać w ciemno. Ukryte są tylko ręka tego gracza, środkowa karta i aktywny kolor.",
           "play": "Wybierz jedną ze swoich ukrytych kart bez podglądu. Prawidłowe dopasowanie albo dozwolona dzika zdejmuje klątwę i stosuje zwykły efekt tej karty. Ślepa dzika zachowuje odziedziczony kolor bez wyboru koloru; ograniczenie +4 wciąż obowiązuje.",
           "miss": "Błędny wybór zostawia próbowaną kartę ukrytą w Twojej ręce, dobiera dwie, zdejmuje klątwę i pasuje raz. Koniec czasu też dobiera dwie, zdejmuje klątwę i pasuje.",
-          "limits": "Nie możesz dobrać ani spasować, aby uniknąć ślepej próby. Zgłoszenia nie leczą klątwy. Jeśli karta pamięci to Twoja ostatnia karta, wygrywasz bez zostawiania innego gracza pod klątwą.",
+          "limits": "Możesz zamiast tego dobrać: bez karty do zagrania dobierasz jedną i klątwa się kończy; jeśli taką masz, dobierasz dwie i pasujesz. Zgłoszenia nie leczą klątwy. Jeśli karta pamięci to Twoja ostatnia karta, wygrywasz bez zostawiania innego gracza pod klątwą.",
           "inactive": "Nieaktywne w tej rundzie: jej klasyczna talia nie zawiera rzadkiej karty pamięci.",
           "lobby": "Rzadka karta włącza się tylko, gdy klienci wszystkich ludzi ją obsługują. Stół z mieszanymi wersjami może używać klasycznej talii; jego talia jest stała na tę rundę."
         },
@@ -142,10 +142,11 @@
         "title": "Mglista pamięć",
         "hiddenCard": "Ukryta karta {{number}}",
         "hiddenPile": "Ukryta ostatnia karta",
-        "instruction": "Graj w ciemno. Chybienie dobiera dwie i pasuje.",
+        "instruction": "Graj w ciemno albo dobierz. Chybienie lub dobranie mimo karty do zagrania: +2 i pas.",
         "affected": "{{name}} jest pod klątwą pamięci.",
         "miss": "{{name}}: nieważna ślepa próba, dobrano {{amount}}.",
-        "rules": "Jedna rzadka karta Alzheimera zachowuje bieżący kolor i zasłania rękę oraz kolor następnego gracza. Zagraj jedną kartę w ciemno: prawidłowy kolor albo legalna dzika zdejmuje klątwę; chybienie zostawia tę kartę w Twojej ręce, dobiera dwie i pasuje. Nie możesz dobrać ani spasować, aby tego uniknąć; koniec czasu też dobiera dwie. Ślepa dzika zachowuje bieżący kolor. Efekt kończy się, gdy kończy się runda albo udział dotkniętego gracza."
+        "drawMiss": "{{name}}: była karta do zagrania, dobrano {{amount}}.",
+        "rules": "Jedna rzadka karta Alzheimera zachowuje bieżący kolor i zasłania rękę oraz kolor następnego gracza. Zagraj jedną kartę w ciemno: prawidłowy kolor albo legalna dzika zdejmuje klątwę; chybienie zostawia tę kartę w Twojej ręce, dobiera dwie i pasuje. Możesz zamiast tego dobrać: bez karty do zagrania dobierasz jedną i klątwa się kończy; jeśli taką masz, dobierasz dwie i pasujesz. Koniec czasu też dobiera dwie. Ślepa dzika zachowuje bieżący kolor. Efekt kończy się, gdy kończy się runda albo udział dotkniętego gracza."
       },
       "addBot": "Dodaj gracza komputerowego",
       "removeBot": "Usuń komputerowego gracza {{name}}",

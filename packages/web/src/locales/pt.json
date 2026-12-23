@@ -110,7 +110,7 @@
           "intro": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Faz o próximo jogador jogar às cegas, ocultando a mão, a carta do meio e a cor ativa: acertar encerra a maldição normalmente; errar ou estourar o tempo mantém a carta na mão, compra duas e passa a vez. Se for sua última carta, você vence imediatamente.",
           "play": "Escolha uma das suas cartas ocultas, sem espiá-la. Uma combinação válida ou um coringa permitido encerra a maldição e aplica o efeito normal da carta. Um coringa às cegas mantém a cor anterior, sem seletor de cores; a restrição do +4 continua valendo.",
           "miss": "Se errar, a carta escolhida continua oculta na sua mão, você compra duas, a maldição termina e a vez passa uma vez. Se o tempo acabar, também compra duas, encerra a maldição e passa.",
-          "limits": "Não dá para comprar ou passar para evitar a tentativa às cegas. Denúncias não curam a maldição. Se a carta de memória for sua última carta, você vence sem deixar outro jogador amaldiçoado.",
+          "limits": "Você também pode comprar: se não tinha carta para jogar, compra uma e a maldição acaba; se tinha, compra duas e passa a vez. Denúncias não curam a maldição. Se a carta de memória for sua última carta, você vence sem deixar outro jogador amaldiçoado.",
           "inactive": "Não está ativa nesta rodada: o baralho clássico dela não contém a carta rara de memória.",
           "lobby": "A carta rara só entra quando os aplicativos de todos os jogadores humanos são compatíveis. Uma mesa com versões diferentes pode usar o baralho clássico; o baralho não muda durante a rodada.",
           "disabled": "Cartas especiais desligadas nesta mesa: o baralho é o clássico de 108."
@@ -164,10 +164,11 @@
         "title": "Memória nebulosa",
         "hiddenCard": "Carta oculta {{number}}",
         "hiddenPile": "Última carta oculta",
-        "instruction": "Jogue às cegas. Errou: +2 e passa.",
+        "instruction": "Jogue às cegas ou compre. Errou, ou comprou tendo carta para jogar: +2 e passa.",
         "affected": "{{name}} está sob a maldição da memória.",
         "miss": "{{name}} errou a tentativa às cegas e comprou {{amount}}.",
-        "rules": "Uma carta rara Alzheimer mantém a cor atual e esconde a mão e a cor para o próximo jogador. Jogue uma carta às cegas: acertar a cor ou um coringa válido encerra a maldição; errar mantém a carta na mão, compra duas e passa a vez. Não dá para escapar comprando ou passando; o tempo esgotado também compra duas. Um coringa às cegas mantém a cor atual. O efeito termina ao encerrar a rodada ou sair o jogador afetado."
+        "drawMiss": "{{name}} tinha carta para jogar e comprou {{amount}}.",
+        "rules": "Uma carta rara Alzheimer mantém a cor atual e esconde a mão e a cor para o próximo jogador. Jogue uma carta às cegas: acertar a cor ou um coringa válido encerra a maldição; errar mantém a carta na mão, compra duas e passa a vez. Você também pode comprar: se não tinha carta para jogar, compra uma e a maldição acaba; se tinha, compra duas e passa a vez. O tempo esgotado também compra duas. Um coringa às cegas mantém a cor atual. O efeito termina ao encerrar a rodada ou sair o jogador afetado."
       },
       "addBot": "Adicionar jogador bot",
       "removeBot": "Remover jogador bot {{name}}",

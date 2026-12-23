@@ -104,7 +104,7 @@
           "intro": "Een uitgebreid deck voegt precies één zeldzame Alzheimer-kaart aan de klassieke 108 toe. Speel hem over elke kaart: hij houdt de actieve kleur en laat de volgende speler in de huidige richting blind spelen. Alleen diens hand, middelste kaart en actieve kleur zijn verborgen.",
           "play": "Kies een van je verborgen kaarten zonder preview. Een legale match of toegestane wild heft de vloek op en past het normale effect van die kaart toe. Een blinde wild houdt de geërfde kleur zonder kleurkiezer; de +4-beperking blijft gelden.",
           "miss": "Een verkeerde keuze houdt de geprobeerde kaart verborgen in je hand, pakt twee, heft de vloek op en past één keer. Tijd op betekent ook twee pakken, vloek opheffen en passen.",
-          "limits": "Je kunt niet pakken of passen om de blinde poging te ontwijken. Rapporten genezen de vloek niet. Is de geheugenkaart je laatste kaart, dan win je zonder een andere speler vervloekt achter te laten.",
+          "limits": "Je mag in plaats daarvan pakken: zonder speelbare kaart pak je er één en eindigt de vloek; had je er wel een, dan pak je er twee en pas je. Rapporten genezen de vloek niet. Is de geheugenkaart je laatste kaart, dan win je zonder een andere speler vervloekt achter te laten.",
           "inactive": "Niet actief in deze ronde: zijn klassieke deck bevat de zeldzame geheugenkaart niet.",
           "lobby": "De zeldzame kaart staat alleen aan als de clients van alle mensen hem ondersteunen. Een tafel met gemengde versies gebruikt misschien het klassieke deck; zijn deck staat vast voor die ronde."
         },
@@ -142,10 +142,11 @@
         "title": "Vaag geheugen",
         "hiddenCard": "Verborgen kaart {{number}}",
         "hiddenPile": "Verborgen laatste kaart",
-        "instruction": "Speel blind. Een misser pakt twee en past.",
+        "instruction": "Speel blind of pak. Een misser, of pakken met een speelbare kaart: +2 en passen.",
         "affected": "{{name}} is door de geheugenvloek getroffen.",
         "miss": "{{name}} deed een ongeldige blinde poging en pakte {{amount}}.",
-        "rules": "Eén zeldzame Alzheimer-kaart houdt de huidige kleur en verbergt hand en kleur van de volgende speler. Speel één kaart blind: een juiste kleur of legale wild heft de vloek op; een misser houdt die kaart in je hand, pakt twee en past. Je kunt niet pakken of passen om te ontsnappen; tijd op pakt ook twee. Een blinde wild houdt de huidige kleur. Het effect eindigt als de ronde of deelname van de getroffen speler eindigt."
+        "drawMiss": "{{name}} had een speelbare kaart en pakte {{amount}}.",
+        "rules": "Eén zeldzame Alzheimer-kaart houdt de huidige kleur en verbergt hand en kleur van de volgende speler. Speel één kaart blind: een juiste kleur of legale wild heft de vloek op; een misser houdt die kaart in je hand, pakt twee en past. Je mag in plaats daarvan pakken: zonder speelbare kaart pak je er één en eindigt de vloek; had je er wel een, dan pak je er twee en pas je. Tijd op pakt ook twee. Een blinde wild houdt de huidige kleur. Het effect eindigt als de ronde of deelname van de getroffen speler eindigt."
       },
       "addBot": "Computerspeler toevoegen",
       "removeBot": "Computerspeler {{name}} verwijderen",

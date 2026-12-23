@@ -104,7 +104,7 @@
           "intro": "Geliştirilmiş bir deste, klasik 108 karta tam olarak bir nadir Alzheimer kartı ekler. Herhangi bir kartın üzerine oyna: etkin rengi korur ve mevcut yöndeki sıradaki oyuncunun kör oynamasını sağlar. Yalnızca o oyuncunun eli, ortadaki kart ve etkin renk gizlenir.",
           "play": "Gizli kartlarından birini önizlemeden seç. Geçerli bir eşleşme veya izin verilen bir joker laneti kaldırır ve o kartın normal etkisini uygular. Kör bir joker, renk seçici olmadan devralınan rengi korur; +4 kısıtlaması yine geçerlidir.",
           "miss": "Yanlış seçim, denenen kartı elinde gizli tutar, iki kart çektirir, laneti kaldırır ve bir kez pas geçirir. Sürenin dolması da iki kart çektirir, laneti kaldırır ve pas geçirir.",
-          "limits": "Kör denemeyi önlemek için çekemez veya pas geçemezsin. Bildirimler laneti iyileştirmez. Hafıza kartı son kartınsa, başka bir oyuncuyu lanetli bırakmadan kazanırsın.",
+          "limits": "Bunun yerine kart çekebilirsin: oynanabilir kartın yoksa bir kart çekersin ve lanet biter; varsa iki kart çeker ve pas geçersin. Bildirimler laneti iyileştirmez. Hafıza kartı son kartınsa, başka bir oyuncuyu lanetli bırakmadan kazanırsın.",
           "inactive": "Bu turda etkin değil: klasik destede nadir hafıza kartı bulunmaz.",
           "lobby": "Nadir kart yalnızca tüm insan oyuncuların istemcileri desteklediğinde etkinleşir. Karışık sürümlü bir masa klasik desteyi kullanabilir; destesi o tur boyunca sabit kalır."
         },
@@ -142,10 +142,11 @@
         "title": "Sisli hafıza",
         "hiddenCard": "Gizli kart {{number}}",
         "hiddenPile": "Gizli son kart",
-        "instruction": "Kör oyna. Hata iki kart çektirir ve pas geçirir.",
+        "instruction": "Kör oyna ya da çek. Hata veya oynanabilir kartın varken çekmek: +2 ve pas.",
         "affected": "{{name}} hafıza laneti altında.",
         "miss": "{{name}} geçersiz bir kör deneme yaptı ve {{amount}} kart çekti.",
-        "rules": "Bir nadir Alzheimer kartı mevcut rengi korur ve sıradaki oyuncunun elini ve rengini gizler. Bir kartı kör oyna: doğru renk veya geçerli bir joker laneti kaldırır; hata o kartı elinde tutar, iki kart çektirir ve pas geçirir. Kaçmak için çekemez veya pas geçemezsin; süre dolunca da iki kart çekilir. Kör bir joker mevcut rengi korur. Etki, tur veya etkilenen oyuncunun katılımı sona erdiğinde biter."
+        "drawMiss": "{{name}} oynanabilir bir karta sahipti ve {{amount}} kart çekti.",
+        "rules": "Bir nadir Alzheimer kartı mevcut rengi korur ve sıradaki oyuncunun elini ve rengini gizler. Bir kartı kör oyna: doğru renk veya geçerli bir joker laneti kaldırır; hata o kartı elinde tutar, iki kart çektirir ve pas geçirir. Bunun yerine kart çekebilirsin: oynanabilir kartın yoksa bir kart çekersin ve lanet biter; varsa iki kart çeker ve pas geçersin. Süre dolunca da iki kart çekilir. Kör bir joker mevcut rengi korur. Etki, tur veya etkilenen oyuncunun katılımı sona erdiğinde biter."
       },
       "addBot": "Bilgisayar oyuncusu ekle",
       "removeBot": "{{name}} bilgisayar oyuncusunu kaldır",

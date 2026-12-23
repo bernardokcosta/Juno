@@ -58,7 +58,7 @@ export function JunoEffects({ move, position, name, viewerId, stackDraw = 0, top
   const symbol = special === 'draw2' ? '+2' : special === 'draw4' ? '+4' : special === 'reverse' ? '↺' : special === 'skip' ? '⊘' : null;
   return <><div ref={layer} className="juno-effects" aria-hidden="true" style={cue ? { '--from-x': `${cue.fromX}px`, '--from-y': `${cue.fromY}px` } as CSSProperties : undefined}>{cue && (cue.move.type === 'report'
     ? (cue.move.amount ?? 0) > 0 && <ReportImpact key={cue.id} id={cue.id} position={cue.position} anchor={cue.report} />
-    : cue.move.type === 'memory_miss' ? <div key={cue.id} className="juno-effect-memory-miss">{t('juno.memory.miss', { name: cue.name, amount: cue.move.amount ?? 0 })}</div>
+    : cue.move.type === 'memory_miss' ? <div key={cue.id} className="juno-effect-memory-miss">{t(cue.move.drewBlind ? 'juno.memory.drawMiss' : 'juno.memory.miss', { name: cue.name, amount: cue.move.amount ?? 0 })}</div>
     : cue.move.type === 'intoxicated_miss' ? <div key={cue.id} className="juno-effect-intoxicated-miss glass">
       {cue.move.userId === viewerId && cue.move.misplayedCard && <div className="juno-intoxicated-wrong-card"><JunoCard card={cue.move.misplayedCard} /></div>}
       <span>{t('juno.intoxicated.miss', { name: cue.name, amount: formatNumber(cue.move.amount ?? 0) })}</span>

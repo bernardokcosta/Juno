@@ -104,7 +104,7 @@
           "intro": "Le jeu amélioré ajoute exactement une carte rare Alzheimer aux 108 cartes classiques. Joue-la sur n’importe quelle carte : elle conserve la couleur active et oblige le joueur suivant, dans le sens actuel, à jouer à l’aveugle. Seuls sa main, la carte centrale et la couleur active lui sont masqués.",
           "play": "Choisis une de tes cartes cachées sans la prévisualiser. Une carte compatible ou un joker autorisé lève la malédiction et applique l’effet normal de la carte. Un joker joué à l’aveugle conserve la couleur héritée sans sélecteur de couleur ; la restriction du +4 s’applique toujours.",
           "miss": "Un mauvais choix garde la carte tentée cachée dans ta main, te fait piocher deux cartes, lève la malédiction et passe le tour une seule fois. Le temps écoulé fait aussi piocher deux cartes, lève la malédiction et passe le tour.",
-          "limits": "Tu ne peux ni piocher ni passer pour éviter la tentative à l’aveugle. Les signalements ne lèvent pas la malédiction. Si la carte mémoire est ta dernière carte, tu gagnes sans laisser un autre joueur maudit.",
+          "limits": "Tu peux aussi piocher : sans carte jouable, tu en pioches une et la malédiction prend fin ; si tu en avais une, tu en pioches deux et passes. Les signalements ne lèvent pas la malédiction. Si la carte mémoire est ta dernière carte, tu gagnes sans laisser un autre joueur maudit.",
           "inactive": "Inactive dans cette manche : son jeu classique ne contient pas la carte mémoire rare.",
           "lobby": "La carte rare n’est activée que si les clients de tous les joueurs humains la prennent en charge. Une table avec des versions différentes peut utiliser le jeu classique ; son jeu de cartes reste fixe pour toute la manche."
         },
@@ -142,10 +142,11 @@
         "title": "Mémoire brumeuse",
         "hiddenCard": "Carte cachée {{number}}",
         "hiddenPile": "Dernière carte cachée",
-        "instruction": "Joue à l’aveugle. En cas d’erreur : pioche deux cartes et passe.",
+        "instruction": "Joue à l’aveugle ou pioche. Erreur, ou pioche avec une carte jouable : +2 et passe.",
         "affected": "{{name}} subit la malédiction de la mémoire.",
         "miss": "{{name}} a raté sa tentative à l’aveugle et a pioché {{amount}}.",
-        "rules": "Une carte rare Alzheimer conserve la couleur active et cache la main et la couleur au joueur suivant. Joue une carte à l’aveugle : une bonne couleur ou un joker autorisé lève la malédiction ; une erreur garde la carte en main, fait piocher deux cartes et passe le tour. Impossible d’y échapper en piochant ou en passant ; le temps écoulé fait aussi piocher deux cartes. Un joker à l’aveugle conserve la couleur active. L’effet se termine à la fin de la manche ou au départ du joueur affecté."
+        "drawMiss": "{{name}} avait une carte jouable et a pioché {{amount}}.",
+        "rules": "Une carte rare Alzheimer conserve la couleur active et cache la main et la couleur au joueur suivant. Joue une carte à l’aveugle : une bonne couleur ou un joker autorisé lève la malédiction ; une erreur garde la carte en main, fait piocher deux cartes et passe le tour. Tu peux aussi piocher : sans carte jouable, tu en pioches une et la malédiction prend fin ; si tu en avais une, tu en pioches deux et passes. Le temps écoulé fait aussi piocher deux cartes. Un joker à l’aveugle conserve la couleur active. L’effet se termine à la fin de la manche ou au départ du joueur affecté."
       },
       "addBot": "Ajouter un joueur informatique",
       "removeBot": "Retirer le joueur informatique {{name}}",

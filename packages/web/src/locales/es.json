@@ -104,7 +104,7 @@
           "intro": "La baraja ampliada añade exactamente una carta Alzheimer poco común a las 108 clásicas. Puedes jugarla sobre cualquier carta: conserva el color activo y obliga al siguiente jugador, según el sentido actual, a jugar a ciegas. Solo se ocultan la mano, la carta central y el color activo de ese jugador.",
           "play": "Elige una carta de tu mano oculta sin verla antes. Una jugada válida o un comodín permitido elimina la maldición y aplica el efecto normal de la carta. Un comodín jugado a ciegas conserva el color heredado sin abrir el selector. La restricción del +4 sigue vigente.",
           "miss": "Si eliges mal, la carta permanece oculta en tu mano, robas dos cartas, se elimina la maldición y el turno pasa una sola vez. Si se agota el tiempo, también robas dos cartas, se elimina la maldición y pasas.",
-          "limits": "No puedes robar ni pasar para evitar el intento a ciegas. Las denuncias no eliminan la maldición. Si la carta de memoria es tu última carta, ganas sin dejar a otro jugador bajo la maldición.",
+          "limits": "También puedes robar: si no tenías ninguna carta jugable, robas una y la maldición termina; si la tenías, robas dos y pasas. Las denuncias no eliminan la maldición. Si la carta de memoria es tu última carta, ganas sin dejar a otro jugador bajo la maldición.",
           "inactive": "No está activa en esta ronda: su baraja clásica no contiene la carta de memoria poco común.",
           "lobby": "La carta poco común solo se activa si los clientes de todos los jugadores humanos la admiten. Una mesa con versiones distintas puede usar la baraja clásica. La baraja no cambia durante la ronda."
         },
@@ -142,10 +142,11 @@
         "title": "Memoria nebulosa",
         "hiddenCard": "Carta oculta {{number}}",
         "hiddenPile": "Última carta oculta",
-        "instruction": "Juega a ciegas. Si fallas, robas dos y pasas.",
+        "instruction": "Juega a ciegas o roba. Si fallas, o robas teniendo carta jugable: +2 y pasas.",
         "affected": "{{name}} está bajo la maldición de la memoria.",
         "miss": "{{name}} ha fallado el intento a ciegas y ha robado {{amount}}.",
-        "rules": "Una carta Alzheimer poco común conserva el color activo y oculta la mano y el color al siguiente jugador. Juega una carta a ciegas: acertar el color o jugar un comodín válido elimina la maldición; fallar deja la carta en tu mano, te hace robar dos y pasa el turno. No puedes evitarlo robando o pasando; agotar el tiempo también te hace robar dos. Un comodín a ciegas conserva el color activo. El efecto termina al acabar la ronda o salir el jugador afectado."
+        "drawMiss": "{{name}} tenía una carta jugable y ha robado {{amount}}.",
+        "rules": "Una carta Alzheimer poco común conserva el color activo y oculta la mano y el color al siguiente jugador. Juega una carta a ciegas: acertar el color o jugar un comodín válido elimina la maldición; fallar deja la carta en tu mano, te hace robar dos y pasa el turno. También puedes robar: si no tenías ninguna carta jugable, robas una y la maldición termina; si la tenías, robas dos y pasas. Agotar el tiempo también te hace robar dos. Un comodín a ciegas conserva el color activo. El efecto termina al acabar la ronda o salir el jugador afectado."
       },
       "addBot": "Añadir jugador controlado por ordenador",
       "removeBot": "Quitar al jugador de ordenador {{name}}",

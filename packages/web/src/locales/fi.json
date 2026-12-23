@@ -104,7 +104,7 @@
           "intro": "Laajennettu pakka lisää täsmälleen yhden harvinaisen Alzheimer-kortin klassisiin 108:aan. Pelaa se minkä tahansa kortin päälle: se pitää aktiivisen värin ja pakottaa seuraavan pelaajan nykyiseen suuntaan pelaamaan sokeasti. Piilossa ovat vain sen pelaajan käsi, keskikortti ja aktiivinen väri.",
           "play": "Valitse yksi piilokorteistasi esikatselematta. Laillinen mätsi tai sallittu villi poistaa kirouksen ja käyttää kortin normaalia efektiä. Sokea villi pitää perityn värin ilman värivalitsinta; +4-rajoitus pätee yhä.",
           "miss": "Väärä valinta pitää yritetyn kortin piilossa kädessäsi, nostaa kaksi, poistaa kirouksen ja passaa kerran. Ajan loppuminenkin nostaa kaksi, poistaa kirouksen ja passaa.",
-          "limits": "Et voi nostaa tai passata välttääksesi sokeaa yritystä. Raportit eivät paranna kirousta. Jos muistikortti on viimeinen korttisi, voitat jättämättä toista pelaajaa kirottuna.",
+          "limits": "Voit nostaa sen sijaan: jos sinulla ei ollut pelattavaa korttia, nostat yhden ja kirous päättyy; jos oli, nostat kaksi ja passaat. Raportit eivät paranna kirousta. Jos muistikortti on viimeinen korttisi, voitat jättämättä toista pelaajaa kirottuna.",
           "inactive": "Ei aktiivinen tällä kierroksella: sen klassinen pakka ei sisällä harvinaista muistikorttia.",
           "lobby": "Harvinainen kortti on käytössä vain kun kaikkien ihmisten asiakkaat tukevat sitä. Sekaversioinen pöytä voi käyttää klassista pakkaa; sen pakka on lukittu siksi kierrokseksi."
         },
@@ -142,10 +142,11 @@
         "title": "Sumuinen muisti",
         "hiddenCard": "Piilokortti {{number}}",
         "hiddenPile": "Piilotettu viimeinen kortti",
-        "instruction": "Pelaa sokeasti. Huti nostaa kaksi ja passaa.",
+        "instruction": "Pelaa sokeasti tai nosta. Huti tai nosto pelattavan kortin kanssa: +2 ja passi.",
         "affected": "{{name}} on muistikirouksen alla.",
         "miss": "{{name}} teki virheellisen sokean yrityksen ja nosti {{amount}}.",
-        "rules": "Yksi harvinainen Alzheimer-kortti pitää nykyisen värin ja piilottaa seuraavan pelaajan käden ja värin. Pelaa yksi kortti sokeasti: oikea väri tai laillinen villi poistaa kirouksen; huti pitää kortin kädessäsi, nostaa kaksi ja passaa. Et voi nostaa tai passata välttääksesi; ajan loppuminenkin nostaa kaksi. Sokea villi pitää nykyisen värin. Efekti päättyy kun kierros tai kohdepelaajan osallistuminen päättyy."
+        "drawMiss": "Pelaajalla {{name}} oli pelattava kortti, nostettu {{amount}}.",
+        "rules": "Yksi harvinainen Alzheimer-kortti pitää nykyisen värin ja piilottaa seuraavan pelaajan käden ja värin. Pelaa yksi kortti sokeasti: oikea väri tai laillinen villi poistaa kirouksen; huti pitää kortin kädessäsi, nostaa kaksi ja passaa. Voit nostaa sen sijaan: jos sinulla ei ollut pelattavaa korttia, nostat yhden ja kirous päättyy; jos oli, nostat kaksi ja passaat. Ajan loppuminenkin nostaa kaksi. Sokea villi pitää nykyisen värin. Efekti päättyy kun kierros tai kohdepelaajan osallistuminen päättyy."
       },
       "addBot": "Lisää tietokonepelaaja",
       "removeBot": "Poista tietokonepelaaja {{name}}",

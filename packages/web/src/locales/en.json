@@ -110,7 +110,7 @@
           "intro": "Play over any color or number without changing the active color. Makes the next player play blind, hiding their hand, center card, and active color: a legal match clears the curse and plays normally; a miss or timeout keeps the card in hand, draws two, and passes. Playing it as your last card wins immediately.",
           "play": "Choose one of your hidden cards without previewing it. A legal match or allowed wild clears the curse and applies that card's normal effect. A blind wild keeps the inherited color without a color picker; the +4 restriction still applies.",
           "miss": "A wrong choice keeps the attempted card hidden in your hand, draws two, clears the curse and passes once. Running out of time also draws two, clears the curse and passes.",
-          "limits": "You cannot draw or pass to avoid the blind attempt. Reports do not cure the curse. If the memory card is your last card, you win without leaving another player cursed.",
+          "limits": "You may draw instead: with no playable card you draw one and the curse ends; if you had one, you draw two and pass. Reports do not cure the curse. If the memory card is your last card, you win without leaving another player cursed.",
           "inactive": "Not active in this round: its classic deck does not contain the rare memory card.",
           "lobby": "The rare card is enabled only when all human players' clients support it. A mixed-version table may use the classic deck; its deck stays fixed for that round.",
           "disabled": "Special cards are off at this table: the deck is the classic 108."
@@ -164,10 +164,11 @@
         "title": "Nebulous memory",
         "hiddenCard": "Hidden card {{number}}",
         "hiddenPile": "Hidden last card",
-        "instruction": "Play blind. A miss draws two and passes.",
+        "instruction": "Play blind or draw. A miss, or drawing with a playable card: +2 and pass.",
         "affected": "{{name}} is under the memory curse.",
         "miss": "{{name}} made an invalid blind attempt and drew {{amount}}.",
-        "rules": "One rare Alzheimer card keeps the current color and obscures the next player's hand and color. Play one card blind: a correct color or legal wild lifts the curse; a miss keeps that card in your hand, draws two and passes. You cannot draw or pass to escape; time running out also draws two. A blind wild keeps the current color. The effect ends when the round or affected player's participation ends."
+        "drawMiss": "{{name}} had a playable card and drew {{amount}}.",
+        "rules": "One rare Alzheimer card keeps the current color and obscures the next player's hand and color. Play one card blind: a correct color or legal wild lifts the curse; a miss keeps that card in your hand, draws two and passes. You may draw instead: with no playable card you draw one and the curse ends; if you had one, you draw two and pass. Time running out also draws two. A blind wild keeps the current color. The effect ends when the round or affected player's participation ends."
       },
       "addBot": "Add computer player",
       "removeBot": "Remove {{name}} computer player",

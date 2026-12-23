@@ -1374,6 +1374,45 @@
       "hasAlpha": true,
       "bytes": 501250,
       "sha256": "22611eb472942c5e67576f21ed6dc2cf93f5f5f7a8e3e2109a21b06dc8cf70df"
+    },
+    {
+      "path": "ui/memory-keepsakes.webp",
+      "derivedFrom": "cards/memory.webp",
+      "sourceSha256": "bee2a2f9eb08fdca896ab19bbe736a8d0e26566b777ee1740509653ae4a99868",
+      "sheet": {
+        "columns": 4,
+        "rows": 1,
+        "frame": [
+          152,
+          136
+        ]
+      },
+      "dimensions": [
+        608,
+        136
+      ],
+      "hasAlpha": true,
+      "bytes": 19356,
+      "sha256": "f2c62e0a0f3f266744072eeb5cb697262d16f534eef84b99cb4a3619d4697740"
+    },
+    {
+      "path": "ui/smoke.webp",
+      "source": "Procedural noise generated for this project",
+      "sheet": {
+        "columns": 4,
+        "rows": 1,
+        "frame": [
+          256,
+          256
+        ]
+      },
+      "dimensions": [
+        1024,
+        256
+      ],
+      "hasAlpha": true,
+      "bytes": 39050,
+      "sha256": "bc26a7ff325b07383d38dce6d4aa848c35e55c8d9fdfab15c1ed70a2b33afd2e"
     }
   ],
   "pizzaAudio": {

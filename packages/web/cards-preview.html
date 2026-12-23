@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <title>Juno: teste de cartas</title>
+    <style>
+      .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 8px 12px; background: #0b0a1c; border-bottom: 1px solid #ffffff26; color: #dfe3f5; font-size: 12px; }
+      .bar span, .bar label { display: flex; align-items: center; gap: 8px; }
+      .bar button { padding: 6px 12px; border-radius: 8px; background: #6d28d9; color: #fff; font-weight: 600; }
+      .bar button.numb { background: #a21caf; }
+      .bar button:hover { filter: brightness(1.2); }
+      .bar button:active { transform: scale(.95); }
+      .bar button:disabled { opacity: .4; }
+      .bar select { padding: 4px 8px; border-radius: 6px; background: #1b1838; }
+    </style>
+  </head>
+  <body class="bg-[#090814] text-white antialiased overflow-hidden">
+    <div id="root"></div>
+    <script type="module" src="/preview/cardsPreview.tsx"></script>
+  </body>
+</html>

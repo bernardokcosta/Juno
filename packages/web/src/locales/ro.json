@@ -104,7 +104,7 @@
           "intro": "Un pachet îmbunătățit adaugă exact o carte rară Alzheimer la cele 108 clasice. Joacă-o peste orice carte: păstrează culoarea activă și îl face pe jucătorul următor din direcția curentă să joace orb. Doar mâna acelui jucător, cartea din mijloc și culoarea activă sunt ascunse.",
           "play": "Alege una dintre cărțile tale ascunse fără a o previzualiza. O potrivire legală sau un joker permis ridică blestemul și aplică efectul normal al cărții. Un joker orb păstrează culoarea moștenită fără selector de culoare; restricția pentru +4 se aplică în continuare.",
           "miss": "O alegere greșită păstrează cartea încercată ascunsă în mână, trage două, ridică blestemul și trece o dată. Epuizarea timpului trage de asemenea două, ridică blestemul și trece.",
-          "limits": "Nu poți trage sau trece pentru a evita încercarea oarbă. Raportările nu vindecă blestemul. Dacă cartea de memorie este ultima ta carte, câștigi fără a lăsa alt jucător blestemat.",
+          "limits": "Poți trage în schimb: fără o carte jucabilă tragi una și blestemul se încheie; dacă aveai una, tragi două și treci. Raportările nu vindecă blestemul. Dacă cartea de memorie este ultima ta carte, câștigi fără a lăsa alt jucător blestemat.",
           "inactive": "Inactivă în această rundă: pachetul clasic nu conține rara carte de memorie.",
           "lobby": "Cartea rară este activată doar când clienții tuturor jucătorilor umani o acceptă. O masă cu versiuni mixte poate folosi pachetul clasic; pachetul rămâne fix pentru acea rundă."
         },
@@ -142,10 +142,11 @@
         "title": "Memorie încețoșată",
         "hiddenCard": "Carte ascunsă {{number}}",
         "hiddenPile": "Ultima carte ascunsă",
-        "instruction": "Joacă orb. O greșeală trage două și trece.",
+        "instruction": "Joacă orb sau trage. Greșeala, ori trasul având o carte jucabilă: +2 și treci.",
         "affected": "{{name}} este sub blestemul memoriei.",
         "miss": "{{name}} a făcut o încercare oarbă nevalidă și a tras {{amount}}.",
-        "rules": "O carte rară Alzheimer păstrează culoarea curentă și ascunde mâna și culoarea jucătorului următor. Joacă o carte oarbă: o culoare corectă sau un joker legal ridică blestemul; o greșeală păstrează cartea în mână, trage două și trece. Nu poți trage sau trece pentru a scăpa; și epuizarea timpului trage două. Un joker orb păstrează culoarea curentă. Efectul se încheie când se termină runda sau participarea jucătorului afectat."
+        "drawMiss": "{{name}} avea o carte jucabilă și a tras {{amount}}.",
+        "rules": "O carte rară Alzheimer păstrează culoarea curentă și ascunde mâna și culoarea jucătorului următor. Joacă o carte oarbă: o culoare corectă sau un joker legal ridică blestemul; o greșeală păstrează cartea în mână, trage două și trece. Poți trage în schimb: fără o carte jucabilă tragi una și blestemul se încheie; dacă aveai una, tragi două și treci. Și epuizarea timpului trage două. Un joker orb păstrează culoarea curentă. Efectul se încheie când se termină runda sau participarea jucătorului afectat."
       },
       "addBot": "Adaugă un jucător computer",
       "removeBot": "Elimină jucătorul computer {{name}}",

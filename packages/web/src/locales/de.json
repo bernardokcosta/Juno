@@ -104,7 +104,7 @@
           "intro": "Das erweiterte Deck ergänzt die 108 klassischen Karten um genau eine seltene Alzheimer-Karte. Sie passt auf jede Karte, behält die aktive Farbe bei und lässt den nächsten Spieler in der aktuellen Richtung blind spielen. Nur dessen Hand, mittlere Karte und aktive Farbe werden verdeckt.",
           "play": "Wähle eine deiner verdeckten Karten, ohne sie anzusehen. Eine gültige Karte oder ein erlaubter Joker beendet den Fluch und führt den normalen Karteneffekt aus. Ein blinder Joker behält die bisherige Farbe ohne Farbauswahl bei; die +4-Einschränkung gilt weiterhin.",
           "miss": "Bei einer falschen Wahl bleibt die gewählte Karte verdeckt auf deiner Hand. Du ziehst zwei, der Fluch endet und der Zug geht einmal weiter. Bei Zeitablauf ziehst du ebenfalls zwei, beendest den Fluch und setzt aus.",
-          "limits": "Durch Ziehen oder Passen lässt sich der blinde Versuch nicht umgehen. Meldungen heilen den Fluch nicht. Ist die Gedächtniskarte deine letzte Karte, gewinnst du, ohne jemanden verflucht zurückzulassen.",
+          "limits": "Du darfst stattdessen ziehen: Ohne spielbare Karte ziehst du eine und der Fluch endet; hattest du eine, ziehst du zwei und setzt aus. Meldungen heilen den Fluch nicht. Ist die Gedächtniskarte deine letzte Karte, gewinnst du, ohne jemanden verflucht zurückzulassen.",
           "inactive": "In dieser Runde nicht aktiv: Ihr klassisches Deck enthält keine seltene Gedächtniskarte.",
           "lobby": "Die seltene Karte wird nur aktiviert, wenn die Apps aller menschlichen Spieler sie unterstützen. Bei gemischten Versionen kann das klassische Deck gelten; das Deck bleibt während der Runde unverändert."
         },
@@ -142,10 +142,11 @@
         "title": "Nebliges Gedächtnis",
         "hiddenCard": "Verdeckte Karte {{number}}",
         "hiddenPile": "Verdeckte letzte Karte",
-        "instruction": "Blind spielen. Falsch: +2 und aussetzen.",
+        "instruction": "Blind spielen oder ziehen. Falsch oder trotz spielbarer Karte gezogen: +2 und aussetzen.",
         "affected": "{{name}} steht unter dem Gedächtnisfluch.",
         "miss": "{{name}} lag beim blinden Versuch falsch und zog {{amount}}.",
-        "rules": "Eine seltene Alzheimer-Karte behält die aktuelle Farbe und verbirgt Hand und Farbe vor der nächsten Person. Spiele blind: die richtige Farbe oder eine erlaubte Farbwahlkarte beendet den Fluch. Bei einem Fehler bleibt die Karte auf der Hand, du ziehst zwei und setzt aus. Ziehen oder Passen umgeht den Fluch nicht; Zeitablauf zieht ebenfalls zwei. Eine blind gespielte Farbwahlkarte behält die Farbe. Rundenende oder Verlassen der betroffenen Person beendet den Effekt."
+        "drawMiss": "{{name}} hatte eine spielbare Karte und zog {{amount}}.",
+        "rules": "Eine seltene Alzheimer-Karte behält die aktuelle Farbe und verbirgt Hand und Farbe vor der nächsten Person. Spiele blind: die richtige Farbe oder eine erlaubte Farbwahlkarte beendet den Fluch. Bei einem Fehler bleibt die Karte auf der Hand, du ziehst zwei und setzt aus. Du darfst stattdessen ziehen: Ohne spielbare Karte ziehst du eine und der Fluch endet; hattest du eine, ziehst du zwei und setzt aus. Bei Zeitablauf ziehst du ebenfalls zwei. Eine blind gespielte Farbwahlkarte behält die Farbe. Rundenende oder Verlassen der betroffenen Person beendet den Effekt."
       },
       "addBot": "Computergegner hinzufügen",
       "removeBot": "Computergegner {{name}} entfernen",

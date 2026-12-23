@@ -28,7 +28,7 @@ export const JUNO_ASSETS = {
   hammer: `${ROOT}/ui/hammer.gif`, hammerStill: `${ROOT}/ui/hammer-still.webp`,
   pizza: `${ROOT}/ui/pizza.webp`, flour: `${ROOT}/ui/flour.webp`,
   flourParticle: `${ROOT}/ui/flour-particle.webp`, flourImpact: `${ROOT}/ui/flour-impact.webp`,
-  memoryWalk: `${ROOT}/ui/memory-walk.webp`,
+  memoryWalk: `${ROOT}/ui/memory-walk.webp`, memoryKeepsakes: `${ROOT}/ui/memory-keepsakes.webp`, smoke: `${ROOT}/ui/smoke.webp`,
   chicken: `${ROOT}/ui/chicken.webp`, eggHeavy: `${ROOT}/ui/egg-heavy.webp`, eggLight: `${ROOT}/ui/egg-light.webp`,
   doidocao: `${ROOT}/ui/doidocao.webp`, doidocaoRun: `${ROOT}/ui/doidocao-run.webp`,
   tigrinho: `${ROOT}/ui/tigrinho.webp`, tigrinhoDeal: `${ROOT}/ui/tigrinho-deal.webp`, tigrinhoSnap: `${ROOT}/ui/tigrinho-snap.webp`,

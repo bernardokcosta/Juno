@@ -1,5 +1,11 @@
 # Juno artwork provenance
 
+Two effect sheets were added on 2026-12-23 without new supplied media.
+`ui/memory-keepsakes.webp` holds the four pictures of the Alzheimer card (cat,
+mountains, coffee, calendar), straightened from `cards/memory.webp` into 152×136
+frames. `ui/smoke.webp` holds four 256×256 smoke puffs made from procedural noise
+for the Entorpecido card.
+
 The current memory-curse artwork and its walking character were supplied for source
 implementation on 2026-12-22, so the card shares the frame of the other rare cards.
 `cards/memory.webp` normalizes the supplied 1036×1518 artwork to the existing

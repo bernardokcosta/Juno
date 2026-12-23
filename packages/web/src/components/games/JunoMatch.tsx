@@ -12,6 +12,8 @@ import { JUNO_ASSETS } from './junoAssets';
 import { junoPartnerId, junoSeats } from './junoSeats';
 import { JunoEffects } from './JunoEffects';
 import { JunoMemoryEffects } from './JunoMemoryEffects';
+import { JunoIntoxicatedEffects } from './JunoIntoxicatedEffects';
+import { useJunoForgottenHand } from './useJunoForgottenHand';
 import { JunoPizzaEffects } from './JunoPizzaEffects';
 import { JunoMonarchEffects } from './JunoMonarchEffects';
 import { JunoMonarchPicker } from './JunoMonarchPicker';
@@ -25,6 +27,8 @@ import { useJunoTigrinhoPresentation } from './useJunoTigrinhoPresentation';
 
 const COLOR_KEYS = { coral: 'juno.colors.coral', amber: 'juno.colors.amber', mint: 'juno.colors.mint', sky: 'juno.colors.sky' } as const;
 const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title', doidocao: 'juno.doidocao.title', tigrinho: 'juno.tigrinho.title' } as const;
+
+const NO_CARDS: readonly Card[] = [];
 
 function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
   const { t } = useTranslation('voice');
@@ -108,6 +112,7 @@ export function JunoMatch() {
   const presentation = useJunoPizzaPresentation(snapshot?.game ?? null, target?.userId, observedAt, connected && !stale);
   const { game: carriedGame, stage: doidocaoStage } = useJunoDoidocaoPresentation(presentation.game, target?.userId, observedAt, connected && !stale);
   const game = useJunoTigrinhoPresentation(carriedGame, target?.userId, observedAt, connected && !stale);
+  const { forgotten, recalled } = useJunoForgottenHand(game?.hand ?? NO_CARDS, game?.memoryCurse?.targetUserId === target?.userId ? game?.memoryCurse?.id : undefined);
   const resolutionMs = (game?.pizzaResolution ?? game?.doidocaoResolution ?? game?.tigrinhoResolution)?.remainingMs ?? 0;
   // The snap ends with a new move from the server: the power the Tigrinho turned into.
   const powerPending = !!game?.tigrinhoResolution && game.lastMove?.tigrinho?.outcome !== 'deal';
@@ -188,7 +193,7 @@ export function JunoMatch() {
         {game.memoryCurse?.targetUserId === person.userId && <span className="sr-only">{t('juno.memory.affected', { name: playerName(person) })}</span>}
         {game.intoxication?.targetUserId === person.userId && <span className="sr-only">{t('juno.intoxicated.affected', { name: playerName(person) })}</span>}
         <div className="juno-player-controls"><JunoPlayerBadge person={person} spaceId={spaceId} self={person.userId === selfId}
-          active={person.userId === game.currentPlayerId} next={person.userId === next?.userId} detail={t('juno.cardCount', { count: person.cardCount })} reportControl={reportControl} team={teamOf(person.userId)} />
+          active={person.userId === game.currentPlayerId} next={person.userId === next?.userId} detail={t('juno.cardCount', { count: person.cardCount })} reportControl={reportControl} auras={!!(game.memoryEnabled || game.intoxicatedEnabled)} team={teamOf(person.userId)} />
         </div>
         {showPartnerHand ? <div className="juno-partner-hand" role="group" aria-label={t('juno.partnerHand')} tabIndex={0}>
           {game.partnerHand.map(card => {
@@ -211,6 +216,7 @@ export function JunoMatch() {
   return <div className={`juno-match${game.supportsReports ? ' juno-reports' : ''}${myTurn ? ' juno-my-turn' : ''}${blind ? ' juno-memory-active' : ''}${intoxicated ? ' juno-intoxicated-active' : ''}${game.stackDraw > 0 ? ' juno-stack-active' : ''}${doidocaoStage ? ` juno-doidocao-${doidocaoStage}` : ''}`}>
     <JunoEffects move={game.lastMove} position={movePosition} name={playerName(effectPlayer)} viewerId={selfId} stackDraw={game.stackDraw} topCardFace={game.topCard?.face} />
     <JunoMemoryEffects move={game.lastMove} players={game.players} viewerId={selfId} curse={game.memoryCurse} active={connected && !stale} />
+    {game.intoxicatedEnabled && <JunoIntoxicatedEffects move={game.lastMove} players={game.players} viewerId={selfId} intoxication={game.intoxication} active={connected && !stale} />}
     <JunoPizzaEffects move={game.lastMove} players={game.players} direction={game.direction} viewerId={selfId} resolution={game.pizzaResolution} active={connected && !stale} startedAt={presentation.startedAt} onStop={presentation.onStop} />
     <JunoMonarchEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onSwapPulse={setMonarchPulse} />
     <JunoZikaEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onZikaHighlight={setZikaNewIds} />
@@ -222,10 +228,10 @@ export function JunoMatch() {
       {seat('top')}{seats.topLeft && seat('topLeft')}{seats.topRight && seat('topRight')}{seat('left')}{seat('right')}
       <div className="juno-center"><div className="juno-piles">
         <div className="juno-pile"><div className={`juno-discard${blind ? ' juno-memory-pile' : ''}`} aria-label={blind ? t('juno.memory.hiddenPile') : game.topCard ? cardLabel(game.topCard) : undefined}>
-          {blind ? <span className="juno-hidden-face" aria-hidden="true" /> : <JunoCard card={game.topCard ?? undefined} />}
+          {blind ? <span className="juno-hidden-face" aria-hidden="true" /> : <JunoCard card={game.topCard ?? undefined} />}{intoxicated && !blind && <span className="juno-double-vision" aria-hidden="true"><JunoCard card={game.topCard ?? undefined} /></span>}
         </div><span>{t('juno.discardPile')}</span></div>
         <div className="juno-pile">{isPlayer ? <button type="button" className={`juno-draw-art${mustDraw ? ' juno-draw-suggested' : ''}`} aria-label={t('juno.drawPile')}
-          disabled={disabled || !myTurn || blind || !!game.drawnCardId} onClick={() => void command({ type: 'draw' })}><JunoCard back /></button>
+          disabled={disabled || !myTurn || !!game.drawnCardId} onClick={() => void command({ type: 'draw' })}><JunoCard back /></button>
           : <div className="juno-draw-art"><JunoCard back /></div>}<span>{t('juno.drawPile')}</span></div>
       </div><div className="juno-table-info">
         {blind ? <span className="juno-memory-indicator" title={t('juno.memory.title')} aria-label={t('juno.memory.title')} />
@@ -238,10 +244,10 @@ export function JunoMatch() {
     </div>
     {!resolving && <div className="sr-only" role="status" aria-live="polite">{myTurn ? t('juno.yourTurn') : t('juno.theirTurn', { name: current?.name ?? '' })}</div>}
     {isPlayer ? <>
-      <div className={`juno-hand${handDensityClass}${monarchPulse ? ' juno-hand-monarch-swapped' : ''}`} role="group" aria-label={t('juno.yourHand')} aria-describedby={blind ? `${reportDescriptionId}-memory` : intoxicated ? `${reportDescriptionId}-intoxicated` : undefined}>
+      <div className={`juno-hand${handDensityClass}${monarchPulse ? ' juno-hand-monarch-swapped' : ''}${recalled && !blind ? ' juno-hand-recalled' : ''}`} role="group" aria-label={t('juno.yourHand')} aria-describedby={blind ? `${reportDescriptionId}-memory` : intoxicated ? `${reportDescriptionId}-intoxicated` : undefined}>
         {blind ? (game.maskedHand ?? []).map((slot, index) => <button key={slot.id} type="button" className="juno-hand-card juno-hidden-card"
           disabled={disabled || !myTurn} aria-label={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })} title={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })}
-          onClick={() => void command({ type: 'play', cardId: slot.id, announce: sayJuno })}><span className="juno-hidden-face" aria-hidden="true" /></button>)
+          onClick={() => void command({ type: 'play', cardId: slot.id, announce: sayJuno })}><span className="juno-hidden-face" aria-hidden="true"><b>?</b></span>{forgotten?.has(slot.id) && <span className="juno-forgotten-face" style={{ '--juno-forget': index / Math.max(1, handCount - 1) } as CSSProperties} aria-hidden="true"><JunoCard card={forgotten.get(slot.id)} /></span>}</button>)
           : game.hand.map(card => <button key={card.id} data-card-id={card.id} type="button" className={`juno-hand-card${canPlay(card) ? ' juno-card-legal' : ''}${zikaNewSet.has(card.id) ? ' juno-hand-card-zika-new' : ''}${card.egg === 'heavy' ? ' juno-hand-card-egg-heavy' : ''}${galinhauvesNewSet.has(card.id) ? ' juno-hand-card-egg-new' : ''}`}
           disabled={disabled || !canPlay(card)} aria-label={t('juno.playCard', { card: cardLabel(card) })} title={cardLabel(card)}
           onClick={event => {
@@ -251,7 +257,7 @@ export function JunoMatch() {
               else { monarchTrigger.current = event.currentTarget; setColorChoice(null); setMonarchChoice({ card, revision, gameId: game.id }); }
             } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves' || card.face === 'doidocao' || card.face === 'tigrinho') play(card);
             else { colorTrigger.current = event.currentTarget; setMonarchChoice(null); setColorChoice({ card, revision, gameId: game.id }); }
-          }}><JunoCard card={card} /></button>)}
+          }}><JunoCard card={card} />{intoxicated && <span className="juno-double-vision" aria-hidden="true"><JunoCard card={card} /></span>}</button>)}
       </div>
       {chosen && !blind && <fieldset className="juno-color-picker glass" onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); cancelColor(); } }}>
         <legend>{t('juno.chooseColor')}</legend>
@@ -301,7 +307,7 @@ export function JunoMatch() {
     {game.lastMove?.type === 'announce' && <p className="sr-only" role="status">{t('juno.announcedBy', { name: movePlayer?.name ?? '' })}</p>}
     {game.lastMove?.type === 'report' && <p className="sr-only" role="status" aria-label={t('juno.report')}>
       {t('juno.reportConfirmed', { reporter: playerName(movePlayer), target: playerName(moveTarget), amount: formatNumber(game.lastMove.amount ?? 0) })}</p>}
-    {game.lastMove?.type === 'memory_miss' && <p className="sr-only" role="status">{t('juno.memory.miss', { name: playerName(movePlayer), amount: formatNumber(game.lastMove.amount ?? 0) })}</p>}
+    {game.lastMove?.type === 'memory_miss' && <p className="sr-only" role="status">{t(game.lastMove.drewBlind ? 'juno.memory.drawMiss' : 'juno.memory.miss', { name: playerName(movePlayer), amount: formatNumber(game.lastMove.amount ?? 0) })}</p>}
     {game.lastMove?.type === 'intoxicated_miss' && <p className="sr-only" role="status">{t('juno.intoxicated.miss', { name: playerName(movePlayer), amount: formatNumber(game.lastMove.amount ?? 0) })}</p>}
     {game.lastMove?.type === 'egg_miss' && <p className="sr-only" role="status">{t('juno.galinhauves.miss', { name: playerName(movePlayer), amount: formatNumber(game.lastMove.amount ?? 0) })}</p>}
     {game.lastMove?.intoxicatedColor && <p className="sr-only" role="status">{t('juno.intoxicated.colorChanged', { name: playerName(movePlayer) })}</p>}
