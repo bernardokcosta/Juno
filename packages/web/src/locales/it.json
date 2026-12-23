@@ -38,6 +38,12 @@
         "missBanner": "Uovo rotto!",
         "miss": "{{name}} ha sbagliato alla cieca e pesca {{amount}} carte!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Si gioca su qualsiasi colore o numero senza cambiare il colore attivo. Un cagnolino compare sulla mano di ogni giocatore, afferra le carte con la bocca e scappa: ogni mano intera passa al giocatore successivo nel senso di gioco attuale. Il tavolo aspetta 4 secondi mentre corrono. Come ultima carta vinci subito senza scambio.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Ogni cagnolino ha portato una mano al giocatore successivo!"
+      },
       "intoxicated": {
         "title": "Stordito",
         "instruction": "Stordito per questo turno: 50% di probabilità di sbagliare carta o colore del jolly.",

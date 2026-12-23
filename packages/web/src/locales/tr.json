@@ -38,6 +38,12 @@
         "missBanner": "Yumurta kırıldı!",
         "miss": "{{name}} kör atışta yanıldı ve {{amount}} kart çekti!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Her oyuncunun elinin üzerinde küçük bir köpek belirir, kartları ağzına alıp koşar: her el bütünüyle, oyunun o anki yönünde sıradaki oyuncuya geçer. Onlar koşarken masa 4 saniye bekler. Son kart olarak oynanırsa takas olmadan anında kazanırsın.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Her köpek bir eli sıradaki oyuncuya taşıdı!"
+      },
       "intoxicated": {
         "title": "Sersemlemiş",
         "instruction": "Bu tur sersemlemiş: yanlış kart veya joker rengi seçme olasılığı %50.",

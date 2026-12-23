@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUNO_MAX_DECK_SIZE, canPlayJuno, type JunoCard } from './types.js';
+import { canPlayJuno, type JunoCard } from './types.js';
 import { actInRound, createJunoDeck, JunoRooms, startRound, type JunoRound } from './junoRooms.js';
 import { chooseJunoBotAction } from './junoBot.js';
 
@@ -17,10 +17,9 @@ const card = (id: string, color: JunoCard['color'], face: JunoCard['face'], egg?
 });
 
 describe('Juno Galinhauves special card', () => {
-  it('adds four colorless galinhauves cards to a 132-card full deck and plays over any color/face', () => {
+  it('adds four colorless galinhauves cards to the deck and plays over any color/face', () => {
     const deck = createJunoDeck(true, true, true, true, true, true, true);
-    expect(deck).toHaveLength(JUNO_MAX_DECK_SIZE);
-    expect(JUNO_MAX_DECK_SIZE).toBe(132);
+    expect(deck).toHaveLength(132);
     const gal = deck.filter(c => c.face === 'galinhauves');
     expect(gal).toHaveLength(4);
     expect(gal[0]!.color).toBeNull();

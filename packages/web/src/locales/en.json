@@ -38,6 +38,12 @@
         "missBanner": "Cracked Egg!",
         "miss": "{{name}} guessed wrong in the dark and drew {{amount}} cards!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Can be played on any color or number without changing the active color. A little dog shows up on every player's hand, grabs the cards in its mouth and runs off: every whole hand moves to the next player in the current direction of play. The table waits 4 seconds while they run. As your last card, you win immediately without passing.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Every dog carried a hand to the next player!"
+      },
       "intoxicated": {
         "title": "Intoxicated",
         "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
@@ -270,7 +276,7 @@
       "options": {
         "title": "Match options",
         "specials": "Special cards",
-        "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, and Galinhauves. Off: classic 108-card deck.",
+        "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, Galinhauves, and Doidocão. Off: classic 108-card deck.",
         "stacking": "Allow stacking",
         "stackingHint": "+2 and +4 pile onto each other. No match? Draw the whole pile.",
         "mode": "Game mode",

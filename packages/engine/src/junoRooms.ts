@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from './crypto.js';
 import {
   JUNO_COLORS,
+  JUNO_DOIDOCAO_MS,
   JUNO_MAX_DUO_PLAYERS,
   JUNO_MAX_PLAYERS,
   JUNO_MAX_SPECIAL_CARD_COPIES,
@@ -15,6 +16,7 @@ import {
   type JunoCard,
   type JunoColor,
   type JunoCommand,
+  type JunoHandPass,
   type JunoMode,
   type JunoMove,
   type JunoPerson,
@@ -68,6 +70,7 @@ export function createJunoDeck(
   monarch = false,
   zika = false,
   galinhauves = false,
+  doidocao = false,
   specialCounts?: Partial<JunoSpecialCounts>,
 ): JunoCard[] {
   const cards: JunoCard[] = [];
@@ -92,6 +95,7 @@ export function createJunoDeck(
     monarch,
     zika,
     galinhauves,
+    doidocao,
   };
   for (const face of JUNO_SPECIAL_FACES) {
     if (!enabledByFace[face]) continue;
@@ -110,6 +114,17 @@ function applyJunoGalinhauves(target: Player): string[] {
   const chosen = pool.slice(0, count);
   for (const card of chosen) card.egg = 'heavy';
   return chosen.map(card => card.id);
+}
+
+/** Every hand moves one seat in the current direction; eggs and flour travel along. */
+function passJunoHands(round: JunoRound): JunoHandPass[] {
+  const count = round.players.length;
+  const hands = round.players.map(player => player.hand);
+  return hands.map((hand, index) => {
+    const recipient = round.players[(index + round.direction + count) % count]!;
+    recipient.hand = hand;
+    return { fromUserId: round.players[index]!.userId, toUserId: recipient.userId, amount: hand.length };
+  });
 }
 
 function projectJunoCard(card: JunoCard): JunoCard {
@@ -190,6 +205,8 @@ export interface JunoRound {
   monarchEnabled?: boolean;
   zikaEnabled?: boolean;
   galinhauvesEnabled?: boolean;
+  doidocaoEnabled?: boolean;
+  doidocaoResolution?: { id: string; startedAt: number; endsAt: number };
   specials: boolean;
   specialCounts?: JunoSpecialCounts;
   stacking: boolean;
@@ -210,6 +227,7 @@ export function startRound(
   monarch = false,
   zika = false,
   galinhauves = false,
+  doidocao = false,
   specialCounts?: Partial<JunoSpecialCounts>,
 ): JunoRound {
   const resolvedCounts: JunoSpecialCounts = {
@@ -219,6 +237,7 @@ export function startRound(
     monarch: specials && monarch ? clampSpecialCount(specialCounts?.monarch) : 0,
     zika: specials && zika ? clampSpecialCount(specialCounts?.zika) : 0,
     galinhauves: specials && galinhauves ? clampSpecialCount(specialCounts?.galinhauves) : 0,
+    doidocao: specials && doidocao ? clampSpecialCount(specialCounts?.doidocao) : 0,
   };
   const deck = createJunoDeck(
     memory,
@@ -228,6 +247,7 @@ export function startRound(
     monarch,
     zika,
     galinhauves,
+    doidocao,
     resolvedCounts,
   );
   shuffle(deck);
@@ -254,6 +274,7 @@ export function startRound(
     monarchEnabled: resolvedCounts.monarch > 0,
     zikaEnabled: resolvedCounts.zika > 0,
     galinhauvesEnabled: resolvedCounts.galinhauves > 0,
+    doidocaoEnabled: resolvedCounts.doidocao > 0,
     specials: specials && JUNO_SPECIAL_FACES.some(face => resolvedCounts[face] > 0),
     specialCounts: resolvedCounts,
     stacking,
@@ -347,8 +368,13 @@ function missSpecialTurn(
   pruneReports(round, now);
 }
 
-function finishPizzaResolution(round: JunoRound, now: number, cancel = false): boolean {
-  const resolution = round.pizzaResolution;
+/** Pizza and Doidocão pause the table; plays are refused meanwhile, so only one can be active. */
+function pausedResolution(round: JunoRound): JunoRound['pizzaResolution'] {
+  return round.pizzaResolution ?? round.doidocaoResolution;
+}
+
+function finishPausedResolution(round: JunoRound, now: number, cancel = false): boolean {
+  const resolution = pausedResolution(round);
   if (!resolution || (!cancel && now < resolution.endsAt)) return false;
   if (cancel) {
     const unused = Math.max(0, resolution.endsAt - now);
@@ -356,13 +382,15 @@ function finishPizzaResolution(round: JunoRound, now: number, cancel = false): b
     round.deadline = now + JUNO_TURN_MS;
   }
   round.pizzaResolution = undefined;
+  round.doidocaoResolution = undefined;
   return true;
 }
 
 export function actInRound(round: JunoRound, userId: string, action: JunoAction, now: number): void {
   if (round.result) refuse('juno_invalid_move');
-  if (round.pizzaResolution && now < round.pizzaResolution.endsAt) refuse('juno_invalid_move');
-  finishPizzaResolution(round, now);
+  const pending = pausedResolution(round);
+  if (pending && now < pending.endsAt) refuse('juno_invalid_move');
+  finishPausedResolution(round, now);
   if (action.type === 'report') {
     const reporter = round.players.find(p => p.userId === userId);
     if (!reporter || reporter.computer) refuse('juno_player_required');
@@ -493,6 +521,7 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
       card.face !== 'monarch' &&
       card.face !== 'zika' &&
       card.face !== 'galinhauves' &&
+      card.face !== 'doidocao' &&
       !blind &&
       !heavyEgg &&
       (!action.color || !JUNO_COLORS.includes(action.color)))
@@ -540,7 +569,8 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
     card.face !== 'pizza' &&
     card.face !== 'monarch' &&
     card.face !== 'zika' &&
-    card.face !== 'galinhauves'
+    card.face !== 'galinhauves' &&
+    card.face !== 'doidocao'
   ) {
     round.color = card.color ?? chosenColor!;
   }
@@ -629,8 +659,26 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
       eggedCardIds,
     };
   }
+  if (card.face === 'doidocao' && !round.result) {
+    const keptCount = player.hand.length;
+    const handPasses = passJunoHands(round);
+    for (const person of round.players) person.announced = false;
+    round.reportWindows = [];
+    player.announced = player.hand.length === 1 && (action.announce === true || wasAnnounced);
+    const id = randomUUID();
+    round.lastMove = { ...round.lastMove, id, handPasses, announced: player.announced };
+    round.doidocaoResolution = { id, startedAt: now, endsAt: now + JUNO_DOIDOCAO_MS };
+    if (keptCount === 1 && player.hand.length === 1 && !player.announced) {
+      round.reportWindows.push({
+        id: randomUUID(),
+        targetUserId: userId,
+        deadline: now + JUNO_DOIDOCAO_MS + JUNO_REPORT_MS,
+      });
+    }
+  }
   advance(round, now, steps);
-  if (round.pizzaResolution) round.deadline = round.pizzaResolution.endsAt + JUNO_TURN_MS;
+  const paused = pausedResolution(round);
+  if (paused) round.deadline = paused.endsAt + JUNO_TURN_MS;
   if (card.face === 'memory') {
     const id = randomUUID();
     const targetUserId = round.players[round.turn]!.userId;
@@ -679,6 +727,7 @@ interface Table {
   monarchClients: Set<string>;
   zikaClients: Set<string>;
   galinhauvesClients: Set<string>;
+  doidocaoClients: Set<string>;
   sixClients: Set<string>;
   stackingClients: Set<string>;
   duosClients: Set<string>;
@@ -699,6 +748,7 @@ const EMPTY_CAPABILITIES = {
   supportsMonarch: true,
   supportsZika: true,
   supportsGalinhauves: true,
+  supportsDoidocao: true,
   supportsSix: true,
   supportsOptions: true,
   supportsStacking: true,
@@ -735,6 +785,7 @@ export class JunoRooms {
     round.memoryCurse = undefined;
     round.intoxication = undefined;
     round.pizzaResolution = undefined;
+    round.doidocaoResolution = undefined;
     round.stackDraw = 0;
     const practice = table.starters.some(p => p.computer);
     if (practice ? !!table.scoreboard : !this.options.settle || !table.spaceId) return;
@@ -801,6 +852,7 @@ export class JunoRooms {
     table.monarchClients.delete(userId);
     table.zikaClients.delete(userId);
     table.galinhauvesClients.delete(userId);
+    table.doidocaoClients.delete(userId);
     table.sixClients.delete(userId);
     table.stackingClients.delete(userId);
     table.duosClients.delete(userId);
@@ -822,7 +874,7 @@ export class JunoRooms {
     if (round && !round.result) {
       const index = round.players.findIndex(p => p.userId === userId);
       if (index >= 0) {
-        if (finishPizzaResolution(round, this.now(), true)) table.botTurn = undefined;
+        if (finishPausedResolution(round, this.now(), true)) table.botTurn = undefined;
         const currentId = round.players[round.turn]!.userId;
         const nextId = round.players[nextIndex(round)]!.userId;
         const [removed] = round.players.splice(index, 1);
@@ -881,8 +933,8 @@ export class JunoRooms {
       this.changed(table.channelId, roomId, table, true);
       return;
     }
-    if (round.pizzaResolution) {
-      if (!finishPizzaResolution(round, now)) {
+    if (pausedResolution(round)) {
+      if (!finishPausedResolution(round, now)) {
         table.botTurn = undefined;
         return;
       }
@@ -1010,6 +1062,7 @@ export class JunoRooms {
     supportsMonarch = false,
     supportsZika = false,
     supportsGalinhauves = false,
+    supportsDoidocao = false,
   ): { roomId: string; snapshot: JunoSnapshot } {
     if (person.computer) refuse('juno_player_required');
     if (this.tables.size >= 1_000) refuse('juno_capacity');
@@ -1040,6 +1093,7 @@ export class JunoRooms {
       monarchClients: new Set(supportsMonarch ? [person.userId] : []),
       zikaClients: new Set(supportsZika ? [person.userId] : []),
       galinhauvesClients: new Set(supportsGalinhauves ? [person.userId] : []),
+      doidocaoClients: new Set(supportsDoidocao ? [person.userId] : []),
       sixClients: new Set(supportsSix ? [person.userId] : []),
       stackingClients: new Set(supportsStacking ? [person.userId] : []),
       duosClients: new Set(supportsDuos ? [person.userId] : []),
@@ -1060,6 +1114,7 @@ export class JunoRooms {
         supportsMonarch,
         supportsZika,
         supportsGalinhauves,
+        supportsDoidocao,
       ),
     };
   }
@@ -1076,6 +1131,7 @@ export class JunoRooms {
     supportsMonarch = false,
     supportsZika = false,
     supportsGalinhauves = false,
+    supportsDoidocao = false,
   ): JunoSnapshot {
     this.settle(roomId);
     const table = this.tables.get(roomId);
@@ -1088,6 +1144,7 @@ export class JunoRooms {
     if (round?.monarchEnabled && !supportsMonarch) refuse('juno_update_required');
     if (round?.zikaEnabled && !supportsZika) refuse('juno_update_required');
     if (round?.galinhauvesEnabled && !supportsGalinhauves) refuse('juno_update_required');
+    if (round?.doidocaoEnabled && !supportsDoidocao) refuse('juno_update_required');
     if (round?.stacking && !supportsStacking) refuse('juno_update_required');
     if (round?.duos && !supportsDuos) refuse('juno_update_required');
     if (!round && table.people.some(person => person.userId === userId && !person.computer)) {
@@ -1103,6 +1160,8 @@ export class JunoRooms {
       else table.zikaClients.delete(userId);
       if (supportsGalinhauves) table.galinhauvesClients.add(userId);
       else table.galinhauvesClients.delete(userId);
+      if (supportsDoidocao) table.doidocaoClients.add(userId);
+      else table.doidocaoClients.delete(userId);
       if (supportsSix) table.sixClients.add(userId);
       else table.sixClients.delete(userId);
       if (supportsStacking) table.stackingClients.add(userId);
@@ -1130,6 +1189,7 @@ export class JunoRooms {
         ...(publicMove.pizzaTransfers
           ? { pizzaTransfers: publicMove.pizzaTransfers.map(t => ({ ...t })) }
           : {}),
+        ...(publicMove.handPasses ? { handPasses: publicMove.handPasses.map(pass => ({ ...pass })) } : {}),
         ...(self && !blind && publicMove.userId === userId && misplayedCard
           ? { misplayedCard: { ...misplayedCard } }
           : {}),
@@ -1200,7 +1260,7 @@ export class JunoRooms {
           round?.reportWindows.map(window => ({
             id: window.id,
             targetUserId: window.targetUserId,
-            remainingMs: Math.max(0, window.deadline - Math.max(this.now(), round?.pizzaResolution?.endsAt ?? 0)),
+            remainingMs: Math.max(0, window.deadline - Math.max(this.now(), pausedResolution(round)?.endsAt ?? 0)),
           })) ?? [],
         memoryEnabled: round?.memoryEnabled ?? false,
         ...(round?.memoryCurse ? { memoryCurse: { ...round.memoryCurse } } : {}),
@@ -1218,6 +1278,15 @@ export class JunoRooms {
         monarchEnabled: round?.monarchEnabled ?? false,
         zikaEnabled: round?.zikaEnabled ?? false,
         galinhauvesEnabled: round?.galinhauvesEnabled ?? false,
+        doidocaoEnabled: round?.doidocaoEnabled ?? false,
+        ...(round?.doidocaoResolution
+          ? {
+              doidocaoResolution: {
+                id: round.doidocaoResolution.id,
+                remainingMs: Math.max(0, round.doidocaoResolution.endsAt - this.now()),
+              },
+            }
+          : {}),
         ...(table.scoreboard
           ? {
               scoreboard: {
@@ -1243,6 +1312,7 @@ export class JunoRooms {
     supportsMonarch = false,
     supportsZika = false,
     supportsGalinhauves = false,
+    supportsDoidocao = false,
   ): JunoSnapshot {
     this.settle(roomId);
     const table = this.tables.get(roomId);
@@ -1269,6 +1339,9 @@ export class JunoRooms {
       refuse('juno_update_required');
     }
     if (table?.round?.galinhauvesEnabled && !supportsGalinhauves && command.type !== 'leave') {
+      refuse('juno_update_required');
+    }
+    if (table?.round?.doidocaoEnabled && !supportsDoidocao && command.type !== 'leave') {
       refuse('juno_update_required');
     }
     if (table?.round?.stacking && !supportsStacking && command.type !== 'leave') {
@@ -1373,6 +1446,7 @@ export class JunoRooms {
         (!supportsMonarch && table.round?.monarchEnabled) ||
         (!supportsZika && table.round?.zikaEnabled) ||
         (!supportsGalinhauves && table.round?.galinhauvesEnabled) ||
+        (!supportsDoidocao && table.round?.doidocaoEnabled) ||
         (!supportsSix && this.sixRequired(table)) ||
         (!supportsStacking && !!table.round?.stacking) ||
         (!supportsDuos && !!table.round?.duos)
@@ -1389,6 +1463,7 @@ export class JunoRooms {
             supportsMonarch,
             supportsZika,
             supportsGalinhauves,
+            supportsDoidocao,
           );
     } else {
       if (!seated) refuse('juno_player_required');
@@ -1412,6 +1487,7 @@ export class JunoRooms {
           table.monarchClients = new Set(supportsMonarch ? [person.userId] : []);
           table.zikaClients = new Set(supportsZika ? [person.userId] : []);
           table.galinhauvesClients = new Set(supportsGalinhauves ? [person.userId] : []);
+          table.doidocaoClients = new Set(supportsDoidocao ? [person.userId] : []);
           table.sixClients = new Set(supportsSix ? [person.userId] : []);
           table.stackingClients = new Set(supportsStacking ? [person.userId] : []);
           table.duosClients = new Set(supportsDuos ? [person.userId] : []);
@@ -1436,6 +1512,8 @@ export class JunoRooms {
           else table.zikaClients.delete(person.userId);
           if (supportsGalinhauves) table.galinhauvesClients.add(person.userId);
           else table.galinhauvesClients.delete(person.userId);
+          if (supportsDoidocao) table.doidocaoClients.add(person.userId);
+          else table.doidocaoClients.delete(person.userId);
           if (supportsSix) table.sixClients.add(person.userId);
           else table.sixClients.delete(person.userId);
           if (supportsStacking) table.stackingClients.add(person.userId);
@@ -1452,6 +1530,8 @@ export class JunoRooms {
           const zika = monarch && table.people.every(p => p.computer || table.zikaClients.has(p.userId));
           const galinhauves =
             zika && table.people.every(p => p.computer || table.galinhauvesClients.has(p.userId));
+          const doidocao =
+            galinhauves && table.people.every(p => p.computer || table.doidocaoClients.has(p.userId));
           const specials = table.options.specials;
           const stacking =
             table.options.stacking &&
@@ -1471,6 +1551,7 @@ export class JunoRooms {
             monarch && specials,
             zika && specials,
             galinhauves && specials,
+            doidocao && specials,
             table.options.specialCounts,
           );
           table.createdAt = this.now();
@@ -1502,6 +1583,7 @@ export class JunoRooms {
       supportsMonarch,
       supportsZika,
       supportsGalinhauves,
+      supportsDoidocao,
     );
   }
 }

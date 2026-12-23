@@ -38,6 +38,12 @@
         "missBanner": "Knust egg!",
         "miss": "{{name}} gjettet feil i blinde og trekker {{amount}} kort!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Kan spilles på hvilken som helst farge eller tall uten å endre aktiv farge. En liten hund dukker opp ved hver spillers hånd, tar kortene i munnen og løper: hver hele hånd går videre til neste spiller i gjeldende spilleretning. Bordet venter 4 sekunder mens de løper. Som siste kort vinner du umiddelbart uten bytte.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Hver hund bar en hånd videre til neste spiller!"
+      },
       "intoxicated": {
         "title": "Omtåket",
         "instruction": "Omtåket denne turen: 50% fare for feil kort eller jokerfarge.",

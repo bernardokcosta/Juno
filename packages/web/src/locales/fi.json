@@ -38,6 +38,12 @@
         "missBanner": "Muna hajosi!",
         "miss": "{{name}} arvasi sokkona väärin ja nosti {{amount}} korttia!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle muuttamatta aktiivista väriä. Jokaisen pelaajan käden luo ilmestyy pikku koira, joka nappaa kortit suuhunsa ja juoksee pois: jokainen käsi siirtyy kokonaan seuraavalle pelaajalle nykyisessä pelisuunnassa. Pöytä odottaa 4 sekuntia juoksun ajan. Viimeisenä korttina voitat heti ilman vaihtoa.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Jokainen koira vei käden seuraavalle pelaajalle!"
+      },
       "intoxicated": {
         "title": "Tokkurainen",
         "instruction": "Tokkurassa tämän vuoron: 50% mahdollisuus väärään korttiin tai jokerin väriin.",

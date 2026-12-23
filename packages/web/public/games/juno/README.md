@@ -1,5 +1,17 @@
 # Juno artwork provenance
 
+Doidocão artwork, dog animation and MP3 were supplied for source implementation
+on 2026-12-22. `cards/doidocao.webp` normalizes the supplied 1036×1519 artwork
+to the existing 720×1056 geometry without padding and uses the same radius-66
+corner mask as the other rare cards. `ui/doidocao-run.webp` samples the supplied
+98-frame 1200×556 animation into an 8×6 sheet of 360×228 frames: 40 pickup frames
+(soft left edge while the dog enters, deck hidden until the hand has gathered)
+followed by an eight-frame run cycle held in place so the game can move it between
+seats. `ui/doidocao.webp` is a crop of frame 68. `/sounds/juno_doidocao.ogg` is
+the complete 1.91-second 44.1kHz clip encoded as stereo Vorbis without trimming or
+volume changes. Source/output hashes, dimensions and sizes are recorded in
+`manifest.json`. No authorship/license claim is inferred.
+
 Galinhauves artwork, flying chicken sprite, heavy/light egg overlays and WAV
 were supplied and approved for source implementation on 2026-12-09.
 `cards/galinhauves.webp` normalizes the supplied 731×1024 artwork to the

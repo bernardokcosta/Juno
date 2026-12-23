@@ -38,6 +38,12 @@
         "missBanner": "Telur Pecah!",
         "miss": "{{name}} salah menebak secara buta dan mengambil {{amount}} kartu!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Dapat dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Seekor anjing kecil muncul di atas kartu setiap pemain, menggigit kartunya, lalu lari: seluruh kartu di tangan berpindah ke pemain berikutnya sesuai arah permainan saat ini. Meja menunggu 4 detik selama mereka berlari. Jika menjadi kartu terakhir, Anda langsung menang tanpa menukar.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Setiap anjing membawa kartu ke pemain berikutnya!"
+      },
       "intoxicated": {
         "title": "Teler",
         "instruction": "Teler selama giliran ini: peluang 50% salah kartu atau warna joker.",

@@ -38,6 +38,12 @@
         "missBanner": "¡Huevo roto!",
         "miss": "¡{{name}} falló a ciegas y robó {{amount}} cartas!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. Un perrito aparece sobre la mano de cada jugador, agarra las cartas con la boca y sale corriendo: todas las manos pasan enteras al siguiente jugador en el sentido actual del juego. La mesa espera 4 segundos mientras corren. Si es tu última carta, ganas al instante sin intercambiar.",
+        "banner": "DOIDOCÃO!",
+        "passed": "¡Cada perrito llevó una mano al siguiente jugador!"
+      },
       "intoxicated": {
         "title": "Aturdido",
         "instruction": "Aturdido este turno: 50% de probabilidad de equivocarte de carta o color del comodín.",

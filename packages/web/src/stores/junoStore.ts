@@ -40,6 +40,7 @@ const FULL_CAPABILITY_QUERY: Record<string, string> = {
   monarch: '1',
   zika: '1',
   galinhauves: '1',
+  doidocao: '1',
   six: '1',
   stacking: '1',
   duos: '1',

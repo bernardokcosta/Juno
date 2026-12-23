@@ -38,6 +38,12 @@
         "missBanner": "Krossat ägg!",
         "miss": "{{name}} gissade fel i blindo och drar {{amount}} kort!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Kan spelas på vilken färg eller siffra som helst utan att ändra aktiv färg. En liten hund dyker upp vid varje spelares hand, tar korten i munnen och springer: varje hel hand går vidare till nästa spelare i den aktuella spelriktningen. Bordet väntar 4 sekunder medan de springer. Som sista kort vinner du direkt utan byte.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Varje hund bar en hand till nästa spelare!"
+      },
       "intoxicated": {
         "title": "Omtöcknad",
         "instruction": "Omtöcknad denna tur: 50% risk för fel kort eller jokerfärg.",

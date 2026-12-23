@@ -38,6 +38,12 @@
         "missBanner": "Ou spart!",
         "miss": "{{name}} a greșit pe nevăzute și trage {{amount}} cărți!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Un cățeluș apare peste mâna fiecărui jucător, ia cărțile în gură și fuge: fiecare mână întreagă trece la următorul jucător, în sensul curent al jocului. Masa așteaptă 4 secunde cât aleargă. Ca ultimă carte câștigi imediat fără schimb.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Fiecare cățeluș a dus o mână la următorul jucător!"
+      },
       "intoxicated": {
         "title": "Amețit",
         "instruction": "Amețit în această tură: 50% șanse să greșești cartea sau culoarea jokerului.",

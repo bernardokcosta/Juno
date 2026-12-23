@@ -38,6 +38,12 @@
         "missBanner": "Ei gebroken!",
         "miss": "{{name}} gokte verkeerd in het donker en trekt {{amount}} kaarten!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Mag op elke kleur of elk cijfer worden gespeeld zonder de actieve kleur te wijzigen. Bij elke hand verschijnt een hondje dat de kaarten in zijn bek pakt en wegrent: elke volledige hand gaat naar de volgende speler in de huidige speelrichting. De tafel wacht 4 seconden terwijl ze rennen. Als laatste kaart win je direct zonder ruil.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Elk hondje bracht een hand naar de volgende speler!"
+      },
       "intoxicated": {
         "title": "Bedwelmd",
         "instruction": "Deze beurt bedwelmd: 50% kans op een verkeerde kaart of jokerkleur.",

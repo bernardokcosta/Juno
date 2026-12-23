@@ -1042,6 +1042,49 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 }
 .juno-galinhauves-miss-copy span { font-size: 12px; font-weight: 600; color: #ffeef0; }
 
+/* Doidocão: every hand folds into a deck, travels in a dog's mouth and opens at the next seat. */
+.juno-doidocao-effects { z-index: 6; }
+.juno-doidocao-dog, .juno-doidocao-landing { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.juno-doidocao-dog { z-index: 3; filter: drop-shadow(0 6px 10px #000000a6); }
+.juno-doidocao-sprite { display: block; width: 100%; height: 100%; background-size: 800% 600%; background-repeat: no-repeat; }
+.juno-doidocao-landing {
+  z-index: 2; border-radius: 50%; border: 3px solid #ffce29dd;
+  background: radial-gradient(circle, #ffce2944 0%, #ff36e833 48%, transparent 72%);
+  box-shadow: 0 0 28px #ffce29bb, 0 0 42px #7c6cf6aa;
+}
+.juno-doidocao-gather :is(.juno-hand, .juno-opponent-cards, .juno-partner-hand) { animation: juno-doidocao-gather .27s cubic-bezier(.5, 0, .8, .4) .15s both; }
+.juno-doidocao-carried :is(.juno-hand, .juno-opponent-cards, .juno-partner-hand) { opacity: 0; }
+.juno-doidocao-deal :is(.juno-hand, .juno-opponent-cards, .juno-partner-hand) { animation: juno-doidocao-deal .45s cubic-bezier(.2, 1.2, .35, 1) both; }
+/* Below the piles and behind the dogs: every seat is part of this move, so none may be covered. */
+.juno-doidocao-banner {
+  position: absolute; z-index: 5; left: 50%; top: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 20px; border-radius: 16px; pointer-events: none; text-align: center;
+  width: max-content; max-width: min(92%, 420px);
+  background: linear-gradient(135deg, #3a2a06ec, #170f33f2 54%, #2b0f3cec);
+  border: 1.5px solid #ffce29cc;
+  box-shadow: 0 0 28px #ffce2955, 0 0 46px #a03cff55, 0 10px 28px #040615c0;
+  animation: juno-zika-banner-in 3.6s cubic-bezier(.16, 1, .3, 1) both;
+}
+.juno-doidocao-banner-head { display: flex; align-items: center; gap: 8px; }
+.juno-doidocao-banner-icon { width: 44px; height: auto; filter: drop-shadow(0 0 8px #ffce29aa); }
+.juno-doidocao-banner-head strong {
+  font-size: clamp(14px, 2.5cqh, 18px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+  background: linear-gradient(90deg, #ffe45c, #ffffff 45%, #ff5ce8 82%, #7c6cf6);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.juno-doidocao-banner-copy { font-size: 12px; font-weight: 600; color: #fff7d9; }
+@keyframes juno-doidocao-gather {
+  0% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(.16, .4); }
+}
+@keyframes juno-doidocao-deal {
+  0% { opacity: 0; transform: scale(.16, .4); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 @keyframes juno-egg-splat-card {
   0% { transform: translateY(0) scale(1); filter: none; }
   22% { transform: translateY(-10px) scale(1.12, .88); filter: drop-shadow(0 0 18px #ffce29ee); }
@@ -1090,8 +1133,8 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-table *, .juno-table *::after { animation: none !important; transition: none !important; }
   .juno-effect-card, .juno-effect-draw { display: none; }
   .juno-effect-report { display: none; }
-  .juno-monarch-effects, .juno-zika-effects, .juno-galinhauves-effects { display: none; }
-  .juno-monarch-banner, .juno-zika-banner, .juno-zika-showcase, .juno-galinhauves-banner, .juno-galinhauves-miss { transform: translateX(-50%); }
+  .juno-monarch-effects, .juno-zika-effects, .juno-galinhauves-effects, .juno-doidocao-effects { display: none; }
+  .juno-monarch-banner, .juno-zika-banner, .juno-zika-showcase, .juno-galinhauves-banner, .juno-galinhauves-miss, .juno-doidocao-banner { transform: translateX(-50%); }
   .juno-zika-flip-inner { transform: rotateY(180deg); }
   .juno-zika-flip-flash { display: none; }
   .juno-report:hover:not(:disabled) { transform: none; }
@@ -1100,5 +1143,5 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-card-legal:hover:not(:disabled), .juno-card-legal:focus-visible { transform: translateY(-3px); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .juno-table .juno-notice, .juno-table .juno-color-picker, .juno-table .juno-monarch-picker, .juno-table .juno-monarch-banner, .juno-table .juno-zika-banner, .juno-table .juno-zika-showcase, .juno-table .juno-galinhauves-banner, .juno-table .juno-galinhauves-miss, .juno-rules-content { background: #090f29; backdrop-filter: none; }
+  .juno-table .juno-notice, .juno-table .juno-color-picker, .juno-table .juno-monarch-picker, .juno-table .juno-monarch-banner, .juno-table .juno-zika-banner, .juno-table .juno-zika-showcase, .juno-table .juno-galinhauves-banner, .juno-table .juno-galinhauves-miss, .juno-table .juno-doidocao-banner, .juno-rules-content { background: #090f29; backdrop-filter: none; }
 }

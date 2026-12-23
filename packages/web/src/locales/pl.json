@@ -38,6 +38,12 @@
         "missBanner": "Rozbite jajko!",
         "miss": "{{name}} pomylił się w ciemno i dobiera {{amount}} karty!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Można zagrać na dowolny kolor lub liczbę bez zmiany aktywnego koloru. Przy ręce każdego gracza pojawia się piesek, chwyta karty w pysk i ucieka: każda cała ręka trafia do następnego gracza zgodnie z bieżącym kierunkiem gry. Stół czeka 4 sekundy, gdy pieski biegną. Zagrana jako ostatnia karta daje natychmiastową wygraną bez wymiany.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Każdy piesek zaniósł karty następnemu graczowi!"
+      },
       "intoxicated": {
         "title": "Odurzenie",
         "instruction": "Odurzenie w tej turze: 50% szans na złą kartę lub kolor jokera.",

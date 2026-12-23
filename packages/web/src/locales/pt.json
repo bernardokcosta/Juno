@@ -38,6 +38,12 @@
         "missBanner": "Ovo quebrado!",
         "miss": "{{name}} arriscou no escuro e comprou {{amount}} cartas!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Um cachorrinho aparece em cima da mão de cada jogador, pega o baralho na boca e sai correndo: todas as mãos passam inteiras para o próximo jogador, no sentido em que o jogo está rodando. A mesa espera 4 segundos enquanto eles correm. Se for sua última carta, você vence imediatamente sem trocar.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Cada cachorrinho levou um baralho para o próximo jogador!"
+      },
       "intoxicated": {
         "title": "Entorpecido",
         "instruction": "Entorpecido nesta jogada: 50% de chance de errar a carta ou a cor do coringa.",
@@ -273,7 +279,7 @@
       "options": {
         "title": "Opções da partida",
         "specials": "Cartas especiais",
-        "specialsHint": "Memória, Entorpecido, Pizza Maluca, Monarca, Zika e Galinhauves. Desligado: baralho clássico de 108 cartas.",
+        "specialsHint": "Memória, Entorpecido, Pizza Maluca, Monarca, Zika, Galinhauves e Doidocão. Desligado: baralho clássico de 108 cartas.",
         "stacking": "Permitir empilhar",
         "stackingHint": "+2 e +4 empilham uns sobre os outros. Sem carta para responder? Compre a pilha toda.",
         "mode": "Modo de jogo",

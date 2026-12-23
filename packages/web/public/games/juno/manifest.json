@@ -1165,6 +1165,68 @@
       "hasAlpha": true,
       "bytes": 126550,
       "sha256": "dc8d8ad04bfa912b9aed473ac9bfce3467fd45a476db8264bf7587a2e3b02493"
+    },
+    {
+      "path": "cards/doidocao.webp",
+      "sourceFile": "Carta neon do Doidocão elétrico-2.png",
+      "sourceSha256": "1fe7c06e57092b80736d247529739b4d6e51c7b24127a6a16f55fcfe33bb0b87",
+      "sourceDimensions": [
+        1036,
+        1519
+      ],
+      "roundedMaskRadius": 66,
+      "fit": "fill; normalize full supplied art to existing card dimensions without padding",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 231980,
+      "sha256": "f191fc18d0383fefa47824224fb60849507887bd9376e157d560b9d4181e7f6d"
+    },
+    {
+      "path": "ui/doidocao-run.webp",
+      "sourceFile": "doidocao.webp",
+      "sourceSha256": "4884b0b9caf80f995cc61e270d193361a9a4d63c8e923dd9c10e3786d09d2d87",
+      "sourceDimensions": [
+        1200,
+        556
+      ],
+      "sourceFrames": 98,
+      "sheet": {
+        "columns": 8,
+        "rows": 6,
+        "frame": [
+          360,
+          228
+        ],
+        "pickupFrames": 40,
+        "runFrames": 8
+      },
+      "dimensions": [
+        2880,
+        1368
+      ],
+      "hasAlpha": true,
+      "bytes": 450122,
+      "sha256": "7e5ebf4e30f4be28a9aeb6d21da942d381609ee53725cab5f0256681a51a7e14"
+    },
+    {
+      "path": "ui/doidocao.webp",
+      "sourceFile": "doidocao.webp",
+      "sourceSha256": "4884b0b9caf80f995cc61e270d193361a9a4d63c8e923dd9c10e3786d09d2d87",
+      "sourceDimensions": [
+        1200,
+        556
+      ],
+      "sourceFrame": 68,
+      "dimensions": [
+        160,
+        117
+      ],
+      "hasAlpha": true,
+      "bytes": 9428,
+      "sha256": "855e04a88569c4acee77d5b23adc4e20ff25132d717c2f91ffe400fef8dc44f8"
     }
   ],
   "pizzaAudio": {
@@ -1210,5 +1272,16 @@
     "channels": 2,
     "bytes": 26405,
     "sha256": "9e124b49a0a05b28b520c2686bf1f1deec6dd8c2161b4581fcf17b86b5900171"
+  },
+  "doidocaoAudio": {
+    "path": "/sounds/juno_doidocao.ogg",
+    "sourceFile": "doidocao.mp3",
+    "sourceSha256": "f7b751a48b5ff9187ce246c03407eca546b30bf50100ac6a827f3f2641253d8a",
+    "format": "Ogg Vorbis",
+    "durationSeconds": 1.91,
+    "sampleRate": 44100,
+    "channels": 2,
+    "bytes": 25659,
+    "sha256": "a13d805708bb23f6ddbd33399ec41a73ea8eab0ecc27f3dc44a99db48b5f696b"
   }
 }

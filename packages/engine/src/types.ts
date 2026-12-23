@@ -4,7 +4,7 @@ export type JunoColor = (typeof JUNO_COLORS)[number];
 export type JunoFace =
   | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
   | 'skip' | 'reverse' | 'draw2' | 'wild' | 'draw4'
-  | 'memory' | 'intoxicated' | 'pizza' | 'monarch' | 'zika' | 'galinhauves';
+  | 'memory' | 'intoxicated' | 'pizza' | 'monarch' | 'zika' | 'galinhauves' | 'doidocao';
 
 export const JUNO_SPECIAL_FACES = [
   'memory',
@@ -13,6 +13,7 @@ export const JUNO_SPECIAL_FACES = [
   'monarch',
   'zika',
   'galinhauves',
+  'doidocao',
 ] as const;
 export type JunoSpecialFace = (typeof JUNO_SPECIAL_FACES)[number];
 export type JunoSpecialCounts = Record<JunoSpecialFace, number>;
@@ -31,9 +32,12 @@ export function defaultJunoSpecialCounts(enabled = true): JunoSpecialCounts {
     monarch: count,
     zika: count,
     galinhauves: count,
+    doidocao: count,
   };
 }
 export const JUNO_PIZZA_MS = 5_000;
+/** The table waits while one dog per player carries each hand to the next seat. */
+export const JUNO_DOIDOCAO_MS = 4_000;
 export const JUNO_TURN_MS = 45_000;
 export const JUNO_REPORT_MS = 10_000;
 export const JUNO_MIN_PLAYERS = 2;
@@ -49,6 +53,13 @@ export interface JunoCard {
 }
 
 export interface JunoPizzaTransfer {
+  fromUserId: string;
+  toUserId: string;
+  amount: number;
+}
+
+/** Whole-hand handover; `amount` equals the already public card count. */
+export interface JunoHandPass {
   fromUserId: string;
   toUserId: string;
   amount: number;
@@ -176,6 +187,8 @@ export interface JunoMove {
   intoxicatedColor?: boolean;
   /** Public quantities only; transferred card identities stay private. */
   pizzaTransfers?: JunoPizzaTransfer[];
+  /** Public quantities only; every hand moves one seat in the play direction. */
+  handPasses?: JunoHandPass[];
   /** Private feedback: serialized only to the player targeted by Zika. */
   zikaSwap?: { removed: JunoCard[]; added: JunoCard[] };
   /** Private feedback: serialized only to the player targeted by Galinhauves. */
@@ -233,6 +246,8 @@ export interface JunoView {
   monarchEnabled?: boolean;
   zikaEnabled?: boolean;
   galinhauvesEnabled?: boolean;
+  doidocaoEnabled?: boolean;
+  doidocaoResolution?: { id: string; remainingMs: number };
   /** A cursed viewer receives opaque owned slots, never the concealed faces. */
   maskedHand?: { id: string }[];
 }
@@ -246,6 +261,7 @@ export interface JunoSnapshot {
   supportsMonarch?: boolean;
   supportsZika?: boolean;
   supportsGalinhauves?: boolean;
+  supportsDoidocao?: boolean;
   supportsSix?: boolean;
   supportsOptions?: boolean;
   supportsStacking?: boolean;
@@ -279,6 +295,7 @@ export function canPlayJuno(
     card.face === 'monarch' ||
     card.face === 'zika' ||
     card.face === 'galinhauves' ||
+    card.face === 'doidocao' ||
     card.face === 'wild' ||
     card.color === color ||
     card.face === top.face

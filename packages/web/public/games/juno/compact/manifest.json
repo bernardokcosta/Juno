@@ -452,6 +452,13 @@
       "path": "compact/ui/egg-light.webp",
       "bytes": 27744,
       "sha256": "847cd39b0fb07f83f986097c89d1adecf41ac6e66cb22bd07086858179e933c3"
+    },
+    {
+      "source": "cards/doidocao.webp",
+      "sourceSha256": "f191fc18d0383fefa47824224fb60849507887bd9376e157d560b9d4181e7f6d",
+      "path": "compact/cards/doidocao.webp",
+      "bytes": 49836,
+      "sha256": "f4698208b6be25dcb97384d831d3fc30a892417d062d55fcbc848aee4422f3ab"
     }
   ]
 }

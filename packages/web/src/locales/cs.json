@@ -38,6 +38,12 @@
         "missBanner": "Rozbité vejce!",
         "miss": "{{name}} netrefil naslepo a bere {{amount}} karty!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Lze zahrát na jakoukoli barvu nebo číslo bez změny aktivní barvy. U každé ruky se objeví pejsek, popadne karty do tlamy a uteče: každá celá ruka přejde k dalšímu hráči v aktuálním směru hry. Stůl čeká 4 sekundy, než doběhnou. Jako poslední karta vyhrává okamžitě bez výměny.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Každý pejsek odnesl karty dalšímu hráči!"
+      },
       "intoxicated": {
         "title": "Omámený",
         "instruction": "Omámení na tento tah: 50% šance na chybnou kartu nebo barvu žolíka.",

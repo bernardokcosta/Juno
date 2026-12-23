@@ -1,4 +1,4 @@
-import { JUNO_TURN_MS, JUNO_PIZZA_MS, type JunoView } from '@juno/engine';
+import { JUNO_DOIDOCAO_MS, JUNO_TURN_MS, JUNO_PIZZA_MS, type JunoView } from '@juno/engine';
 
 /** Names resolve through AudioManager's existing /sounds/${name}.ogg cache. */
 export const JUNO_SOUNDS = {
@@ -15,6 +15,7 @@ export const JUNO_SOUNDS = {
   monarch: { sound: 'juno_monarch', gain: 1, lane: 'move' },
   zika: { sound: 'juno_zika', gain: 1, lane: 'move' },
   galinhauves: { sound: 'juno_galinhauves', gain: 1, lane: 'move' },
+  doidocao: { sound: 'juno_doidocao', gain: 1, lane: 'move' },
   turn: { sound: 'juno/seu_turno', gain: .65, lane: 'turn' },
   announce: { sound: 'juno/uno', gain: .70, lane: 'announcement' },
   report: { sound: 'juno/denuncia_martelo', gain: .70, lane: 'move' },
@@ -28,12 +29,14 @@ export const JUNO_SOUNDS = {
 export type JunoSoundCue = keyof typeof JUNO_SOUNDS;
 export type JunoSoundLane = typeof JUNO_SOUNDS[JunoSoundCue]['lane'];
 
+const pausedResolution = (game: JunoView) => game.pizzaResolution ?? game.doidocaoResolution;
+
 /** Only compare consecutive confirmed views in the same round, never history. */
 export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: string): JunoSoundCue[] {
   const move = game.lastMove;
   if (previous.id !== game.id || !move?.id) return [];
   if (move.id === previous.lastMove?.id) {
-    return previous.pizzaResolution?.id === move.id && !game.pizzaResolution && game.phase === 'playing'
+    return pausedResolution(previous)?.id === move.id && !pausedResolution(game) && game.phase === 'playing'
       && game.remainingMs >= JUNO_TURN_MS - 3_000 && game.currentPlayerId === selfId && game.players.some(p => p.userId === selfId) ? ['turn'] : [];
   }
   if (previous.phase === 'playing' && game.phase === 'finished') {
@@ -41,6 +44,7 @@ export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: strin
       ? [game.winnerId === selfId ? 'victory' : 'defeat'] : [];
   }
   if (move.card?.face === 'pizza' && (!game.pizzaResolution || game.pizzaResolution.remainingMs < JUNO_PIZZA_MS - 3_000)) return [];
+  if (move.card?.face === 'doidocao' && (!game.doidocaoResolution || game.doidocaoResolution.remainingMs < JUNO_DOIDOCAO_MS - 3_000)) return [];
   // Announce/report and a playable draw keep the current deadline. An unplayable
   // draw (actor is no longer current) and every memory miss advance/reset it.
   const resetsTurn = move.type === 'play' || move.type === 'start' || move.type === 'timeout' || move.type === 'pass' || move.type === 'leave'
@@ -50,7 +54,7 @@ export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: strin
   if (move.type === 'start') cues.push('shuffle');
   else if (move.type === 'play' && move.card) {
     const face = move.card.face;
-    cues.push(face === 'draw2' || face === 'draw4' || face === 'reverse' || face === 'skip' || face === 'wild' || face === 'memory' || face === 'intoxicated' || face === 'pizza' || face === 'monarch' || face === 'zika' || face === 'galinhauves' ? face : 'play');
+    cues.push(face === 'draw2' || face === 'draw4' || face === 'reverse' || face === 'skip' || face === 'wild' || face === 'memory' || face === 'intoxicated' || face === 'pizza' || face === 'monarch' || face === 'zika' || face === 'galinhauves' || face === 'doidocao' ? face : 'play');
   } else if (move.type === 'report' && (move.amount ?? 0) > 0) cues.push('report');
   else if ((move.type === 'draw' || move.type === 'timeout') && (move.amount ?? 0) > 0) cues.push('draw');
   else if (move.type === 'memory_miss' || move.type === 'intoxicated_miss' || move.type === 'egg_miss') {
@@ -59,7 +63,7 @@ export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: strin
   }
   if (move.type === 'announce' || move.type === 'play' && move.announced
       && !previous.players.find(p => p.userId === move.userId)?.announced) cues.push('announce');
-  if (!game.pizzaResolution && game.currentPlayerId === selfId && game.players.some(p => p.userId === selfId)
+  if (!pausedResolution(game) && game.currentPlayerId === selfId && game.players.some(p => p.userId === selfId)
       && (previous.phase !== 'playing' || previous.currentPlayerId !== selfId)) cues.push('turn');
   return cues;
 }

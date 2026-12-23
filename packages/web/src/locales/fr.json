@@ -38,6 +38,12 @@
         "missBanner": "Œuf cassé !",
         "miss": "{{name}} s’est trompé à l’aveugle et pioche {{amount}} cartes !"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Se joue sur n’importe quelle couleur ou valeur sans changer la couleur active. Un petit chien surgit sur la main de chaque joueur, attrape les cartes dans sa gueule et s’enfuit : chaque main entière passe au joueur suivant dans le sens actuel du jeu. La table attend 4 secondes pendant leur course. Jouée en dernière carte, vous gagnez immédiatement sans échange.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Chaque chien a porté une main au joueur suivant !"
+      },
       "intoxicated": {
         "title": "Étourdi",
         "instruction": "Étourdi pour ce tour : 50% de risque de mauvaise carte ou couleur de joker.",

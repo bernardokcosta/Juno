@@ -16,10 +16,12 @@ import { JunoMonarchEffects } from './JunoMonarchEffects';
 import { JunoMonarchPicker } from './JunoMonarchPicker';
 import { JunoZikaEffects } from './JunoZikaEffects';
 import { JunoGalinhauvesEffects } from './JunoGalinhauvesEffects';
+import { JunoDoidocaoEffects } from './JunoDoidocaoEffects';
 import { useJunoPizzaPresentation } from './useJunoPizzaPresentation';
+import { useJunoDoidocaoPresentation } from './useJunoDoidocaoPresentation';
 
 const COLOR_KEYS = { coral: 'juno.colors.coral', amber: 'juno.colors.amber', mint: 'juno.colors.mint', sky: 'juno.colors.sky' } as const;
-const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title' } as const;
+const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title', doidocao: 'juno.doidocao.title' } as const;
 
 function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
   const { t } = useTranslation('voice');
@@ -100,8 +102,8 @@ export function JunoMatch() {
   const monarchTrigger = useRef<HTMLButtonElement | null>(null);
   const reportDescriptionId = useId();
   const presentation = useJunoPizzaPresentation(snapshot?.game ?? null, target?.userId, observedAt, connected && !stale);
-  const game = presentation.game;
-  const resolutionMs = game?.pizzaResolution?.remainingMs ?? 0;
+  const { game, stage: doidocaoStage } = useJunoDoidocaoPresentation(presentation.game, target?.userId, observedAt, connected && !stale);
+  const resolutionMs = (game?.pizzaResolution ?? game?.doidocaoResolution)?.remainingMs ?? 0;
 
   useEffect(() => {
     if (resolutionMs <= 0) return;
@@ -194,12 +196,13 @@ export function JunoMatch() {
   const moveTarget = game.players.find(p => p.userId === game.lastMove?.targetUserId);
   const effectPlayer = game.lastMove?.type === 'report' ? moveTarget : movePlayer;
   const movePosition = Object.entries(seats).find(([, person]) => person?.userId === effectPlayer?.userId)?.[0] ?? 'top';
-  return <div className={`juno-match${game.supportsReports ? ' juno-reports' : ''}${myTurn ? ' juno-my-turn' : ''}${blind ? ' juno-memory-active' : ''}${intoxicated ? ' juno-intoxicated-active' : ''}${game.stackDraw > 0 ? ' juno-stack-active' : ''}`}>
+  return <div className={`juno-match${game.supportsReports ? ' juno-reports' : ''}${myTurn ? ' juno-my-turn' : ''}${blind ? ' juno-memory-active' : ''}${intoxicated ? ' juno-intoxicated-active' : ''}${game.stackDraw > 0 ? ' juno-stack-active' : ''}${doidocaoStage ? ` juno-doidocao-${doidocaoStage}` : ''}`}>
     <JunoEffects move={game.lastMove} position={movePosition} name={playerName(effectPlayer)} viewerId={selfId} stackDraw={game.stackDraw} topCardFace={game.topCard?.face} />
     <JunoPizzaEffects move={game.lastMove} players={game.players} direction={game.direction} viewerId={selfId} resolution={game.pizzaResolution} active={connected && !stale} startedAt={presentation.startedAt} onStop={presentation.onStop} />
     <JunoMonarchEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onSwapPulse={setMonarchPulse} />
     <JunoZikaEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onZikaHighlight={setZikaNewIds} />
     <JunoGalinhauvesEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onEggHighlight={setGalinhauvesNewIds} />
+    {game.doidocaoEnabled && <JunoDoidocaoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.doidocaoResolution} active={connected && !stale} />}
     <div className={`juno-arena${teams ? ' juno-arena-duo' : ''}`}>
       <img className="juno-orbit" src={JUNO_ASSETS.orbit} alt="" aria-hidden="true" />
       {seat('top')}{seats.topLeft && seat('topLeft')}{seats.topRight && seat('topRight')}{seat('left')}{seat('right')}
@@ -217,7 +220,7 @@ export function JunoMatch() {
         <JunoTurnTimer remainingMs={game.remainingMs} observedAt={observedAt} resolutionMs={resolutionMs} />
       </div>{blind && <p id={`${reportDescriptionId}-memory`} className="juno-memory-message" role="status">{t('juno.memory.instruction')}</p>}
       {intoxicated && <p id={`${reportDescriptionId}-intoxicated`} className="juno-intoxicated-message glass" role="status">{t('juno.intoxicated.instruction')}</p>}</div>
-      {resolving && <p className="juno-pizza-status glass" role="status">{t('juno.pizza.resolving')}</p>}
+      {resolving && game.pizzaResolution && <p className="juno-pizza-status glass" role="status">{t('juno.pizza.resolving')}</p>}
     </div>
     {!resolving && <div className="sr-only" role="status" aria-live="polite">{myTurn ? t('juno.yourTurn') : t('juno.theirTurn', { name: current?.name ?? '' })}</div>}
     {isPlayer ? <>
@@ -232,7 +235,7 @@ export function JunoMatch() {
             else if (card.face === 'monarch') {
               if (game.hand.length <= 1) play(card);
               else { monarchTrigger.current = event.currentTarget; setColorChoice(null); setMonarchChoice({ card, revision, gameId: game.id }); }
-            } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves') play(card);
+            } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves' || card.face === 'doidocao') play(card);
             else { colorTrigger.current = event.currentTarget; setMonarchChoice(null); setColorChoice({ card, revision, gameId: game.id }); }
           }}><JunoCard card={card} /></button>)}
       </div>

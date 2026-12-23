@@ -38,6 +38,12 @@
         "missBanner": "Ei geplatzt!",
         "miss": "{{name}} lag blind daneben und zieht {{amount}} Karten!"
       },
+      "doidocao": {
+        "title": "Doidocão",
+        "rules": "Kann auf jede Farbe oder Zahl gespielt werden, ohne die aktive Farbe zu ändern. Auf jeder Hand erscheint ein kleiner Hund, schnappt sich die Karten und rennt los: Jede komplette Hand wandert in der aktuellen Spielrichtung zum nächsten Spieler. Der Tisch wartet 4 Sekunden, während sie rennen. Als letzte Karte gewinnst du sofort ohne Tausch.",
+        "banner": "DOIDOCÃO!",
+        "passed": "Jeder Hund hat eine Hand zum nächsten Spieler getragen!"
+      },
       "intoxicated": {
         "title": "Benommen",
         "instruction": "Für diesen Zug benommen: 50% Risiko einer falschen Karte oder Jokerfarbe.",
