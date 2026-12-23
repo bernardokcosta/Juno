@@ -124,6 +124,17 @@ function createDirectAudioBridge(): JunoAudioBridge & { dispose(): void } {
   let currentMusicSrc: string | null = null;
   let audioCtx: AudioContext | null = null;
   const sfxBuffers = new Map<string, Promise<AudioBuffer | null>>();
+  let musicWanted = false;
+
+  // Phones refuse audio until a touch: start the music on the next one.
+  const stopWaitingForTouch = () => document.removeEventListener('pointerup', startMusic);
+  const startMusic = () => {
+    stopWaitingForTouch();
+    if (!musicWanted || !musicEl) return;
+    void musicEl.play().catch((err: unknown) => {
+      if (musicWanted && err instanceof DOMException && err.name === 'NotAllowedError') document.addEventListener('pointerup', startMusic);
+    });
+  };
 
   const getAudioContext = (): AudioContext | null => {
     if (audioCtx) return audioCtx;
@@ -172,7 +183,8 @@ function createDirectAudioBridge(): JunoAudioBridge & { dispose(): void } {
         playHtmlFallback(src, clamped);
         return;
       }
-      if (ctx.state === 'suspended') {
+      // iOS also reports 'interrupted' after a call or a locked screen.
+      if (ctx.state !== 'running' && ctx.state !== 'closed') {
         void ctx.resume().catch(() => {});
       }
       void loadSfxBuffer(ctx, src).then((buffer) => {
@@ -204,15 +216,20 @@ function createDirectAudioBridge(): JunoAudioBridge & { dispose(): void } {
       }
       musicEl.loop = loop;
       musicEl.volume = Math.max(0, Math.min(1, volume));
-      void musicEl.play().catch(() => {});
+      musicWanted = true;
+      startMusic();
     },
     pauseMusic: () => {
+      musicWanted = false;
+      stopWaitingForTouch();
       musicEl?.pause();
     },
     setMusicVolume: (volume) => {
       if (musicEl) musicEl.volume = Math.max(0, Math.min(1, volume));
     },
     dispose: () => {
+      musicWanted = false;
+      stopWaitingForTouch();
       musicEl?.pause();
       musicEl = null;
       currentMusicSrc = null;

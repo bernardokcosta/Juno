@@ -29,10 +29,10 @@ function Badge({ person, active, next, self, detail, name, user, reportControl, 
         : <Avatar src={user && !user.isDeleted ? uploadUrl(user.avatar) : null} name={name} user={user} userId={person.userId} size={32} />}
       <img src={JUNO_ASSETS.avatarFrame} alt="" aria-hidden="true" draggable={false} />
       {auras && <JunoAuras />}
-      {reportControl}
     </span>
+    {reportControl}
     {next && <span className="juno-next-marker" title={t('juno.nextTurn')} aria-label={t('juno.nextTurn')}>›</span>}
-    <span className="juno-player-copy"><strong title={name}>{name}{self && <small>{t('juno.you')}</small>}</strong>
+    <span className="juno-player-copy"><strong dir="auto" title={name}>{name}{self && <small>{t('juno.you')}</small>}</strong>
       {team ? <span className="juno-team-line">
         <span className={`juno-team juno-team-${team === 1 ? 'a' : 'b'}`}>{team === 1 ? t('juno.teamA') : t('juno.teamB')}</span>
         {detail && <span className="juno-team-detail">{detail}</span>}

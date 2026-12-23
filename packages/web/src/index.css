@@ -74,3 +74,30 @@ select.input-standard option {
   background-color: #141126;
   color: #f4f4f8;
 }
+
+/* The card centers itself but can always be scrolled to its top, even above an open keyboard. */
+.standalone-lobby {
+  padding: max(4.5rem, calc(env(safe-area-inset-top) + 4rem)) max(1rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.standalone-lobby-language {
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* Phone on its side: the logo joins the language row so the whole form fits without scrolling. */
+@media (max-height: 420px) {
+  .standalone-lobby { padding-top: max(4rem, calc(env(safe-area-inset-top) + 3.5rem)); padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  .standalone-lobby-card { padding: 0.75rem 1.25rem; }
+  .standalone-lobby-card > :not(:last-child) { margin-bottom: 0.5rem; }
+  .standalone-lobby-card > .standalone-lobby-logo { position: absolute; bottom: 100%; left: 0; margin-bottom: 0.5rem; }
+  .standalone-lobby-card > :last-child > :not(:first-child) { margin-top: 0.625rem; }
+}
+
+/* iOS zooms the whole page into any field with text under 16px. */
+@media (pointer: coarse) {
+  .input-standard {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+}

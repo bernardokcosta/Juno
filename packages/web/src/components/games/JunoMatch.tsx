@@ -24,11 +24,14 @@ import { useJunoPizzaPresentation } from './useJunoPizzaPresentation';
 import { useJunoDoidocaoPresentation } from './useJunoDoidocaoPresentation';
 import { JunoTigrinhoEffects } from './JunoTigrinhoEffects';
 import { useJunoTigrinhoPresentation } from './useJunoTigrinhoPresentation';
+import { revealJunoCard } from './junoHandScroll';
 
 const COLOR_KEYS = { coral: 'juno.colors.coral', amber: 'juno.colors.amber', mint: 'juno.colors.mint', sky: 'juno.colors.sky' } as const;
 const FACE_KEYS = { skip: 'juno.faces.skip', reverse: 'juno.faces.reverse', draw2: 'juno.faces.draw2', wild: 'juno.faces.wild', draw4: 'juno.faces.draw4', memory: 'juno.faces.memory', intoxicated: 'juno.intoxicated.title', pizza: 'juno.pizza.title', monarch: 'juno.monarch.title', zika: 'juno.zika.title', galinhauves: 'juno.galinhauves.title', doidocao: 'juno.doidocao.title', tigrinho: 'juno.tigrinho.title' } as const;
 
 const NO_CARDS: readonly Card[] = [];
+/** juno.css overlaps the cards just enough for this many to fit the tray. */
+const fanStyle = (cards: number) => ({ '--juno-gaps': Math.max(1, cards - 1) }) as CSSProperties;
 
 function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
   const { t } = useTranslation('voice');
@@ -108,6 +111,7 @@ export function JunoMatch() {
   const [resolutionDoneAt, setResolutionDoneAt] = useState(0);
   const colorTrigger = useRef<HTMLButtonElement | null>(null);
   const monarchTrigger = useRef<HTMLButtonElement | null>(null);
+  const hand = useRef<HTMLDivElement>(null);
   const reportDescriptionId = useId();
   const presentation = useJunoPizzaPresentation(snapshot?.game ?? null, target?.userId, observedAt, connected && !stale);
   const { game: carriedGame, stage: doidocaoStage } = useJunoDoidocaoPresentation(presentation.game, target?.userId, observedAt, connected && !stale);
@@ -132,6 +136,12 @@ export function JunoMatch() {
     const id = window.setTimeout(done, wait + 20);
     return () => window.clearTimeout(id);
   }, [resolutionMs, observedAt, powerPending, load]);
+
+  // A long hand scrolls: when your turn starts, or you draw, bring a playable card into view.
+  const turnKey = game?.phase === 'playing' && game.currentPlayerId === target?.userId ? `${game.id}:${game.drawnCardId ?? game.lastMove?.id ?? ''}` : null;
+  useEffect(() => {
+    if (turnKey && hand.current) revealJunoCard(hand.current);
+  }, [turnKey]);
 
   const zikaNewSet = useMemo(() => new Set(zikaNewIds), [zikaNewIds]);
   const galinhauvesNewSet = useMemo(() => new Set(galinhauvesNewIds), [galinhauvesNewIds]);
@@ -160,7 +170,6 @@ export function JunoMatch() {
     && ((card.egg === 'heavy' && game.stackDraw === 0) || canPlayJuno(card, game.hand, game.topCard, game.color, game.stackDraw));
   const hasPlayableCard = !blind && myTurn && game.hand.some(card => canPlay(card));
   const mustDraw = isPlayer && myTurn && !powerPending && !blind && !game.drawnCardId && !hasPlayableCard;
-  const handDensityClass = handCount >= 11 ? ' juno-hand-dense' : handCount >= 7 ? ' juno-hand-crowded' : '';
   const play = (card: Card, color?: JunoColor, targetUserId?: string) => {
     void command({ type: 'play', cardId: card.id, ...(color ? { color } : {}), ...(targetUserId ? { targetUserId } : {}), announce: sayJuno });
     setColorChoice(null); setMonarchChoice(null); setMonarchHoverTarget(null);
@@ -194,8 +203,9 @@ export function JunoMatch() {
         {game.intoxication?.targetUserId === person.userId && <span className="sr-only">{t('juno.intoxicated.affected', { name: playerName(person) })}</span>}
         <div className="juno-player-controls"><JunoPlayerBadge person={person} spaceId={spaceId} self={person.userId === selfId}
           active={person.userId === game.currentPlayerId} next={person.userId === next?.userId} detail={t('juno.cardCount', { count: person.cardCount })} reportControl={reportControl} auras={!!(game.memoryEnabled || game.intoxicatedEnabled)} team={teamOf(person.userId)} />
+          {person.announced && <span className="juno-called">{t('juno.name')}</span>}
         </div>
-        {showPartnerHand ? <div className="juno-partner-hand" role="group" aria-label={t('juno.partnerHand')} tabIndex={0}>
+        {showPartnerHand ? <div className="juno-partner-hand" role="group" aria-label={t('juno.partnerHand')} tabIndex={0} style={fanStyle(game.partnerHand.length)}>
           {game.partnerHand.map(card => {
             const label = cardLabel(card);
             return <span key={card.id} className="juno-partner-card" role="img" aria-label={label} title={label}><JunoCard card={card} /></span>;
@@ -205,7 +215,6 @@ export function JunoMatch() {
             ? <span key={i} className="juno-side-card" style={{ '--juno-card-tilt': `${(i - 3) * 3}deg` } as CSSProperties}><JunoCard back floured={i < (person?.flouredCardCount ?? 0)} /></span>
             : <JunoCard back key={i} floured={i < (person?.flouredCardCount ?? 0)} />)}
         </div>}
-        {person.announced && <span className="juno-called">{t('juno.name')}</span>}
       </> : <span className="juno-empty-position" aria-label={t('juno.emptySeat')} />}
     </div>;
   };
@@ -244,7 +253,7 @@ export function JunoMatch() {
     </div>
     {!resolving && <div className="sr-only" role="status" aria-live="polite">{myTurn ? t('juno.yourTurn') : t('juno.theirTurn', { name: current?.name ?? '' })}</div>}
     {isPlayer ? <>
-      <div className={`juno-hand${handDensityClass}${monarchPulse ? ' juno-hand-monarch-swapped' : ''}${recalled && !blind ? ' juno-hand-recalled' : ''}`} role="group" aria-label={t('juno.yourHand')} aria-describedby={blind ? `${reportDescriptionId}-memory` : intoxicated ? `${reportDescriptionId}-intoxicated` : undefined}>
+      <div className={`juno-hand${monarchPulse ? ' juno-hand-monarch-swapped' : ''}${recalled && !blind ? ' juno-hand-recalled' : ''}`} role="group" aria-label={t('juno.yourHand')} style={fanStyle(handCount)} ref={hand} aria-describedby={blind ? `${reportDescriptionId}-memory` : intoxicated ? `${reportDescriptionId}-intoxicated` : undefined}>
         {blind ? (game.maskedHand ?? []).map((slot, index) => <button key={slot.id} type="button" className="juno-hand-card juno-hidden-card"
           disabled={disabled || !myTurn} aria-label={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })} title={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })}
           onClick={() => void command({ type: 'play', cardId: slot.id, announce: sayJuno })}><span className="juno-hidden-face" aria-hidden="true"><b>?</b></span>{forgotten?.has(slot.id) && <span className="juno-forgotten-face" style={{ '--juno-forget': index / Math.max(1, handCount - 1) } as CSSProperties} aria-hidden="true"><JunoCard card={forgotten.get(slot.id)} /></span>}</button>)

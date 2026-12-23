@@ -1,0 +1,3 @@
+/* Apart from juno.css: the start screen shows this backdrop before the table's styles load. */
+.juno-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.juno-backdrop-canvas { display: block; width: 100%; height: 100%; }

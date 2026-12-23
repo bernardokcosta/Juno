@@ -37,8 +37,8 @@ export const JUNO_ASSETS = {
   } as Record<'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9', string> & { plus: string },
 };
 
-/** The displayed slot is at most 96 CSS px, including room for its hover effect. */
-export const JUNO_CARD_SIZES = '96px';
+/** Largest displayed slot, including room for its hover effect; cards grow on tall screens. */
+export const JUNO_CARD_SIZES = '(min-width: 1000px) and (min-height: 1100px) 160px, (min-height: 860px) 120px, 96px';
 export function junoCardSrcSet(url: string): string | undefined {
   if (url !== JUNO_ASSETS.flour && url !== JUNO_ASSETS.eggHeavy && url !== JUNO_ASSETS.eggLight && !url.startsWith(`${ROOT}/cards/`)) return;
   return `${ROOT}/compact${url.slice(ROOT.length)} 288w, ${url} 720w`;

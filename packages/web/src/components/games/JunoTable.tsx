@@ -9,6 +9,7 @@ import { JunoLocale, useJunoLanguage } from './JunoLocale';
 import { useJunoMusicView } from './JunoMusic';
 import { JunoRules } from './JunoRules';
 import { JunoBackdrop } from './JunoBackdrop';
+import { useScreenWakeLock } from '../../hooks/useScreenWakeLock';
 import './juno.css';
 
 const JunoMatch = lazy(() => import('./JunoMatch').then(m => ({ default: m.JunoMatch })));
@@ -37,6 +38,7 @@ function JunoTableContent() {
   const table = useRef<HTMLElement>(null);
   useJunoMusicView(table, target);
   const game = snapshot?.game;
+  useScreenWakeLock(isStandalone && connected && !!game && game.phase !== 'finished');
   const context = target ? `${target.userId}:${target.origin}:${target.channelId}` : '';
   const isPlayer = !!game?.players.some(p => p.userId === target?.userId);
   const leaveContext = isPlayer ? `${context}:${game?.id ?? ''}` : null;

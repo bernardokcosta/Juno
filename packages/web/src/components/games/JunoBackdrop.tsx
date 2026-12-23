@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { JunoColor } from '@juno/engine';
+import './junoBackdrop.css';
 
 interface JunoBackdropProps {
   activeColor?: JunoColor | null;
@@ -290,13 +291,16 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
+    // Phones and tablets: slow stars look the same at 30 fps and 1.5x, for a fraction of the battery.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const maxDpr = touch ? 1.5 : 2, minFrameMs = touch ? 30 : 0;
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = motionQuery.matches || reducedMotionOverrideRef.current;
 
     const rand = createSeededRandom(variant === 'lobby' ? 918273 : 424242);
     let width = Math.max(1, container.clientWidth);
     let height = Math.max(1, container.clientHeight);
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     const isCompactViewport = () => width < 600;
     const starCount = () => (isCompactViewport() ? 85 : 135);
@@ -350,7 +354,7 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
     const resize = () => {
       const nextWidth = Math.max(1, container.clientWidth);
       const nextHeight = Math.max(1, container.clientHeight);
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const prevCompact = width < 600;
       width = nextWidth;
       height = nextHeight;
@@ -571,6 +575,10 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
     const tick = (now: number) => {
       rafId = 0;
       if (reducedMotion || document.visibilityState === 'hidden') return;
+      if (now - lastTs < minFrameMs) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
       lastTs = now;
       renderFrame(dt);

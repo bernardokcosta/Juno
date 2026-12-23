@@ -33,17 +33,18 @@
 .juno-arena :is(.juno-memory-message, .juno-player-controls, .juno-table-info, .juno-called) { direction: inherit; }
 .juno-table:lang(ar) .juno-arena :is(.juno-memory-message, .juno-player-controls, .juno-table-info, .juno-called) { direction: rtl; }
 .juno-table {
-  --juno-muted: #b9c8e7;
+  --juno-muted: #b9c8e7; --juno-tap: 36px;
   container-type: size; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr);
-  width: 100%; height: 100%; min-height: 0; min-width: 0; overflow: hidden; padding: 8px 12px;
+  width: 100%; height: 100%; min-height: 0; min-width: 0; overflow: hidden;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   color: #f5f8ff; background: #060a27;
   border-radius: 14px; color-scheme: dark;
-  user-select: none; -webkit-user-select: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
 }
-.juno-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
-.juno-backdrop-canvas { display: block; width: 100%; height: 100%; }
-.juno-table img { -webkit-user-drag: none; }
+.juno-table img { -webkit-user-drag: none; pointer-events: none; }
 .juno-content { min-height: 0; min-width: 0; position: relative; z-index: 1; }
+/* The match options open inside the content: lift them above the header buttons. */
+.juno-content:has([aria-modal="true"]) { z-index: 3; }
 .juno-table button, .juno-tile { touch-action: manipulation; }
 .juno-table button:focus-visible, .juno-tile:focus-visible, .juno-rules summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .juno-table button:disabled { opacity: .45; cursor: not-allowed; }
@@ -53,13 +54,14 @@
 .juno-table:lang(ar) :is(.juno-practice, .juno-rules-content) { direction: rtl; }
 .juno-header-brand { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .juno-header-logo { width: 74px; height: 32px; object-fit: contain; }
-.juno-header .juno-icon-button { display: grid; place-items: center; box-sizing: border-box; width: 36px; height: 36px; min-width: 36px; min-height: 36px; flex: 0 0 36px; padding: 0; border: 1px solid #7f97bf; border-radius: 50%; color: #f5f8ff; background: #101a35f5; line-height: 1; cursor: pointer; }
-.juno-header .juno-icon-button:hover, .juno-rules[open] > .juno-icon-button { color: #fff; background-color: #2a4168; border-color: #c1d5f5; }
+.juno-header .juno-icon-button { display: grid; place-items: center; box-sizing: border-box; width: var(--juno-tap); height: var(--juno-tap); flex: 0 0 var(--juno-tap); padding: 0; border: 1px solid #7f97bf; border-radius: 50%; color: #f5f8ff; background: #101a35f5; line-height: 1; cursor: pointer; }
+@media (hover: hover) { .juno-header .juno-icon-button:hover { color: #fff; background-color: #2a4168; border-color: #c1d5f5; } }
+.juno-rules[open] > .juno-icon-button { color: #fff; background-color: #2a4168; border-color: #c1d5f5; }
 .juno-settings { color: #eee9ff; color-scheme: dark; }
 .juno-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .juno-settings-heading h2 { font-size: 19px; font-weight: 750; letter-spacing: -.02em; color: #f6f8ff; }
 .juno-settings-close { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0; padding: 0; border: 1px solid #7f97bf66; border-radius: 50%; color: #dbe6ff; background: #182046cc; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease; }
-.juno-settings-close:hover { color: #fff; background: #2c3d72; border-color: #b7cef7; }
+@media (hover: hover) { .juno-settings-close:hover { color: #fff; background: #2c3d72; border-color: #b7cef7; } }
 .juno-settings-close:active { transform: scale(.94); }
 .juno-settings fieldset { min-width: 0; margin: 0; padding: 14px 16px; border: 1px solid #ffffff12; border-radius: 16px; background: #ffffff08; }
 .juno-settings fieldset + fieldset { margin-top: 12px; }
@@ -73,20 +75,21 @@
 .juno-settings input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 10px 0 16px; border-radius: 999px; background: #ffffff1f; accent-color: #8b7cf8; cursor: pointer; }
 .juno-settings input[type="range"]:last-of-type { margin-bottom: 4px; }
 .juno-settings input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #a295ff; border: 2px solid #ffffff; box-shadow: 0 0 10px #7c6cf6aa; transition: transform .12s ease; }
-.juno-settings input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+@media (hover: hover) { .juno-settings input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); } }
 .juno-settings input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #a295ff; border: 2px solid #ffffff; box-shadow: 0 0 10px #7c6cf6aa; }
 .juno-settings-playback { margin-top: 12px; color: #b9c8e7; font-size: 12px; line-height: 1.5; }
 .juno-settings-play { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #7c6cf6; color: #fff; font-weight: 600; }
 .juno-settings :is(button,select,input):focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
 .juno-header-actions { margin-left: auto; flex-shrink: 0; gap: 6px; }
 .juno-action-icon { display: block; width: 20px; height: 20px; stroke-linecap: round; stroke-linejoin: round; }
-.juno-text-button { min-height: 36px; padding: 6px 10px; border-radius: 20px; font-size: 12px; }
+.juno-header .juno-room-code-btn { height: var(--juno-tap); }
+.juno-text-button { min-height: var(--juno-tap); padding: 6px 10px; border-radius: 20px; font-size: 12px; }
 .juno-text-button, .juno-focus-layout .juno-focus-toggle > button { border: 1px solid #7f97bf; color: #f5f8ff; background: #101a35f5; }
-.juno-text-button:hover:not(:disabled), .juno-focus-layout .juno-focus-toggle > button:hover { color: #fff; background-color: #2a4168; border-color: #c1d5f5; }
+@media (hover: hover) { .juno-text-button:hover:not(:disabled), .juno-focus-layout .juno-focus-toggle > button:hover { color: #fff; background-color: #2a4168; border-color: #c1d5f5; } }
 .juno-focus-layout .juno-focus-toggle > button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .juno-table .juno-primary, .juno-table .juno-secondary { min-height: 46px; padding: 10px 20px; border: 2px solid #54f179; border-radius: 999px; color: #fff; background: linear-gradient(180deg,#12513a,#082b37); box-shadow: inset 0 1px 0 #bdffc83b,0 0 14px #31e43c21; font-size: 14px; font-weight: 750; text-shadow: 0 1px 3px #0008; text-align: center; line-height: 1.3; }
 .juno-table .juno-secondary { border-color: #34cbff; background: linear-gradient(180deg,#1b3264,#0b1538); box-shadow: inset 0 1px 0 #a8eaff3b,0 0 14px #1297ff21; }
-.juno-primary:hover:not(:disabled), .juno-secondary:hover:not(:disabled) { filter: brightness(1.25); }
+@media (hover: hover) { .juno-primary:hover:not(:disabled), .juno-secondary:hover:not(:disabled) { filter: brightness(1.25); } }
 .juno-practice { border: 1px solid #56bafe66; border-radius: 16px; padding: 3px 8px; font-size: 11px; color: #b9e5ff; white-space: nowrap; }
 .juno-player-badge { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 6px 12px; border: 1px solid #56bafe; border-radius: 18px; background: #09122be8; }
 .juno-player-active { border-color: #ffce29; box-shadow: 0 0 0 2px #ffce2940, 0 0 22px #ffce2925; }
@@ -99,14 +102,14 @@
 .juno-computer-icon svg { width: 23px; height: 23px; }
 .juno-player-copy { min-width: 0; text-align: left; }
 .juno-player-copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
-.juno-player-copy small { margin-left: 4px; color: var(--juno-muted); font-size: 10px; font-weight: 400; }
+.juno-player-copy small { margin-inline-start: 4px; color: var(--juno-muted); font-size: 11px; font-weight: 400; }
 .juno-player-copy > .juno-team-line { display: flex; align-items: center; flex-wrap: wrap; gap: 1px 6px; }
-.juno-team { flex: none; padding: 1px 5px; border-radius: 10px; font-size: 10px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
-.juno-team-detail { color: var(--juno-muted); font-size: 10px; font-weight: 500; }
+.juno-team { flex: none; padding: 1px 5px; border-radius: 10px; font-size: 11px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+.juno-team-detail { color: var(--juno-muted); font-size: 11px; font-weight: 500; }
 .juno-team-a { color: #9be9ff; background: #1297ff33; box-shadow: inset 0 0 0 1px #1297ff88; }
-.juno-team-b { color: #ffd166; background: #ff9d0022; box-shadow: inset 0 0 0 1px #ff9d088; }
+.juno-team-b { color: #ffd166; background: #ff9d0022; box-shadow: inset 0 0 0 1px #ff9d0088; }
 .juno-player-copy > span { display: block; font-size: 11px; line-height: 1.4; color: var(--juno-muted); }
-.juno-called { position: absolute; bottom: -5px; right: 5px; z-index: 2; padding: 1px 7px; border-radius: 8px; font-size: 10px; font-weight: 800; color: #ffce29; background: #090f29; }
+.juno-called { position: absolute; bottom: -5px; right: 5px; z-index: 2; padding: 1px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #ffce29; background: #090f29; }
 .juno-lobby { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.8cqh, 16px); text-align: center; }
 .juno-lobby-identity { position: absolute; right: 0; top: 0; width: min(190px, 40%); }
 .juno-main-logo { width: min(36cqw, 46cqh, 330px); height: min(22cqh, 170px); object-fit: contain; }
@@ -123,7 +126,7 @@
 .juno-options-section-label { font-size: 11px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: #9eaed4; }
 .juno-mode-segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 12px; background: #070a1c99; border: 1px solid #ffffff10; }
 .juno-mode-option { min-height: 38px; padding: 6px 12px; border: 1px solid transparent; border-radius: 9px; color: #b9c8e7; background: transparent; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease; }
-.juno-mode-option:hover:not(:disabled) { color: #fff; background: #ffffff0e; }
+@media (hover: hover) { .juno-mode-option:hover:not(:disabled) { color: #fff; background: #ffffff0e; } }
 .juno-mode-option-active { color: #fff; background: linear-gradient(135deg, #21a666cc, #126b55dd); border-color: #54f17988; box-shadow: 0 4px 14px #27ef7d26, inset 0 1px 0 #ffffff33; }
 .juno-options-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--juno-muted); }
 .juno-options-teams { margin: 0; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #b9e5ff; background: #1297ff18; border: 1px solid #1297ff38; }
@@ -154,10 +157,11 @@
 .juno-preset > span { font-size: 11px; line-height: 1.3; color: var(--juno-muted); }
 .juno-preset-icon { width: 48px; height: 30px; margin-bottom: 4px; color: var(--preset); }
 .juno-preset-card { fill: color-mix(in srgb, var(--preset) 45%, #0b1030); stroke: var(--preset); stroke-width: 1.1; }
-.juno-preset:hover:not(:disabled) { background: #ffffff0e; border-color: #ffffff2e; }
+@media (hover: hover) { .juno-preset:hover:not(:disabled) { background: #ffffff0e; border-color: #ffffff2e; } }
 .juno-preset:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
 .juno-preset:disabled { cursor: default; }
-.juno-preset-active, .juno-preset-active:hover:not(:disabled) { background: color-mix(in srgb, var(--preset) 16%, #0b1030); border-color: var(--preset); box-shadow: 0 4px 16px color-mix(in srgb, var(--preset) 20%, transparent); }
+@media (hover: hover) { .juno-preset-active:hover:not(:disabled) { background: color-mix(in srgb, var(--preset) 16%, #0b1030); border-color: var(--preset); box-shadow: 0 4px 16px color-mix(in srgb, var(--preset) 20%, transparent); } }
+.juno-preset-active { background: color-mix(in srgb, var(--preset) 16%, #0b1030); border-color: var(--preset); box-shadow: 0 4px 16px color-mix(in srgb, var(--preset) 20%, transparent); }
 .juno-preset-active > span { color: #dbe5fb; }
 .juno-specials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 2px; transition: opacity .18s ease; }
 .juno-specials-grid-off { opacity: .5; }
@@ -171,7 +175,7 @@
 .juno-special-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .juno-stepper { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; background: #070a1ccc; border: 1px solid #ffffff12; }
 .juno-stepper-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: #ffffff10; color: #eef3ff; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; transition: background-color .14s ease, transform .1s ease; }
-.juno-stepper-btn:hover:not(:disabled) { background: #7c6cf666; color: #fff; }
+@media (hover: hover) { .juno-stepper-btn:hover:not(:disabled) { background: #7c6cf666; color: #fff; } }
 .juno-stepper-btn:active:not(:disabled) { transform: scale(.92); }
 .juno-stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
 .juno-stepper-value { min-width: 20px; text-align: center; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; color: #f5f8ff; }
@@ -182,10 +186,12 @@
 }
 .juno-lobby-seat { position: relative; min-width: 0; }
 .juno-lobby-seat:has(.juno-remove-bot) .juno-player-badge { padding-right: 38px; }
+/* Fingers get more room than the drawing shows. */
+:is(.juno-remove-bot, .juno-report)::before { content: ''; position: absolute; inset: -6px; }
 .juno-remove-bot { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0 0 2px; border: 1px solid #7f97bf; border-radius: 50%; color: #f5f8ff; background: #101a35f5; font-size: 20px; line-height: 1; }
-.juno-remove-bot:hover:not(:disabled) { color: #fff; background: #59233d; border-color: #ff9cba; }
+@media (hover: hover) { .juno-remove-bot:hover:not(:disabled) { color: #fff; background: #59233d; border-color: #ff9cba; } }
 .juno-seat-empty { display: grid; place-items: center; min-height: 48px; border: 1px dashed #647ca366; border-radius: 18px; background: #090f2966; font-size: 25px; color: var(--juno-muted); }
-button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27ef7d; background: #27ef7d15; }
+@media (hover: hover) { button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27ef7d; background: #27ef7d15; } }
 .juno-menu-actions { display: flex; width: min(540px, 94%); gap: 10px; justify-content: center; align-items: center; }
 .juno-menu-actions > button { flex: 1; min-width: 0; max-width: 265px; }
 .juno-menu-actions > p { color: var(--juno-muted); font-size: 12px; }
@@ -209,10 +215,11 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-reports .juno-arena { grid-template-rows: minmax(106px,31%) minmax(0,1fr); }
 .juno-reports .juno-seat-top { padding-top: var(--juno-hammer-height); }
 .juno-reports .juno-seat-topLeft, .juno-reports .juno-seat-topRight { padding-top: var(--juno-hammer-height); }
-.juno-report-anchor { position: absolute; bottom: calc(100% + var(--juno-hammer-gap)); left: calc(50% - var(--juno-hammer-width) * 119 / 360); width: var(--juno-hammer-width); height: var(--juno-hammer-height); pointer-events: none; z-index: 3; }
-.juno-report { display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 9px; background: none; box-shadow: none; color: inherit; pointer-events: auto; transform-origin: 33.055556% 79%; }
+.juno-report-anchor { position: absolute; bottom: calc(100% + var(--juno-hammer-gap) - 4px); left: calc(var(--juno-avatar-center, 32px) - var(--juno-hammer-width) * 119 / 360); width: var(--juno-hammer-width); height: var(--juno-hammer-height); pointer-events: none; z-index: 3; }
+.juno-table:lang(ar) .juno-report-anchor { left: auto; right: calc(var(--juno-avatar-center, 32px) - var(--juno-hammer-width) * 241 / 360); }
+.juno-report { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 9px; background: none; box-shadow: none; color: inherit; pointer-events: auto; transform-origin: 33.055556% 79%; }
 .juno-report img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 6px #000b); }
-.juno-report:hover:not(:disabled) { background: none; transform: rotate(-9deg) scale(1.09); }
+@media (hover: hover) { .juno-report:hover:not(:disabled) { background: none; transform: rotate(-9deg) scale(1.09); } }
 .juno-table .juno-report:focus-visible { outline: 2px solid #ffce29; outline-offset: 2px; }
 .juno-table .juno-report:disabled { opacity: .32; }
 .juno-seat-top { grid-column: 2; grid-row: 1; }
@@ -230,23 +237,25 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-opponent-cards > .juno-card-art { flex-shrink: 0; width: clamp(20px, 4.5cqh, 36px); height: auto; transform: rotate(5deg); }
 .juno-opponent-cards > .juno-card-art + .juno-card-art { margin-left: clamp(-20px, -2.7cqh, -10px); }
 .juno-reports .juno-seat-top > .juno-opponent-cards { position: absolute; top: 2px; left: calc(50% + 4px); width: min(90px,calc(50% - 6px)); justify-content: flex-start; }
+.juno-table:lang(ar) .juno-reports .juno-seat-top > .juno-opponent-cards { left: auto; right: calc(50% + 4px); justify-content: flex-end; }
 .juno-reports .juno-seat-top > .juno-opponent-cards > .juno-card-art { width: clamp(20px,4.5cqh,28px); }
 .juno-side-hand { display: grid; grid-auto-rows: clamp(4px, 1.2cqh, 10px); justify-items: center; width: 90px; padding: 5px 8px clamp(16px, 4cqh, 30px); }
 .juno-reports .juno-side-hand { --juno-fan-step: clamp(2px,.7cqh,5px); height: calc(clamp(22px,5.5cqh,40px) + 9 * var(--juno-fan-step) + 10px); grid-auto-rows: var(--juno-fan-step); padding-top: 5px; padding-bottom: 5px; }
 .juno-side-card { position: relative; display: block; width: clamp(36px, 9cqh, 65px); height: clamp(22px, 5.5cqh, 40px); transform: rotate(var(--juno-card-tilt)); }
 .juno-side-card > .juno-card-art { position: absolute; max-width: none; width: clamp(24px, 6cqh, 44px); height: auto; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
 .juno-seat-right .juno-side-card > .juno-card-art { transform: translate(-50%, -50%) rotate(-90deg); }
-.juno-partner-hand { display: flex; justify-content: safe center; gap: 3px; width: min(200px, 100%); padding: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #53658b #090f29; border-radius: 5px; }
+.juno-partner-hand { --juno-card-w: clamp(22px, 6cqh, 36px); display: flex; justify-content: safe center; width: min(200px, 100%); padding: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #53658b #090f29; border-radius: 5px; }
 .juno-partner-hand:focus-visible { outline: 2px solid #9be9ff; outline-offset: 1px; }
-.juno-partner-card { flex: 0 0 clamp(22px, 6cqh, 36px); }
+.juno-partner-card { flex: 0 0 var(--juno-card-w); }
+.juno-partner-card + .juno-partner-card { margin-inline-start: calc(max(13px, min(var(--juno-card-w) + 3px, (100% - var(--juno-card-w)) / var(--juno-gaps, 1))) - var(--juno-card-w)); }
 .juno-seat-left .juno-player-copy > span, .juno-seat-right .juno-player-copy > span { font-size: 14px; font-weight: 700; color: #f5f8ff; }
 .juno-center { position: relative; grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; z-index: 1; }
 .juno-piles { display: flex; align-items: center; gap: clamp(16px, 3cqw, 32px); }
 .juno-pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.juno-pile > span { font-size: 10px; color: #d2def4; }
+.juno-pile > span { font-size: 11px; color: #d2def4; }
 .juno-draw-art, .juno-discard { width: clamp(46px, 10.5cqh, 84px); aspect-ratio: 720 / 1056; }
 .juno-draw-art { position: relative; transform: rotate(5deg); border-radius: 9px; box-shadow: 3px 3px 0 #122653, 6px 6px 0 #102047; transition: transform .16s ease, box-shadow .16s ease; }
-.juno-draw-art:not(:disabled):is(button):hover { transform: rotate(2deg) translateY(-3px); }
+@media (hover: hover) { .juno-draw-art:not(:disabled):is(button):hover { transform: rotate(2deg) translateY(-3px); } }
 .juno-draw-art:not(:disabled):is(button):active { transform: rotate(2deg) scale(.95); }
 .juno-draw-suggested:not(:disabled) { box-shadow: 0 0 0 2px #38d6ff, 0 0 18px #38d6ff80, 3px 3px 0 #122653, 6px 6px 0 #102047; }
 .juno-draw-suggested:not(:disabled)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 3px #ffce29, 0 0 28px #ffce29bb; opacity: 0; animation: juno-draw-beacon 1.35s ease-in-out infinite; }
@@ -255,14 +264,19 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-active-color i { display: block; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff55, 0 0 12px currentColor; }
 .juno-direction b { font-size: 22px; font-weight: 400; line-height: 1; }
 .juno-timer { font-variant-numeric: tabular-nums; width: 5ch; min-width: 5ch; flex-shrink: 0; text-align: center; font-weight: 600; color: #eef4ff; }
-.juno-hand { display: flex; align-items: flex-end; flex-shrink: 0; gap: 8px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-padding-inline: 16px; min-height: 0; height: clamp(86px, 24cqh, 166px); padding: 16px 12px 6px; border-radius: 16px; transition: background-color .22s ease, box-shadow .22s ease; scrollbar-width: thin; scrollbar-color: #53658b #090f29; }
+/* Cards sit side by side while they fit, then overlap down to one step each; past that the hand scrolls. */
+.juno-hand { --juno-card-w: clamp(46px, 13cqh, 88px); --juno-card-gap: 8px; --juno-card-step: 32px; display: flex; align-items: flex-end; flex-shrink: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-padding-inline: 16px; min-height: 0; height: clamp(86px, 24cqh, 166px); padding: 16px 12px 6px; border-radius: 16px; transition: background-color .22s ease, box-shadow .22s ease; scrollbar-width: thin; scrollbar-color: #53658b #090f29; }
 .juno-my-turn .juno-hand { background: linear-gradient(180deg, transparent 0%, #ffce290e 100%); box-shadow: inset 0 -1px 0 #ffce2944; }
-.juno-hand-card { position: relative; width: clamp(46px, 13cqh, 88px); flex-shrink: 0; border-radius: 8px; transform-origin: center bottom; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
-.juno-hand-card:first-child { margin-left: auto; }
-.juno-hand-card:last-child { margin-right: auto; }
-.juno-hand-card:disabled { opacity: .62; }
-.juno-card-legal:not(:disabled) { z-index: 2; transform: translateY(-5px); box-shadow: 0 0 0 2px #ffce29, 0 6px 18px #ffce2938; }
-.juno-card-legal:hover:not(:disabled), .juno-card-legal:focus-visible { z-index: 3; transform: translateY(-9px) rotate(-2deg); }
+.juno-hand-card { position: relative; width: var(--juno-card-w); flex-shrink: 0; border-radius: 8px; transform-origin: center bottom; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
+.juno-hand-card + .juno-hand-card { margin-inline-start: calc(max(var(--juno-card-step), min(var(--juno-card-w) + var(--juno-card-gap), (100% - var(--juno-card-w)) / var(--juno-gaps, 1))) - var(--juno-card-w)); }
+.juno-hand-card:first-child { margin-inline-start: auto; }
+.juno-hand-card:last-child { margin-inline-end: auto; }
+/* Shaded, not see-through: overlapping cards must not show each other. */
+.juno-table .juno-hand-card:disabled { opacity: 1; }
+.juno-hand-card:disabled::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: #060a27; opacity: .52; pointer-events: none; }
+.juno-card-legal:not(:disabled) { transform: translateY(-5px); box-shadow: 0 0 0 2px #ffce29, 0 6px 18px #ffce2938; }
+@media (hover: hover) { .juno-card-legal:hover:not(:disabled) { z-index: 3; transform: translateY(-9px) rotate(-2deg); } }
+.juno-card-legal:focus-visible { z-index: 3; transform: translateY(-9px) rotate(-2deg); }
 .juno-card-legal:active:not(:disabled) { z-index: 4; transform: translateY(-12px) scale(1.03); }
 .juno-hand-actions { justify-content: center; flex-shrink: 0; min-height: 48px; gap: 12px; }
 .juno-pass { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-weight: 700; }
@@ -271,7 +285,8 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-local-player .juno-player-badge { width: 100%; }
 .juno-announce { width: 105px; height: 44px; padding: 4px 10px; border: 1px solid #ffce29; border-radius: 22px; background: #09122b; box-shadow: 0 0 16px #ffce2920; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
 .juno-announce img { width: 100%; height: 100%; object-fit: contain; }
-.juno-announce:not(:disabled):hover, .juno-announce-ready { background: #664311; box-shadow: 0 0 22px #ffce2980; }
+@media (hover: hover) { .juno-announce:not(:disabled):hover { background: #664311; box-shadow: 0 0 22px #ffce2980; } }
+.juno-announce-ready { background: #664311; box-shadow: 0 0 22px #ffce2980; }
 .juno-announce:not(:disabled):active { transform: scale(.96); }
 .juno-color-picker { position: absolute; inset: auto 8px 58px; z-index: 7; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 14px; color: #fff; background-color: #090f29ed; }
 .juno-color-picker legend { padding: 0 8px; font-size: 13px; font-weight: 700; }
@@ -305,17 +320,18 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-pagination > span { font-size: 11px; color: var(--juno-muted); }
 .juno-rules summary { list-style: none; }
 .juno-rules summary::-webkit-details-marker { display: none; }
-.juno-rules-content { position: absolute; z-index: 10; inset: 54px 12px 12px; display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #ffffff22; border-radius: 20px; color: #e4ecff; background: linear-gradient(180deg, #151534f7, #0c0d22fa); box-shadow: 0 24px 64px #030512d9, 0 0 40px #7c6cf624; font-size: 14px; line-height: 1.6; }
+.juno-rules-content { position: absolute; z-index: 10; inset: calc(max(8px, env(safe-area-inset-top)) + var(--juno-tap) + 10px) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #ffffff22; border-radius: 20px; color: #e4ecff; background: linear-gradient(180deg, #151534f7, #0c0d22fa); box-shadow: 0 24px 64px #030512d9, 0 0 40px #7c6cf624; font-size: 14px; line-height: 1.6; }
 .juno-guide-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-shrink: 0; padding: 16px 22px; background: #ffffff06; border-bottom: 1px solid #ffffff12; }
 .juno-guide-heading h2 { color: #f6f8ff; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; }
 .juno-guide-heading p { margin-top: 3px; color: #a7b8de; font-size: 13px; }
 .juno-rules-close { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; flex-basis: 34px !important; border-color: #7f97bf66 !important; background: #182046cc !important; }
-.juno-rules-close:hover { background: #2c3d72 !important; border-color: #b7cef7 !important; }
+@media (hover: hover) { .juno-rules-close:hover { background: #2c3d72 !important; border-color: #b7cef7 !important; } }
 .juno-guide-scroll { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #53658b #0c0d22; }
 .juno-guide-layout { display: grid; grid-template-columns: 186px minmax(0,1fr); gap: 22px; align-items: start; width: 100%; max-width: 1120px; margin-inline: auto; padding: 20px 22px 36px; }
 .juno-guide-contents { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 16px; background: #ffffff08; border: 1px solid #ffffff12; }
 .juno-guide-contents button { padding: 8px 11px; border: 1px solid transparent; border-radius: 10px; color: #c5d4f4; font-size: 13px; font-weight: 600; text-align: left; line-height: 1.35; overflow-wrap: anywhere; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
-.juno-guide-contents button:hover, .juno-guide-contents button:focus-visible { color: #fff; background: #ffffff10; }
+@media (hover: hover) { .juno-guide-contents button:hover { color: #fff; background: #ffffff10; } }
+.juno-guide-contents button:focus-visible { color: #fff; background: #ffffff10; }
 .juno-guide-contents button[aria-current="location"] { color: #fff; background: #7c6cf638; border-color: #a78bfa66; box-shadow: inset 3px 0 0 #a78bfa; }
 .juno-guide-reading { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .juno-guide-reading > section { padding: 18px 20px; border-radius: 16px; background: #ffffff07; border: 1px solid #ffffff10; }
@@ -348,7 +364,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-guide-xp thead { color: #9eaed4; font-size: 12px; }
 .juno-guide-xp tbody td { color: #ffdf70; font-weight: 700; }
 @container (max-width: 760px) {
-  .juno-rules-content { inset: 48px 8px 8px; border-radius: 18px; }
+  .juno-rules-content { border-radius: 18px; }
   .juno-guide-layout { grid-template-columns: minmax(0,1fr); gap: 14px; padding: 14px 12px 24px; }
   .juno-guide-contents { position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 6px; scrollbar-width: none; }
   .juno-guide-contents button { flex-shrink: 0; padding: 6px 11px; border: 1px solid #ffffff14; border-radius: 999px; font-size: 12px; white-space: nowrap; }
@@ -372,10 +388,10 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-notice-text { line-height: 1.35; }
 .juno-notice-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .juno-notice .juno-text-button { min-height: 34px; padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; border-color: #ffffff24; background: #ffffff12; color: #eef3ff; transition: background-color .15s ease, border-color .15s ease, filter .15s ease, transform .1s ease; }
-.juno-notice .juno-text-button:hover:not(:disabled) { background: #ffffff22; border-color: #ffffff44; color: #fff; }
+@media (hover: hover) { .juno-notice .juno-text-button:hover:not(:disabled) { background: #ffffff22; border-color: #ffffff44; color: #fff; } }
 .juno-notice .juno-text-button:active:not(:disabled) { transform: scale(.97); }
 .juno-notice .juno-danger-button { border-color: #ff6b8b88; background: linear-gradient(135deg, #e11d48, #9f1239); color: #fff; box-shadow: 0 4px 14px #e11d4844, inset 0 1px 0 #ffffff33; }
-.juno-notice .juno-danger-button:hover:not(:disabled) { background: linear-gradient(135deg, #f43f5e, #be123c); border-color: #ff9bb3; }
+@media (hover: hover) { .juno-notice .juno-danger-button:hover:not(:disabled) { background: linear-gradient(135deg, #f43f5e, #be123c); border-color: #ff9bb3; } }
 .juno-error { border-color: #ff6b8b66; background: linear-gradient(180deg, #3b1228f7, #220a18fa); box-shadow: 0 16px 40px #030512cc, 0 0 28px #e11d4828; color: #ffd9e3; }
 .juno-result .juno-notice { position: static; }
 @keyframes juno-notice-in { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -420,7 +436,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-pizza-card { z-index: 2; filter: drop-shadow(0 5px 5px #0007); }
 .juno-pizza-particle { z-index: 1; object-fit: contain; }
 .juno-pizza-impact { z-index: 2; object-fit: contain; }
-.juno-pizza-status { position: absolute; z-index: 4; left: 50%; top: 8px; transform: translateX(-50%); max-width: 80%; padding: 5px 10px; border-radius: 12px; font-size: clamp(9px,1.8cqh,11px); color: #eee9df; text-align: center; pointer-events: none; }
+.juno-pizza-status { position: absolute; z-index: 4; left: 50%; top: 8px; transform: translateX(-50%); max-width: 80%; padding: 5px 10px; border-radius: 12px; font-size: clamp(11px,1.8cqh,13px); color: #eee9df; text-align: center; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .juno-pizza-effects { display: none; } }
 .juno-effect-card, .juno-effect-draw { position: absolute; left: 50%; top: 40%; width: clamp(38px, 10cqh, 82px); animation: juno-card-flight .5s cubic-bezier(.2, .8, .3, 1) both; }
 .juno-effect-draw { animation-direction: reverse; }
@@ -439,11 +455,11 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-hidden-face { position: relative; display: block; width: 100%; aspect-ratio: 720 / 1056; border-radius: 9px; overflow: hidden; background: #171035; box-shadow: inset 0 0 0 1px #a78bfa80,0 0 15px #7c6cf633; }
 .juno-hidden-face::before { content: ''; position: absolute; inset: 5%; border-radius: inherit; background: radial-gradient(ellipse at 25% 30%,#67e8f9b3,transparent 55%),radial-gradient(ellipse at 70% 70%,#a78bfacc,transparent 60%),linear-gradient(150deg,#292052,#eee9ff70,#21133e); filter: blur(10px); transform: scale(1.12); }
 .juno-hidden-face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg,transparent 20%,#eee9ff26 48%,transparent 75%); }
-.juno-hidden-card:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 0 0 2px #a78bfa,0 0 20px #67e8f933; }
+@media (hover: hover) { .juno-hidden-card:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 0 0 2px #a78bfa,0 0 20px #67e8f933; } }
 .juno-memory-pile { filter: drop-shadow(0 0 16px #a78bfa77); }
 .juno-memory-indicator { width: 13px; height: 13px; flex-shrink: 0; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#eee9ff,#a78bfa 50%,#171035); box-shadow: 0 0 13px #a78bfacc; }
 .juno-effect-memory-miss { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); width: min(230px,70%); padding: 10px 14px; border-radius: 14px; background: #171035f5; color: #eee9ff; box-shadow: 0 0 24px #a78bfa55; text-align: center; font-size: clamp(11px,2.3cqh,15px); line-height: 1.4; }
-.juno-memory-message { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(37cqw,230px); text-align: center; color: #eee9ff; background: #171035e6; border-radius: 10px; padding: 5px 8px; font-size: clamp(9px,1.8cqh,11px); line-height: 1.35; pointer-events: none; z-index: 2; }
+.juno-memory-message { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(37cqw,230px); text-align: center; color: #eee9ff; background: #171035e6; border-radius: 10px; padding: 5px 8px; font-size: clamp(11px,1.8cqh,13px); line-height: 1.35; pointer-events: none; z-index: 2; }
 .juno-memory-active .juno-hand { position: relative; }
 .juno-memory-active .juno-hidden-face { animation: juno-memory-arrival .7s ease-out both; }
 .juno-hidden-face > b { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; color: #f3ecff; font-size: clamp(20px, 6cqh, 44px); font-weight: 900; line-height: 1; opacity: .62; text-shadow: 0 0 14px #a78bfa, 0 2px 4px #171035; animation: juno-memory-wonder 3.2s ease-in-out infinite; }
@@ -525,7 +541,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-aura-forgetful svg { display: block; width: 100%; overflow: visible; fill: #1d1245; stroke: #e9d5ff; stroke-width: 2.4; filter: drop-shadow(0 0 5px #a78bfa); animation: juno-forgetful-bob 1.9s ease-in-out infinite; }
 .juno-aura-forgetful text { fill: #ffd84a; stroke: none; font-size: 21px; font-weight: 900; }
 @keyframes juno-forgetful-bob { 0%, 100% { transform: translateY(1px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(5deg); } }
-.juno-intoxicated-message { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(37cqw,250px); padding: 5px 8px; border-radius: 10px; color: #f5eaff; text-align: center; font-size: clamp(9px,1.8cqh,11px); line-height: 1.35; pointer-events: none; z-index: 4; }
+.juno-intoxicated-message { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(37cqw,250px); padding: 5px 8px; border-radius: 10px; color: #f5eaff; text-align: center; font-size: clamp(11px,1.8cqh,13px); line-height: 1.35; pointer-events: none; z-index: 4; }
 .juno-effect-intoxicated-miss, .juno-effect-intoxicated-color { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); display: flex; align-items: center; gap: 10px; width: min(290px,80%); padding: 10px 14px; border-radius: 14px; color: #f5eaff; text-align: center; font-size: clamp(11px,2.3cqh,15px); line-height: 1.4; }
 .juno-intoxicated-wrong-card { width: clamp(35px,10cqh,65px); flex-shrink: 0; animation: juno-intoxicated-wrong .5s ease-out both; }
 @keyframes juno-intoxicated-wrong { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 70% { transform: rotate(10deg); } }
@@ -544,16 +560,16 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   }
 }
 @container (max-width: 600px) {
-  .juno-intoxicated-message { bottom: calc(100% + 4px); max-width: min(80cqw, 260px); padding: 4px 8px; font-size: 10px; }
-  .juno-memory-message { top: calc(100% + 4px); bottom: auto; max-width: calc(100cqw - 24px); padding: 4px 8px; font-size: 10px; line-height: 1.25; }
-  .juno-match { --juno-hammer-width: 44px; --juno-hammer-height: 38px; --juno-hammer-gap: 4px; gap: 6px; }
+  .juno-intoxicated-message { bottom: calc(100% + 4px); max-width: min(80cqw, 260px); padding: 4px 8px; }
+  .juno-memory-message { position: static; transform: none; width: 100%; max-width: none; padding: 4px 8px; line-height: 1.25; }
+  .juno-match { --juno-hammer-width: 48px; --juno-hammer-height: 41px; --juno-hammer-gap: 4px; gap: 6px; }
   .juno-header { min-height: 38px; padding-bottom: 2px; }
   .juno-header-logo { width: 54px; height: 26px; }
-  .juno-header .juno-icon-button { width: 36px; height: 36px; min-width: 36px; min-height: 36px; flex-basis: 36px; }
-  .juno-room-code-btn { height: 34px !important; padding-inline: 10px !important; font-size: 11px !important; }
+  .juno-room-code-btn { padding-inline: 10px !important; font-size: 11px !important; }
   .juno-text-button { padding: 6px 10px; font-size: 12px; }
   .juno-header, .juno-header-actions { gap: 5px; }
-  .juno-practice { padding: 2px 6px; font-size: 10px; }
+  .juno-header-brand { gap: 2px 6px; }
+  .juno-practice { padding: 1px 6px; }
 
   /* Compact, legible player badges */
   .juno-player-badge { min-height: 42px; padding: 5px 8px; gap: 6px; border-radius: 14px; }
@@ -574,11 +590,17 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 
   /* Arena mobile: generous center piles + clean compact side & corner badges */
   .juno-arena {
-    grid-template-columns: minmax(72px, 1fr) minmax(168px, 2.15fr) minmax(72px, 1fr);
+    grid-template-columns: minmax(66px, 1fr) minmax(0, 2.15fr) minmax(66px, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     gap: 6px 4px;
   }
   .juno-reports .juno-arena { grid-template-rows: auto minmax(0, 1fr); }
+  /* The upper seat keeps the hammer inside its badge, so the row costs no extra height. */
+  .juno-reports .juno-seat-top { padding-top: 0; }
+  .juno-seat-top .juno-report-anchor, .juno-table:lang(ar) .juno-seat-top .juno-report-anchor { top: 50%; bottom: auto; left: auto; right: 6px; translate: 0 -50%; }
+  .juno-table:lang(ar) .juno-seat-top .juno-report-anchor { left: 6px; right: auto; }
+  .juno-seat-top .juno-player-badge:has(.juno-report) { padding-inline-end: calc(var(--juno-hammer-width) + 10px); }
+  :is(.juno-seat-left, .juno-seat-right, .juno-seat-topLeft, .juno-seat-topRight) .juno-player-badge { --juno-avatar-center: 50%; }
   .juno-orbit { width: 92%; height: 56%; left: 4%; bottom: 10%; opacity: .45; }
   .juno-seat-left .juno-player-badge,
   .juno-seat-right .juno-player-badge,
@@ -606,6 +628,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-seat-topLeft .juno-team-line,
   .juno-seat-topRight .juno-team-line { justify-content: center; }
   .juno-next-marker { position: absolute; top: 2px; right: 5px; font-size: 18px; line-height: 1; }
+  .juno-called { bottom: -11px; right: auto; left: 50%; translate: -50% 0; }
   .juno-seat-top .juno-opponent-cards,
   .juno-seat-topLeft .juno-opponent-cards,
   .juno-seat-topRight .juno-opponent-cards,
@@ -619,11 +642,6 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-result-actions { gap: 8px; }
   .juno-table .juno-result-actions button, .juno-table .juno-menu-actions button { min-height: 46px; padding: 10px 14px; font-size: 13px; }
   .juno-your-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-  /* Monarch picker mobile */
-  .juno-monarch-picker { padding: 14px; border-radius: 18px; }
-  .juno-monarch-targets { grid-template-columns: 1fr; }
-  .juno-monarch-target { padding: 10px; min-height: 56px; }
 }
 @container (max-width: 600px) and (min-height: 431px) {
   .juno-center { gap: 8px; }
@@ -637,16 +655,14 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 
   /* Mobile portrait hand: big tappable cards with smart overlap fan */
   .juno-hand {
-    height: clamp(122px, 23cqh, 164px);
-    padding: 18px 14px 8px;
-    gap: 0;
+    --juno-card-w: clamp(62px, 18cqw, 88px); --juno-card-gap: 4px;
+    height: clamp(112px, 23cqh, 168px);
+    padding: 18px 10px 8px;
   }
-  .juno-hand-card { width: clamp(64px, 18cqw, 84px); border-radius: 9px; }
-  .juno-hand-card + .juno-hand-card { margin-left: -6px; }
-  .juno-hand-crowded .juno-hand-card + .juno-hand-card { margin-left: -18px; }
-  .juno-hand-dense .juno-hand-card + .juno-hand-card { margin-left: -26px; }
+  .juno-hand-card { border-radius: 9px; }
   .juno-card-legal:not(:disabled) { transform: translateY(-10px); box-shadow: 0 0 0 2.5px #ffce29, 0 8px 20px #ffce2955; }
-  .juno-card-legal:hover:not(:disabled), .juno-card-legal:focus-visible { transform: translateY(-13px); }
+  @media (hover: hover) { .juno-card-legal:hover:not(:disabled) { transform: translateY(-13px); } }
+  .juno-card-legal:focus-visible { transform: translateY(-13px); }
   .juno-card-legal:active:not(:disabled) { transform: translateY(-16px) scale(1.04); }
 
   /* Mobile portrait bottom action bar */
@@ -671,6 +687,19 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-color-picker legend { grid-column: 1 / -1; text-align: center; font-size: 14px; margin-bottom: 2px; }
   .juno-color-choice { min-height: 52px; font-size: 14px; border-radius: 12px; box-shadow: inset 0 1px 0 #ffffff55, 0 4px 12px #0006; }
   .juno-color-picker > .juno-text-button { grid-column: 1 / -1; min-height: 42px; font-size: 13px; }
+}
+/* Short phones (small screens, or the browser bars showing) */
+@container (max-width: 600px) and (min-height: 431px) and (max-height: 590px) {
+  .juno-arena { gap: 2px 4px; }
+  .juno-center { gap: 6px; }
+  .juno-pile > span { display: none; }
+  .juno-draw-art, .juno-discard, .juno-arena-duo :is(.juno-draw-art, .juno-discard) { width: clamp(48px, 12cqh, 66px); }
+  .juno-table-info { padding: 3px 12px; }
+  .juno-hand { --juno-card-w: clamp(56px, 17cqw, 88px); height: clamp(104px, 23cqh, 168px); padding: 14px 10px 4px; }
+  /* No room left in the arena: lay the hint over the hidden cards, which stay tappable. */
+  .juno-memory-active .juno-center { z-index: 3; }
+  .juno-memory-message { position: absolute; top: calc(100% + 2px); bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100cqw - 24px); background: #171035f7; }
+  .juno-match { --juno-hammer-width: 40px; --juno-hammer-height: 34px; --juno-hammer-gap: 2px; gap: 4px; }
 }
 @container (max-height: 430px) {
   .juno-main-logo { height: 17cqh; }
@@ -721,7 +750,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-player-badge-team:has(.juno-next-marker) strong { padding-inline-end: 8px; }
   .juno-seat .juno-team-line { justify-content: start; }
   .juno-seat-partner .juno-partner-hand { position: absolute; inset-block-start: calc(100% + 3px); }
-  .juno-partner-card { flex-basis: clamp(18px, 6cqh, 25px); }
+  .juno-partner-hand { --juno-card-w: clamp(18px, 6cqh, 25px); }
   .juno-arena-duo:has(> .juno-seat-partner:is(.juno-seat-left, .juno-seat-top)) .juno-center { grid-column: 2 / -1; }
   .juno-arena-duo:has(.juno-seat-right.juno-seat-partner) .juno-center { grid-column: 1 / 3; }
   .juno-memory-message { top: calc(100% + 2px); bottom: auto; max-width: calc(100cqw - 32px); padding: 2px 5px; font-size: 9px; line-height: 1.2; }
@@ -730,8 +759,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-table-info { gap: 8px; }
   .juno-empty-position { width: 26px; height: 26px; }
   .juno-side-hand { display: none; }
-  .juno-hand { grid-column: 1; grid-row: 2; height: 72px; padding: 8px 6px 4px; gap: 4px; }
-  .juno-hand-card { width: 42px; }
+  .juno-hand { --juno-card-w: 42px; --juno-card-gap: 4px; grid-column: 1; grid-row: 2; height: 72px; padding: 8px 6px 4px; }
   .juno-hand-actions { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-content: center; gap: 2px; min-height: 0; }
   .juno-hand-actions .juno-local-player { width: 100%; grid-column: 1 / -1; }
   .juno-hand-actions > .juno-text-button { grid-column: 1; grid-row: 2; padding: 3px; }
@@ -754,10 +782,9 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-place { height: 22px; font-size: 14px; }
   .juno-place img { height: 22px; width: 20px; }
   .juno-table .juno-result-actions button, .juno-table .juno-menu-actions button { min-height: 34px; padding: 5px 10px; }
-  .juno-rules-content { top: 40px; }
 }
 @container (min-width: 541px) and (max-height: 430px) {
-  .juno-memory-message { top: 50%; left: 4px; transform: translateY(-50%); max-width: calc(50cqw - 120px); }
+  .juno-memory-message { top: 50%; left: 4px; transform: translateY(-50%); max-width: calc(50cqw - 180px); }
 }
 @container (max-height: 260px) {
   .juno-match { --juno-hammer-width: 26px; --juno-hammer-height: 22px; grid-template-rows: minmax(0,1fr) 54px; }
@@ -765,8 +792,7 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-header-logo { height: 20px; }
   .juno-header .juno-text-button { min-height: 24px; height: 24px; padding-top: 2px; padding-bottom: 2px; line-height: 20px; }
   .juno-reports .juno-arena { grid-template-rows: 56px minmax(0,1fr); }
-  .juno-hand { height: 54px; }
-  .juno-hand-card { width: 28px; }
+  .juno-hand { --juno-card-w: 28px; height: 54px; }
   .juno-hand-actions .juno-player-badge { min-height: 28px; }
   .juno-hand-actions .juno-player-badge:not(.juno-player-badge-team) .juno-player-copy { display: flex; align-items: center; gap: 4px; overflow: hidden; }
   .juno-hand-actions .juno-player-badge:not(.juno-player-badge-team) .juno-player-copy > span { white-space: nowrap; }
@@ -823,7 +849,14 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   box-shadow: 0 4px 14px #04071780, inset 0 1px 0 #ffffff1a;
   transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
-.juno-monarch-target:hover:not(:disabled), .juno-monarch-target:focus-visible {
+@media (hover: hover) { .juno-monarch-target:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.015);
+  border-color: #ffce29d9;
+  background: linear-gradient(135deg, #2a2159e0, #191642ec);
+  box-shadow: 0 8px 24px #040717a8, 0 0 22px #ffce2944, 0 0 14px #7c6cf666, inset 0 1px 0 #ffe57f44;
+  outline: none;
+} }
+.juno-monarch-target:focus-visible {
   transform: translateY(-2px) scale(1.015);
   border-color: #ffce29d9;
   background: linear-gradient(135deg, #2a2159e0, #191642ec);
@@ -845,7 +878,9 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   transition: transform .2s ease;
   filter: drop-shadow(0 2px 4px #0008);
 }
-.juno-monarch-target:hover:not(:disabled) .juno-monarch-fan-card,
+@media (hover: hover) { .juno-monarch-target:hover:not(:disabled) .juno-monarch-fan-card {
+  transform: rotate(calc(var(--fan-offset, 0deg) * 1.45)) translateY(-2px);
+} }
 .juno-monarch-target:focus-visible .juno-monarch-fan-card {
   transform: rotate(calc(var(--fan-offset, 0deg) * 1.45)) translateY(-2px);
 }
@@ -856,7 +891,11 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   border: 1px solid #ffce2966;
   transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-.juno-monarch-target:hover:not(:disabled) .juno-monarch-swap-pill,
+@media (hover: hover) { .juno-monarch-target:hover:not(:disabled) .juno-monarch-swap-pill {
+  background: linear-gradient(135deg, #7c6cf688, #ffce2955);
+  box-shadow: 0 0 14px #ffce2955;
+  transform: scale(1.06);
+} }
 .juno-monarch-target:focus-visible .juno-monarch-swap-pill {
   background: linear-gradient(135deg, #7c6cf688, #ffce2955);
   box-shadow: 0 0 14px #ffce2955;
@@ -1294,11 +1333,173 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
   .juno-monarch-banner, .juno-zika-banner, .juno-zika-showcase, .juno-galinhauves-banner, .juno-galinhauves-miss, .juno-doidocao-banner { transform: translateX(-50%); }
   .juno-zika-flip-inner { transform: rotateY(180deg); }
   .juno-zika-flip-flash { display: none; }
-  .juno-report:hover:not(:disabled) { transform: none; }
+  @media (hover: hover) { .juno-report:hover:not(:disabled) { transform: none; } }
   .juno-effect-announce { transform: translate(-50%, -50%); }
   .juno-effect-special { transform: translateX(-50%); }
-  .juno-card-legal:hover:not(:disabled), .juno-card-legal:focus-visible { transform: translateY(-3px); }
+  @media (hover: hover) { .juno-card-legal:hover:not(:disabled) { transform: translateY(-3px); } }
+  .juno-card-legal:focus-visible { transform: translateY(-3px); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .juno-table .juno-notice, .juno-table .juno-color-picker, .juno-table .juno-monarch-picker, .juno-table .juno-monarch-banner, .juno-table .juno-zika-banner, .juno-table .juno-zika-showcase, .juno-table .juno-galinhauves-banner, .juno-table .juno-galinhauves-miss, .juno-table .juno-doidocao-banner, .juno-table .juno-tigrinho-banner, .juno-rules-content { background: #090f29; backdrop-filter: none; }
+}
+
+@container (max-width: 600px) {
+  .juno-monarch-picker { padding: 14px; }
+  .juno-monarch-targets { grid-template-columns: minmax(0, 1fr); }
+  .juno-monarch-target { padding: 6px 12px; min-height: 56px; }
+}
+@container (max-width: 600px) and (max-height: 590px) {
+  .juno-monarch-backdrop { padding: 4px; }
+  .juno-monarch-picker { padding: 10px; gap: 8px; }
+  .juno-monarch-picker-card, .juno-monarch-picker-copy p { display: none; }
+  .juno-monarch-picker-header { min-height: var(--juno-tap); padding-inline-end: 100px; }
+  .juno-monarch-picker-actions { position: absolute; top: 10px; inset-inline-end: 10px; }
+  .juno-monarch-targets { gap: 6px; }
+  .juno-monarch-target { min-height: 48px; padding: 3px 10px; }
+  .juno-monarch-target-avatar .juno-avatar-frame { width: 34px; height: 34px; flex-basis: 34px; }
+}
+
+/* Phone on its side: bigger cards and buttons, hammers inside the badges, opponents in one row. */
+@container (min-width: 560px) and (min-height: 261px) and (max-height: 430px) {
+  .juno-match {
+    --juno-hand-h: clamp(88px, 34cqh, 136px); --juno-hammer-width: 44px; --juno-hammer-height: 38px;
+    grid-template-columns: minmax(0, 1fr) clamp(156px, 24cqw, 220px); grid-template-rows: minmax(0, 1fr) var(--juno-hand-h);
+  }
+  .juno-match .juno-arena, .juno-reports .juno-arena.juno-arena-duo { grid-template-rows: auto minmax(0, 1fr); }
+  .juno-reports .juno-seat { padding-top: 0; }
+  .juno-seat .juno-player-controls { width: min(230px, 100%); }
+  .juno-seat .juno-player-controls > .juno-player-badge { min-height: 40px; padding: 3px 8px; gap: 6px; border-radius: 14px; }
+  .juno-seat .juno-player-badge:has(.juno-report) { padding-inline-end: calc(var(--juno-hammer-width) + 8px); }
+  .juno-seat .juno-report-anchor, .juno-table:lang(ar) .juno-seat .juno-report-anchor { top: 50%; bottom: auto; left: auto; right: 4px; translate: 0 -50%; }
+  .juno-table:lang(ar) .juno-seat .juno-report-anchor { left: 4px; right: auto; }
+  .juno-player-copy strong { font-size: 12px; }
+  .juno-player-copy > span, .juno-seat-left .juno-player-copy > span, .juno-seat-right .juno-player-copy > span { font-size: 11px; }
+  .juno-draw-art, .juno-discard { width: clamp(46px, 20cqh, 88px); }
+  .juno-table-info { padding: 6px 14px; gap: 12px; font-size: 13px; }
+  .juno-hand { --juno-card-w: calc((var(--juno-hand-h) - 20px) * .6818); --juno-card-gap: 6px; height: var(--juno-hand-h); padding: 14px 8px 6px; }
+  .juno-hand-actions { grid-template-columns: var(--juno-tap) minmax(0, 1fr); gap: 5px; }
+  .juno-hand-actions > .juno-text-button { padding: 0; min-height: var(--juno-tap); }
+  .juno-announce, .juno-hand-actions:has(> .juno-text-button) .juno-announce { width: 100%; max-width: 130px; height: var(--juno-tap); }
+  .juno-hand-actions:not(:has(> .juno-text-button)) .juno-announce { justify-self: stretch; max-width: none; }
+  .juno-color-picker { inset: auto 8px calc(var(--juno-hand-h) + 6px); margin-inline: auto; width: fit-content; max-width: calc(100% - 16px); border-radius: 18px; }
+  .juno-color-choice { min-width: 84px; min-height: 48px; font-size: 13px; }
+  .juno-notice, .juno-error { top: 8px; }
+  .juno-table .juno-text-button { min-height: var(--juno-tap); }
+  .juno-memory-message { font-size: 11px; }
+  .juno-called { bottom: -9px; }
+  .juno-seat .juno-player-copy > span:not(.juno-team-line) { white-space: nowrap; }
+  /* The timer sits beside the piles here, so the piles are left of the centre. */
+  .juno-stack-overlay { left: calc(50% - 58px); }
+
+  .juno-lobby { justify-content: safe center; gap: 10px; }
+  .juno-lobby h2 { font-size: 18px; }
+  .juno-lobby-seat > .juno-player-badge { height: 100%; padding-block: 4px; }
+  .juno-lobby-players, .juno-menu-actions { width: min(640px, 100%); }
+  .juno-table .juno-menu-actions button, .juno-table .juno-result-actions button { min-height: var(--juno-tap); }
+
+  .juno-result { gap: 6px 12px; }
+  .juno-result .juno-score-list:has(> :nth-child(4)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: 5px 10px; }
+  .juno-result .juno-score-row { min-height: 36px; }
+
+  .juno-monarch-backdrop { padding: 4px; }
+  .juno-monarch-picker { width: min(860px, 100%); padding: 10px 12px; gap: 8px; }
+  .juno-monarch-picker-header { min-height: var(--juno-tap); padding-inline-end: 110px; }
+  .juno-monarch-picker-card, .juno-monarch-target-fan { display: none; }
+  .juno-monarch-picker-actions { position: absolute; top: 10px; inset-inline-end: 12px; }
+  .juno-monarch-targets { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .juno-monarch-target { padding: 6px 10px; min-height: 52px; }
+}
+@container (min-width: 560px) and (max-width: 760px) and (min-height: 261px) and (max-height: 430px) {
+  .juno-match:has(.juno-seat-topLeft) { --juno-hammer-width: 34px; --juno-hammer-height: 30px; }
+  .juno-match:has(.juno-seat-topLeft) .juno-seat .juno-player-badge { padding-inline-start: 5px; gap: 4px; }
+  .juno-match:has(.juno-seat-topLeft) .juno-seat .juno-player-badge:has(.juno-report) { padding-inline-end: calc(var(--juno-hammer-width) + 4px); }
+  .juno-match:has(.juno-seat-topLeft) .juno-seat .juno-report-anchor { right: 2px; }
+  .juno-table:lang(ar) .juno-match:has(.juno-seat-topLeft) .juno-seat .juno-report-anchor { left: 2px; right: auto; }
+}
+
+/* Tall tables (24-inch monitors, tablets on their feet): one unit grows everything with the screen. */
+@container (min-width: 740px) and (min-height: 820px) {
+  .juno-header, .juno-content { --u: clamp(1px, min(.13cqh, .15cqw), 1.7px); }
+  .juno-header { min-height: calc(40 * var(--u)); gap: calc(8 * var(--u)); }
+  .juno-header .juno-icon-button { --juno-size: max(var(--juno-tap), calc(36 * var(--u))); width: var(--juno-size); height: var(--juno-size); flex-basis: var(--juno-size); }
+  .juno-header .juno-action-icon { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+  .juno-header .juno-room-code-btn { height: max(var(--juno-tap), calc(36 * var(--u))); font-size: calc(12 * var(--u)); padding-inline: calc(12 * var(--u)); }
+  .juno-header-logo { width: calc(74 * var(--u)); height: calc(32 * var(--u)); }
+  .juno-practice { font-size: calc(11 * var(--u)); }
+
+  .juno-match { --juno-hammer-width: calc(56 * var(--u)); --juno-hammer-height: calc(48 * var(--u)); max-width: calc(1120 * var(--u)); gap: calc(6 * var(--u)); }
+  .juno-player-controls { width: min(calc(200 * var(--u)), 100%); }
+  .juno-player-badge { --juno-avatar-center: calc(32 * var(--u)); min-height: calc(48 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); gap: calc(8 * var(--u)); border-radius: calc(18 * var(--u)); }
+  .juno-avatar-frame { width: calc(40 * var(--u)); height: calc(40 * var(--u)); flex-basis: calc(40 * var(--u)); }
+  .juno-avatar-frame > [data-avatar], .juno-computer-icon { width: calc(32 * var(--u)) !important; height: calc(32 * var(--u)) !important; }
+  .juno-avatar-frame > [data-avatar] > span { font-size: calc(13 * var(--u)) !important; }
+  .juno-computer-icon svg { width: calc(23 * var(--u)); height: calc(23 * var(--u)); }
+  .juno-player-copy strong { font-size: calc(13 * var(--u)); }
+  .juno-player-copy > span { font-size: calc(12 * var(--u)); }
+  .juno-seat-left .juno-player-copy > span, .juno-seat-right .juno-player-copy > span { font-size: calc(14 * var(--u)); }
+  .juno-player-copy small, .juno-team, .juno-team-detail, .juno-called { font-size: calc(11 * var(--u)); }
+  .juno-next-marker { font-size: calc(25 * var(--u)); }
+  .juno-opponent-cards > .juno-card-art { width: calc(34 * var(--u)); }
+  .juno-opponent-cards > .juno-card-art + .juno-card-art { margin-left: calc(-18 * var(--u)); }
+  .juno-reports .juno-seat-top > .juno-opponent-cards { width: calc(50% - 6px); }
+  .juno-reports .juno-seat-top > .juno-opponent-cards > .juno-card-art { width: calc(28 * var(--u)); }
+  .juno-side-hand { width: calc(90 * var(--u)); }
+  .juno-side-card { width: clamp(36px, 9cqh, calc(65 * var(--u))); height: clamp(22px, 5.5cqh, calc(40 * var(--u))); }
+  .juno-side-card > .juno-card-art { width: clamp(24px, 6cqh, calc(44 * var(--u))); }
+  .juno-reports .juno-side-hand { height: calc(clamp(22px, 5.5cqh, calc(40 * var(--u))) + 9 * var(--juno-fan-step) + 10px); }
+  .juno-partner-hand { --juno-card-w: clamp(22px, 6cqh, calc(36 * var(--u))); width: min(calc(200 * var(--u)), 100%); }
+  .juno-center { gap: calc(8 * var(--u)); }
+  .juno-draw-art, .juno-discard { width: clamp(46px, 11cqh, calc(100 * var(--u))); }
+  .juno-pile > span { font-size: calc(11 * var(--u)); }
+  .juno-table-info { gap: calc(12 * var(--u)); padding: calc(4 * var(--u)) calc(14 * var(--u)); font-size: calc(12 * var(--u)); }
+  .juno-active-color i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+  .juno-direction b { font-size: calc(22 * var(--u)); }
+  .juno-memory-message, .juno-intoxicated-message, .juno-pizza-status { font-size: calc(12 * var(--u)); max-width: min(37cqw, calc(250 * var(--u))); }
+  .juno-hand { --juno-card-w: calc(88 * var(--u)); --juno-card-gap: calc(8 * var(--u)); --juno-card-step: calc(38 * var(--u)); height: calc(166 * var(--u)); padding: calc(18 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)); }
+  .juno-hand-card { border-radius: calc(8 * var(--u)); }
+  .juno-hand-actions { min-height: calc(50 * var(--u)); gap: calc(12 * var(--u)); }
+  .juno-local-player { width: min(calc(210 * var(--u)), 50%); }
+  .juno-local-player .juno-player-controls { width: 100%; }
+  .juno-pass { min-height: calc(44 * var(--u)); padding-inline: calc(14 * var(--u)); font-size: calc(12 * var(--u)); }
+  .juno-announce { width: calc(108 * var(--u)); height: calc(46 * var(--u)); border-radius: calc(23 * var(--u)); }
+  .juno-color-picker { bottom: calc(224 * var(--u)); margin-inline: auto; width: fit-content; padding: calc(14 * var(--u)); gap: calc(10 * var(--u)); border-radius: calc(18 * var(--u)); }
+  .juno-color-picker legend { font-size: calc(14 * var(--u)); }
+  .juno-color-choice { min-height: calc(48 * var(--u)); padding-inline: calc(20 * var(--u)); font-size: calc(13 * var(--u)); }
+  .juno-color-picker > .juno-text-button { min-height: calc(48 * var(--u)); padding-inline: calc(16 * var(--u)); font-size: calc(13 * var(--u)); }
+  .juno-monarch-picker { width: min(calc(600 * var(--u)), 100%); }
+
+  .juno-lobby { gap: calc(16 * var(--u)); }
+  .juno-main-logo { width: min(46cqw, 46cqh, calc(330 * var(--u))); height: min(22cqh, calc(170 * var(--u))); }
+  .juno-lobby-players, .juno-menu-actions, .juno-options-toggle { width: min(calc(560 * var(--u)), 94%); gap: calc(10 * var(--u)); }
+  .juno-seat-empty { min-height: calc(50 * var(--u)); border-radius: calc(18 * var(--u)); }
+  .juno-menu-actions > button { max-width: calc(275 * var(--u)); }
+  .juno-table .juno-primary, .juno-table .juno-secondary { min-height: calc(46 * var(--u)); font-size: calc(14 * var(--u)); }
+  .juno-lobby-cards { width: calc(220 * var(--u)); height: calc(110 * var(--u)); scale: 1; }
+  .juno-lobby-cards > img { left: calc(78 * var(--u)); width: calc(65 * var(--u)); }
+
+  .juno-result { max-width: calc(800 * var(--u)); }
+  .juno-result > p { font-size: calc(13 * var(--u)); }
+  .juno-score-row { grid-template-columns: calc(36 * var(--u)) minmax(0, 1fr) auto; min-height: calc(48 * var(--u)); }
+  .juno-place { font-size: calc(17 * var(--u)); }
+  .juno-result-actions > button { max-width: calc(260 * var(--u)); }
+}
+
+/* Touch: every control is at least a fingertip wide, and iOS never zooms into a field. */
+@media (pointer: coarse) {
+  .juno-table { --juno-tap: 44px; }
+  .juno-hand { --juno-card-step: 38px; }
+  .juno-settings-close { width: 44px; height: 44px; }
+  .juno-table .juno-rules-close { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; flex-basis: 44px !important; }
+  .juno-notice .juno-text-button { min-height: 44px; padding-inline: 18px; font-size: 13px; }
+  .juno-guide-contents button { min-height: 42px; }
+  .juno-mode-option { min-height: 46px; }
+  .juno-stepper-btn { width: 40px; height: 40px; font-size: 18px; }
+  .juno-switch input { inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); }
+  .juno-settings-play { min-height: 44px; }
+  .juno-settings input[type="range"] { height: 44px; margin: 0; padding-block: 19px; border-radius: 0; background-clip: content-box; touch-action: pan-y; }
+  .juno-settings input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+  .juno-settings input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; }
+  /* These are almost opaque already: blurring an animated table behind them only costs battery. */
+  .juno-table :is(.juno-icon-button, .juno-room-code-btn, .juno-table-info) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .juno-table .juno-table-info { background: #090f29d9; }
 }

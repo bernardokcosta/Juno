@@ -97,15 +97,15 @@ export function StandaloneLobby({
     <div
       lang={effectiveLang}
       dir={dir}
-      className="relative flex h-full w-full items-center justify-center overflow-auto bg-[#060a27] px-4 pt-16 pb-6 sm:p-6"
+      className="standalone-lobby relative flex h-full w-full justify-center overflow-auto bg-[#060a27]"
     >
       <JunoBackdrop variant="lobby" />
 
       {/* Top-right language selector */}
-      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-40 sm:w-52">
+      <div className="standalone-lobby-language absolute z-20 w-44 sm:w-52">
         <select
           aria-label={copy.languageLabel}
-          className="input-standard glass !py-2 !pl-3 !pr-8 !text-xs !leading-none !rounded-xl"
+          className="input-standard glass !pl-3 !pr-8 !rounded-xl"
           value={languagePref}
           onChange={(e) => setLanguage(e.target.value as 'auto' | SupportedLanguage)}
         >
@@ -118,8 +118,8 @@ export function StandaloneLobby({
         </select>
       </div>
 
-      <div className="glass relative z-10 w-full max-w-md rounded-3xl p-5 sm:p-7 shadow-2xl">
-        <div className="mb-5 sm:mb-6 flex flex-col items-center text-center">
+      <div className="standalone-lobby-card glass relative z-10 m-auto w-full max-w-md rounded-3xl p-5 sm:p-7 shadow-2xl">
+        <div className="standalone-lobby-logo mb-5 sm:mb-6 flex flex-col items-center text-center">
           <img src={JUNO_ASSETS.logo} alt="Juno" className="h-12 sm:h-14 w-auto drop-shadow-lg" />
         </div>
 
@@ -143,6 +143,8 @@ export function StandaloneLobby({
             <input
               type="text"
               maxLength={24}
+              autoComplete="nickname"
+              enterKeyHint="done"
               value={name}
               onChange={(e) => saveName(e.target.value)}
               className="input-standard"
@@ -174,10 +176,16 @@ export function StandaloneLobby({
             <input
               type="text"
               maxLength={8}
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              aria-label={copy.codePlaceholder}
               value={roomCode}
               onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
               placeholder={copy.codePlaceholder}
-              className="input-standard min-h-[46px] flex-1 text-center font-mono uppercase tracking-widest placeholder:text-white/35"
+              className="input-standard min-h-[46px] min-w-0 flex-1 text-center font-mono uppercase tracking-widest placeholder:text-white/35"
             />
             <button
               type="submit"
