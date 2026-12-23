@@ -8,7 +8,7 @@
   ],
   "id": "juno",
   "name": "Juno",
-  "version": "1.1.9",
+  "version": "1.1.10",
   "description": "Self-hosted 2–6 player shedding-card game for Veyvox voice channels with special cards, Duos, Stacking, bots, and Space XP ranking.",
   "author": "bernardokcosta",
   "license": "AGPL-3.0-only",
@@ -20,9 +20,9 @@
     "bots": true
   },
   "bundle": {
-    "url": "https://github.com/bernardokcosta/Juno/releases/download/v1.1.9/juno-plugin-1.1.9.tar.gz",
-    "sha256": "9ceb7ed263e49faa966fb817528109baef8f788f425075d4062257d35b958da1",
-    "sizeBytes": 18871216
+    "url": "https://github.com/bernardokcosta/Juno/releases/download/v1.1.10/juno-plugin-1.1.10.tar.gz",
+    "sha256": "89caf82389582fc62c879184e6937765c67663401764cfe24e3f47774cdad477",
+    "sizeBytes": 18875263
   },
   "entry": {
     "server": "server.mjs",
