@@ -61,7 +61,7 @@ function PresetIcon({ preset }: { preset: JunoSpecialPreset | 'custom' }) {
 
 export function JunoLobby({ onRanking }: { onRanking: () => void }) {
   const { t } = useTranslation(['voice', 'common']);
-  const { formatNumber } = useFormatters();
+  const { formatNumber, formatList } = useFormatters();
   const { snapshot, target, context, connected, pending, stale, loading, command } = useJunoStore(
     useShallow(s => ({
       snapshot: s.snapshot,
@@ -203,7 +203,7 @@ export function JunoLobby({ onRanking }: { onRanking: () => void }) {
             <label className="juno-option-row">
               <span className="juno-option-copy">
                 <strong>{t('juno.options.specials')}</strong>
-                <span>{t('juno.options.specialsHint')}</span>
+                <span>{t('juno.options.specialsHint', { cards: formatList(JUNO_SPECIAL_FACES.map(face => t(SPECIAL_LABEL_KEYS[face]))) })}</span>
               </span>
               <span className="juno-switch">
                 <input

@@ -287,7 +287,7 @@
       "options": {
         "title": "Opções da partida",
         "specials": "Cartas especiais",
-        "specialsHint": "Memória, Entorpecido, Pizza Maluca, Monarca, Zika, Galinhauves, Doidocão e Tigrinho. Desligado: baralho clássico de 108 cartas.",
+        "specialsHint": "{{cards}}. Desligado: baralho clássico de 108 cartas.",
         "presets": "Quantidade de cartas",
         "presetNormal": "Normal",
         "presetCrazy": "Maluco",

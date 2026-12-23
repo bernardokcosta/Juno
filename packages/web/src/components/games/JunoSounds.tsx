@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { JunoView } from '@juno/engine';
 import { useJunoStore } from '../../stores/junoStore';
 import { useJunoPreferences } from '../../stores/junoPreferences';
-import { JUNO_DUBBINGS, resolveJunoDubbing } from './junoAssets';
+import { isJunoSpecialFace, JUNO_DUBBINGS, resolveJunoDubbing } from './junoAssets';
 import appI18n from '../../i18n';
 import { JUNO_SOUNDS, junoMoveSounds, type JunoSoundCue } from './junoSoundCues';
 
@@ -23,28 +23,9 @@ export function JunoSounds() {
 
       const definition = JUNO_SOUNDS[name];
       let sound: string = definition.sound;
-      if (
-        name === 'memory' ||
-        name === 'intoxicated' ||
-        name === 'pizza' ||
-        name === 'monarch' ||
-        name === 'zika' ||
-        name === 'galinhauves' ||
-        name === 'doidocao' ||
-        name === 'tigrinho'
-      ) {
+      if (isJunoSpecialFace(name)) {
         const language = prefs.language === 'auto' ? (appI18n.resolvedLanguage ?? appI18n.language) : prefs.language;
-        const edition = JUNO_DUBBINGS[resolveJunoDubbing(prefs.dubbingLanguage, language)];
-        sound = {
-          memory: edition.memorySound,
-          intoxicated: edition.intoxicatedSound,
-          pizza: edition.pizzaSound,
-          monarch: edition.monarchSound,
-          zika: edition.zikaSound,
-          galinhauves: edition.galinhauvesSound,
-          doidocao: edition.doidocaoSound,
-          tigrinho: edition.tigrinhoSound,
-        }[name];
+        sound += JUNO_DUBBINGS[resolveJunoDubbing(prefs.dubbingLanguage, language)].soundSuffix;
       }
 
       const effectiveGain = Math.max(0, Math.min(1, (prefs.effectsVolume / 100) * definition.gain));

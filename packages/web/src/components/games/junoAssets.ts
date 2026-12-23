@@ -1,16 +1,15 @@
-import type { JunoCard, JunoColor } from '@juno/engine';
+import { JUNO_SPECIAL_FACES, type JunoCard, type JunoColor, type JunoSpecialFace } from '@juno/engine';
 
 const ROOT = './games/juno';
 export const JUNO_MUSIC_URL = `${ROOT}/music/charting-the-dark.mp3`;
-/** Only editions with real, supplied media are selectable. UI language is separate. */
-export const JUNO_DUBBINGS = { 'pt-BR': { languageCode: 'pt', memoryCard: `${ROOT}/cards/memory.webp`, memorySound: 'juno_memory',
-  intoxicatedCard: `${ROOT}/cards/intoxicated.webp`, intoxicatedSound: 'juno_intoxicated',
-  pizzaCard: `${ROOT}/cards/pizza.webp`, pizzaSound: 'juno_pizza',
-  monarchCard: `${ROOT}/cards/monarch.webp`, monarchSound: 'juno_monarch',
-  zikaCard: `${ROOT}/cards/zika.webp`, zikaSound: 'juno_zika',
-  galinhauvesCard: `${ROOT}/cards/galinhauves.webp`, galinhauvesSound: 'juno_galinhauves',
-  doidocaoCard: `${ROOT}/cards/doidocao.webp`, doidocaoSound: 'juno_doidocao',
-  tigrinhoCard: `${ROOT}/cards/tigrinho.webp`, tigrinhoSound: 'juno_tigrinho' } } as const;
+/**
+ * Only editions with real, supplied media are selectable. UI language is separate.
+ * An edition holds every special card: `<cards>/<face>.webp` and `<sound><soundSuffix>.ogg`.
+ */
+export const JUNO_DUBBINGS = {
+  'pt-BR': { languageCode: 'pt', cards: `${ROOT}/cards`, soundSuffix: '' },
+  'en-US': { languageCode: 'en', cards: `${ROOT}/cards/en-US`, soundSuffix: '_en_us' },
+} as const;
 export type JunoDubbingLanguage = keyof typeof JUNO_DUBBINGS;
 /** Match the game's UI language if a real edition exists; otherwise use supplied pt-BR. */
 export function resolveJunoDubbing(selection: 'auto' | JunoDubbingLanguage, language: string): JunoDubbingLanguage {
@@ -45,17 +44,14 @@ export function junoCardSrcSet(url: string): string | undefined {
   return `${ROOT}/compact${url.slice(ROOT.length)} 288w, ${url} 720w`;
 }
 
+export function isJunoSpecialFace(face: string): face is JunoSpecialFace {
+  return (JUNO_SPECIAL_FACES as readonly string[]).includes(face);
+}
+
 /** Opaque runtime ids are never artwork paths; opponents always use the same back. */
 export function junoCardUrl(card?: JunoCard, back = false, dubbing: JunoDubbingLanguage = 'pt-BR'): string {
   if (back || !card) return `${ROOT}/cards/back.webp`;
-  if (card.face === 'memory') return JUNO_DUBBINGS[dubbing].memoryCard;
-  if (card.face === 'intoxicated') return JUNO_DUBBINGS[dubbing].intoxicatedCard;
-  if (card.face === 'pizza') return JUNO_DUBBINGS[dubbing].pizzaCard;
-  if (card.face === 'monarch') return JUNO_DUBBINGS[dubbing].monarchCard;
-  if (card.face === 'zika') return JUNO_DUBBINGS[dubbing].zikaCard;
-  if (card.face === 'galinhauves') return JUNO_DUBBINGS[dubbing].galinhauvesCard;
-  if (card.face === 'doidocao') return JUNO_DUBBINGS[dubbing].doidocaoCard;
-  if (card.face === 'tigrinho') return JUNO_DUBBINGS[dubbing].tigrinhoCard;
+  if (isJunoSpecialFace(card.face)) return `${JUNO_DUBBINGS[dubbing].cards}/${card.face}.webp`;
   if (card.face === 'wild' || card.face === 'draw4') return `${ROOT}/cards/${card.face}.webp`;
   return `${ROOT}/cards/${card.color}-${card.face}.webp`;
 }

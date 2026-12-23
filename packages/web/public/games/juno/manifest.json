@@ -8,6 +8,10 @@
     "ui": {
       "name": "juno-ui.zip",
       "sha256": "79cddf091378c79851fd04111fcab7d9572acab675132402c662d09fe99a772c"
+    },
+    "enUS": {
+      "name": "Juno-en-US.zip",
+      "sha256": "ed999d9823d95dd280dd031218e43179029dfd2b08c09fc2ad143cd64b0ec54d"
     }
   },
   "music": {
@@ -1413,6 +1417,102 @@
       "hasAlpha": true,
       "bytes": 39050,
       "sha256": "bc26a7ff325b07383d38dce6d4aa848c35e55c8d9fdfab15c1ed70a2b33afd2e"
+    },
+    {
+      "path": "cards/en-US/memory.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/memory.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 286052,
+      "sha256": "6d240671b88b7f9bac685810866cf9bdec906483f1f3196d50dfd6b2f111e058",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/intoxicated.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/intoxicated.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 233638,
+      "sha256": "831a7794a0fe9703d3bec7f6d0f6d9589c11fbf8b4d95ffdccc95c0637f8f852",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/pizza.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/pizza.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 231632,
+      "sha256": "bda5d400e138f3bffc0d8e7ce40c60af79c84c0f7a35f41373c63aa41950852a",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/monarch.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/monarch.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 211338,
+      "sha256": "b3558edc5f3ce4b10056387adf0d94c266454efdcd76f595ab5af64bf6ee24d2",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/zika.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/zika.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 171898,
+      "sha256": "93b4ea5c5be455c31cffe2382819a341aaebef973d58b54cf8a9f166f99c0c24",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/galinhauves.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/galinhauves.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 198744,
+      "sha256": "c5a5fba8b03e42aa514b58139fd12c5cedbdccbd326a7afa67f4998c2c8d5a03",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/doidocao.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/doidocao.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 327848,
+      "sha256": "0bd52f2357534255419ca2892b74a7886a489fafc2863dec64119e4d0cbba287",
+      "unchanged": true
+    },
+    {
+      "path": "cards/en-US/tigrinho.webp",
+      "sourceFile": "Juno-en-US.zip/games/juno/cards/en-US/tigrinho.webp",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 273466,
+      "sha256": "1cb9a28bd1d4560f5060ace69465e8fda519e5ebfd5b9d26e56accf09c2d924e",
+      "unchanged": true
     }
   ],
   "pizzaAudio": {
@@ -1480,5 +1580,95 @@
     "channels": 2,
     "bytes": 40099,
     "sha256": "757c0ed61ef13bd2edad5d7c3941a72a7f1df1db15e6055ba326cb89ea9ea77e"
-  }
+  },
+  "enUSAudio": [
+    {
+      "path": "/sounds/juno_memory_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_memory_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 2.7875,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 45940,
+      "sha256": "b4bd7e06e9d8cddafcf5642fa5093bdb1a2795fe9011b3e9dbdc8adb6e56e8d1",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_intoxicated_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_intoxicated_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 2.2946,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 37177,
+      "sha256": "f1643443d54c3c5a6a53004115e64c82914ce4b810d0ee87abbfec23dcf02e0c",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_pizza_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_pizza_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 2.2053,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 35961,
+      "sha256": "20fa3fc37998057e762b30ca8ac64bcd62cd78edbd55ada0efeed22d667f84cd",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_monarch_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_monarch_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 1.8356,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 36874,
+      "sha256": "5756f4a1d3b17a49306d77cfccfb97a2a07a17c32326fd64b98b2df708d7d13f",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_zika_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_zika_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 2.415,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 48945,
+      "sha256": "eb59928f589f53e687eb2311d1a79698a3421aafbced94b8e72d7d024c2fb17d",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_galinhauves_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_galinhauves_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 3.2759,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 63832,
+      "sha256": "0e47d4e5ec9dcebe92f2ffd4682ec1c876cc88eb4038b697c90d96883bb271f4",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_doidocao_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_doidocao_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 1.91,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 39697,
+      "sha256": "52ab79d7a0ff0165ea835aac5b6cb1039411b6778187f0d04a71b1d1d325ccbd",
+      "unchanged": true
+    },
+    {
+      "path": "/sounds/juno_tigrinho_en_us.ogg",
+      "sourceFile": "Juno-en-US.zip/sounds/juno_tigrinho_en_us.ogg",
+      "format": "Ogg Vorbis",
+      "durationSeconds": 3.09,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bytes": 53405,
+      "sha256": "ff1e5d756b3dcf6ff158a75474283f8c95e1db214273004ab51beb819dc81b52",
+      "unchanged": true
+    }
+  ]
 }

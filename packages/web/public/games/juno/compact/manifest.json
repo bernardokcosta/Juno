@@ -466,6 +466,70 @@
       "path": "compact/cards/tigrinho.webp",
       "bytes": 46292,
       "sha256": "8f284446f7175150f6e7df2db17b2580626b23591fb03f0212c73e455094eed0"
+    },
+    {
+      "source": "cards/en-US/memory.webp",
+      "sourceSha256": "6d240671b88b7f9bac685810866cf9bdec906483f1f3196d50dfd6b2f111e058",
+      "path": "compact/cards/en-US/memory.webp",
+      "bytes": 57404,
+      "sha256": "4812ebf91a7a1e22a7a2ae3a4c10f5a1a33b6eb035569ef2ef70d6b3a696d64b",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/intoxicated.webp",
+      "sourceSha256": "831a7794a0fe9703d3bec7f6d0f6d9589c11fbf8b4d95ffdccc95c0637f8f852",
+      "path": "compact/cards/en-US/intoxicated.webp",
+      "bytes": 46250,
+      "sha256": "68f2d145c6a47f6eefe6f964081ec0d324116ededc58740ccc7d4b9811b25da5",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/pizza.webp",
+      "sourceSha256": "bda5d400e138f3bffc0d8e7ce40c60af79c84c0f7a35f41373c63aa41950852a",
+      "path": "compact/cards/en-US/pizza.webp",
+      "bytes": 42856,
+      "sha256": "2cdf3829b7a68b3efd6a346d4300e666dd0063ed36e1e30588f17637946cc220",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/monarch.webp",
+      "sourceSha256": "b3558edc5f3ce4b10056387adf0d94c266454efdcd76f595ab5af64bf6ee24d2",
+      "path": "compact/cards/en-US/monarch.webp",
+      "bytes": 42830,
+      "sha256": "d4b56fa23e7b11acba87521564937078ca0edac4a37e4633a285855e36a94148",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/zika.webp",
+      "sourceSha256": "93b4ea5c5be455c31cffe2382819a341aaebef973d58b54cf8a9f166f99c0c24",
+      "path": "compact/cards/en-US/zika.webp",
+      "bytes": 34334,
+      "sha256": "633ce4b31eb6c8f4a4d520e7745771c4c57a592161e80693993330f55481dbc0",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/galinhauves.webp",
+      "sourceSha256": "c5a5fba8b03e42aa514b58139fd12c5cedbdccbd326a7afa67f4998c2c8d5a03",
+      "path": "compact/cards/en-US/galinhauves.webp",
+      "bytes": 41238,
+      "sha256": "84aeee1ded3b59a9b0392b824165be6c2095512f41ef0b9b63a90d62af002ea7",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/doidocao.webp",
+      "sourceSha256": "0bd52f2357534255419ca2892b74a7886a489fafc2863dec64119e4d0cbba287",
+      "path": "compact/cards/en-US/doidocao.webp",
+      "bytes": 60900,
+      "sha256": "251be759c498aac0189bc02e75cea26322b9ba093ac0a91ddc85dc5e1f09735b",
+      "supplied": true
+    },
+    {
+      "source": "cards/en-US/tigrinho.webp",
+      "sourceSha256": "1cb9a28bd1d4560f5060ace69465e8fda519e5ebfd5b9d26e56accf09c2d924e",
+      "path": "compact/cards/en-US/tigrinho.webp",
+      "bytes": 55876,
+      "sha256": "ac43a624eaa9617dbd6a49be0cc7605064e6936b95569ef4a40f75b9b5d388bf",
+      "supplied": true
     }
   ]
 }

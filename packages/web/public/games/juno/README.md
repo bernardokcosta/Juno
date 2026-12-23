@@ -1,5 +1,13 @@
 # Juno artwork provenance
 
+The US English edition of the eight special cards was supplied on 2026-12-23 in
+`Juno-en-US.zip`: full cards in `cards/en-US/`, compact cards in
+`compact/cards/en-US/` and voice clips in `/sounds/juno_*_en_us.ogg` (stereo
+44.1kHz Vorbis, same lengths as the pt-BR clips). All 24 files are copied byte for
+byte; sizes and SHA-256 are in both manifests (`files`, `enUSAudio` and the
+`supplied` compact entries). The spoken content was not transcribed. No
+authorship/license claim is inferred.
+
 Two effect sheets were added on 2026-12-23 without new supplied media.
 `ui/memory-keepsakes.webp` holds the four pictures of the Alzheimer card (cat,
 mountains, coffee, calendar), straightened from `cards/memory.webp` into 152×136

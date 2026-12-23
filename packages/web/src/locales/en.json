@@ -2,34 +2,34 @@
   "voice": {
     "juno": {
       "pizza": {
-        "title": "Crazy Pizza",
+        "title": "Pizza Mayhem",
         "rules": "Play on any color or number without changing the color. Rolls 1–5 with equal chances for each hand and removes that many cards, or fewer to leave at least one. Each card goes randomly to another player with equal chances; you can receive more than five overall. The exchange lasts 5 seconds; transferred cards keep their flour, even when played.",
-        "resolving": "Crazy Pizza is mixing the hands…",
+        "resolving": "Pizza Mayhem is mixing the hands…",
         "floured": "Flour-covered"
       },
       "monarch": {
-        "title": "Monarch",
+        "title": "The King",
         "rules": "Play over any color or number without changing the active color. Playing it forces you to choose another player and swap your entire hand with theirs. Playing it as your last card wins immediately without swapping.",
         "chooseTarget": "Royal Decree",
         "chooseSubtitle": "Choose a player to swap your entire hand with",
         "swapWith": "Swap hands with {{name}}",
         "swapped": "{{actor}} swapped hands with {{target}}!",
-        "banner": "The Monarchy Begins!"
+        "banner": "All Hail The King!"
       },
       "zika": {
-        "title": "Zika",
+        "title": "Bad Juju",
         "rules": "Play over any color or number without changing the active color. Strips every special and action card from the next player’s hand (+2, Reverse, Skip, Wild, +4 and rare cards) and replaces each with a random numeric card from the draw pile, keeping the same hand size. Playing it as your last card wins immediately.",
-        "banner": "ZIKA!",
-        "swappedOne": "{{target}} got Zika’d! 1 special card replaced with a normal card.",
-        "swapped": "{{target}} got Zika’d! {{amount}} special cards replaced with normal cards.",
-        "escaped": "{{target}} dodged Zika! Already held only normal cards.",
-        "showcaseTitle": "Your hand got Zika’d!",
+        "banner": "BAD JUJU!",
+        "swappedOne": "{{target}} got hit with Bad Juju! 1 special card replaced with a normal card.",
+        "swapped": "{{target}} got hit with Bad Juju! {{amount}} special cards replaced with normal cards.",
+        "escaped": "{{target}} dodged Bad Juju! Already held only normal cards.",
+        "showcaseTitle": "Bad Juju hit your hand!",
         "showcaseSubtitle": "Special cards replaced with random normal cards"
       },
       "galinhauves": {
-        "title": "Galinhauves",
-        "rules": "Play over any color or number without changing the active color. The chicken swoops over the next player’s hand and splats 1 to 4 random cards with egg, hiding them completely. Egg-covered cards can be played blind at any time: if legal, the card plays to the center with a light egg stain; if not, it stays in hand revealed with a light stain and you draw 2 cards. Playing it as your last card wins immediately.",
-        "banner": "GALINHAUVES!",
+        "title": "Cluck Norris",
+        "rules": "Play over any color or number without changing the active color. Cluck Norris sends a chicken swooping over the next player’s hand to splat 1 to 4 random cards with egg, hiding them completely. Egg-covered cards can be played blind at any time: if legal, the card plays to the center with a light egg stain; if not, it stays in hand revealed with a light stain and you draw 2 cards. Playing it as your last card wins immediately.",
+        "banner": "CLUCK NORRIS!",
         "eggedOne": "{{target}} got egged! 1 card is covered in egg.",
         "egged": "{{target}} got egged! {{amount}} cards are covered in egg.",
         "escaped": "{{target}} already had every card covered in egg!",
@@ -39,25 +39,25 @@
         "miss": "{{name}} guessed wrong in the dark and drew {{amount}} cards!"
       },
       "doidocao": {
-        "title": "Doidocão",
+        "title": "Bark Bandit",
         "rules": "Can be played on any color or number without changing the active color. A little dog shows up on every player's hand, grabs the cards in its mouth and runs off: every whole hand moves to the next player in the current direction of play. The table waits 4 seconds while they run. As your last card, you win immediately without passing.",
-        "banner": "DOIDOCÃO!",
+        "banner": "BARK BANDIT!",
         "passed": "Every dog carried a hand to the next player!"
       },
       "tigrinho": {
-        "title": "Tigrinho",
-        "rules": "Can be played on any color or number without changing the active color. It is pure luck: half the time Tigrinho snaps his fingers and the card turns into another special card in the game, with its power taking effect right away. The other half, he throws 10 cards from the deck into your hand. If it turns into Monarch, the opponent you swap with is drawn at random. As your last card, you win immediately.",
-        "banner": "TIGRINHO TIME!",
+        "title": "Jackpaw",
+        "rules": "Can be played on any color or number without changing the active color. It is pure luck: half the time Jackpaw snaps his fingers and the card turns into another special card in the game, with its power taking effect right away. The other half, he throws 10 cards from the deck into your hand. If it turns into The King, the opponent you swap with is drawn at random. As your last card, you win immediately.",
+        "banner": "JACKPAW TIME!",
         "dealt": "+{{amount}} cards for {{name}}!",
         "transformed": "It turned into {{card}}!"
       },
       "intoxicated": {
-        "title": "Intoxicated",
-        "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
-        "affected": "{{name}} is intoxicated.",
+        "title": "High AF",
+        "instruction": "You’re high AF this turn: 50% chance of a wrong card or wild color.",
+        "affected": "{{name}} is high AF.",
         "miss": "{{name}} misplayed and drew {{amount}}. The cards stay in hand.",
-        "colorChanged": "{{name}} chose a different color while intoxicated.",
-        "rules": "One rare card, playable on any color or face without changing the color. The next player is intoxicated for one turn: a 50% ordinary-card miss keeps both cards, draws two and passes. A wild instead has a 50% chance to choose one of the other three colors, without that extra penalty. The effect ends after the turn."
+        "colorChanged": "{{name}} chose a different color while high AF.",
+        "rules": "Play on any color or face without changing the color. The next player is high AF for one turn: a 50% ordinary-card miss keeps both cards, draws two and passes. A wild instead has a 50% chance to choose one of the other three colors, without that extra penalty. The effect ends after the turn."
       },
       "guide": {
         "subtitle": "Learn the table, read the cards, make your next move.",
@@ -81,7 +81,7 @@
         "turn": {
           "match": "Match the active color or the last card's number or symbol. A permitted wild is another way to play. These examples all fit a blue 5:",
           "draw": "You may draw one card, not keep drawing until something fits. If the new card is playable, play that card or pass; you cannot play another card from your hand after drawing. If it does not fit, your turn ends automatically. You cannot simply pass before drawing a playable card.",
-          "clock": "You have {{seconds}} seconds for the whole turn, including the choice after a draw. When time runs out, draw one and pass; if you already drew, only pass. Calling JUNO does not restart the clock. The memory curse has a different timeout penalty.",
+          "clock": "You have {{seconds}} seconds for the whole turn, including the choice after a draw. When time runs out, draw one and pass; if you already drew, only pass. Calling JUNO does not restart the clock. Brain Fog has a different timeout penalty.",
           "clockStacking": "With a pending pile the same seconds apply, but running out of time draws the entire pile and passes the turn."
         },
         "examples": {
@@ -107,12 +107,12 @@
           "detail": "The first valid report makes the accused draw two without changing the current turn or resetting its clock. You can report outside your own turn, but cannot report yourself. Spectators cannot report. The opportunity ends at ten seconds, when the accused gains cards or leaves, or when the round ends. A win is never reopened by a report."
         },
         "memory": {
-          "intro": "Play over any color or number without changing the active color. Makes the next player play blind, hiding their hand, center card, and active color: a legal match clears the curse and plays normally; a miss or timeout keeps the card in hand, draws two, and passes. Playing it as your last card wins immediately.",
-          "play": "Choose one of your hidden cards without previewing it. A legal match or allowed wild clears the curse and applies that card's normal effect. A blind wild keeps the inherited color without a color picker; the +4 restriction still applies.",
-          "miss": "A wrong choice keeps the attempted card hidden in your hand, draws two, clears the curse and passes once. Running out of time also draws two, clears the curse and passes.",
-          "limits": "You may draw instead: with no playable card you draw one and the curse ends; if you had one, you draw two and pass. Reports do not cure the curse. If the memory card is your last card, you win without leaving another player cursed.",
-          "inactive": "Not active in this round: its classic deck does not contain the rare memory card.",
-          "lobby": "The rare card is enabled only when all human players' clients support it. A mixed-version table may use the classic deck; its deck stays fixed for that round.",
+          "intro": "Play over any color or number without changing the active color. Makes the next player play blind, hiding their hand, center card, and active color: a legal match clears the fog and plays normally; a miss or timeout keeps the card in hand, draws two, and passes. Playing it as your last card wins immediately.",
+          "play": "Choose one of your hidden cards without previewing it. A legal match or allowed wild clears the fog and applies that card's normal effect. A blind wild keeps the inherited color without a color picker; the +4 restriction still applies.",
+          "miss": "A wrong choice keeps the attempted card hidden in your hand, draws two, clears the fog and passes once. Running out of time also draws two, clears the fog and passes.",
+          "limits": "You may draw instead: with no playable card you draw one and the fog ends; if you had one, you draw two and pass. Reports do not clear the fog. If Brain Fog is your last card, you win without leaving another player fogged.",
+          "inactive": "Not active in this round: its classic deck does not contain the Brain Fog card.",
+          "lobby": "Brain Fog is enabled only when all human players' clients support it. A mixed-version table may use the classic deck; its deck stays fixed for that round.",
           "disabled": "Special cards are off at this table: the deck is the classic 108."
         },
         "score": {
@@ -161,14 +161,14 @@
         "playMusic": "Play music"
       },
       "memory": {
-        "title": "Nebulous memory",
+        "title": "Brain Fog",
         "hiddenCard": "Hidden card {{number}}",
         "hiddenPile": "Hidden last card",
         "instruction": "Play blind or draw. A miss, or drawing with a playable card: +2 and pass.",
-        "affected": "{{name}} is under the memory curse.",
+        "affected": "{{name}} has Brain Fog.",
         "miss": "{{name}} made an invalid blind attempt and drew {{amount}}.",
         "drawMiss": "{{name}} had a playable card and drew {{amount}}.",
-        "rules": "One rare Alzheimer card keeps the current color and obscures the next player's hand and color. Play one card blind: a correct color or legal wild lifts the curse; a miss keeps that card in your hand, draws two and passes. You may draw instead: with no playable card you draw one and the curse ends; if you had one, you draw two and pass. Time running out also draws two. A blind wild keeps the current color. The effect ends when the round or affected player's participation ends."
+        "rules": "Brain Fog keeps the current color and obscures the next player's hand and color. Play one card blind: a correct color or legal wild lifts the fog; a miss keeps that card in your hand, draws two and passes. You may draw instead: with no playable card you draw one and the fog ends; if you had one, you draw two and pass. Time running out also draws two. A blind wild keeps the current color. The effect ends when the round or affected player's participation ends."
       },
       "addBot": "Add computer player",
       "removeBot": "Remove {{name}} computer player",
@@ -276,7 +276,7 @@
         "draw2": "Draw two",
         "wild": "Wild",
         "draw4": "Wild draw four",
-        "memory": "Alzheimer"
+        "memory": "Brain Fog"
       },
       "rules": "How to play",
       "rulesText": "Each player gets 7 cards. Match the last card’s color or symbol, or play a wild and choose a color. Empty your hand to win.\nSkip skips the next player; reverse changes direction (with two players, it skips). +2 and +4 immediately draw cards for the next player and skip their turn. No stacking. +4 is only allowed when you have no card of the active color; no challenges.\nDraw one: play only that new card if it matches, or pass. An unplayable draw passes automatically.\nYou have 45 seconds per turn. Time running out draws one and passes; after drawing it just passes. If someone leaves, their cards return to the deck; fewer than two players ends the round without a winner. A short voice reconnect keeps your seat. Restarting the server ends games.",
@@ -284,7 +284,7 @@
       "options": {
         "title": "Match options",
         "specials": "Special cards",
-        "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, Galinhauves, Doidocão, and Tigrinho. Off: classic 108-card deck.",
+        "specialsHint": "{{cards}}. Off: classic 108-card deck.",
         "presets": "Card amount",
         "presetNormal": "Normal",
         "presetCrazy": "Crazy",
