@@ -44,7 +44,7 @@ Play classic 108-card rounds or turn on seven chaotic special cards, team up in 
    https://raw.githubusercontent.com/bernardokcosta/Juno/main/manifest.json
    ```
 
-3. Veyvox downloads the signed release bundle, verifies its SHA-256 digest, and loads both the server plugin (`server.mjs`) and sandboxed web client (`web/`).
+3. Veyvox shows the permissions Juno asks for (voice presence, member profiles, and recording ranked rounds), downloads the release bundle, verifies its SHA-256 digest, and loads both the server plugin (`server.mjs`) and sandboxed web client (`web/`).
 4. Enable Juno in any Space's settings (enabled by default) and start a table from any voice channel.
 
 ---

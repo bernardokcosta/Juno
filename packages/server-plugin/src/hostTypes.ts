@@ -1,8 +1,81 @@
+// Verbatim copy of Veyvox v1.18.0 `packages/shared/src/gamePluginApi.ts` (plugin API version 1).
+// Replace the whole file when the contract changes; do not edit it here.
+
 /**
- * Structural contract matching Veyvox's `packages/server/src/games/pluginTypes.ts`
- * and `packages/shared/src/games.ts`. Kept dependency-free so `dist/server.mjs`
- * bundles with zero external imports.
+ * Everything the author of a Veyvox game needs to type: the manifest, the host
+ * API given to `createGamePlugin(host)` and the object it returns.
+ *
+ * This file holds types only and imports nothing, so a game can copy it as it is. The rules behind
+ * the types are in docs/systems/games-platform.md. Plugin API version 1 only
+ * grows by optional members; anything that would break a published game gets a
+ * new version number, and the server says which ones it accepts.
  */
+
+/** What a plugin may ask for in its manifest. */
+export type GamePluginPermission =
+  /** `host.isUserInVoice()` */
+  | 'voice.presence'
+  /** `host.getProfiles()` */
+  | 'profiles.read'
+  /** `host.progression.readRanking()` */
+  | 'ranking.read'
+  /** `host.progression.settleRound()` */
+  | 'ranking.write';
+
+// ─── Manifest ────────────────────────────────────────────────────────────────
+
+export interface GameCapabilities {
+  ranking?: boolean;
+  bots?: boolean;
+}
+
+export interface GameBundleInfo {
+  url: string;
+  sha256: string;
+  sizeBytes: number;
+}
+
+export interface GameEntryPaths {
+  server: string;
+  client: string;
+  icon: string;
+  cover: string;
+}
+
+/** Ed25519 signature over `<id>\n<version>\n<bundle.sha256>`. */
+export interface GameManifestSignature {
+  /** Public key, SPKI DER in base64. */
+  publicKey: string;
+  /** Signature in base64. */
+  value: string;
+}
+
+export interface GameManifest {
+  schemaVersion: 1;
+  /** Host API version the server entry is written for. Default 1. */
+  apiVersion?: number;
+  /**
+   * What the server entry uses. A call that needs an undeclared permission
+   * throws. Without this field the plugin gets, and asks for, all of them.
+   */
+  permissions?: GamePluginPermission[];
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  license: string;
+  homepage?: string;
+  minPlayers: number;
+  maxPlayers: number;
+  capabilities: GameCapabilities;
+  bundle: GameBundleInfo;
+  entry: GameEntryPaths;
+  /** Once a game was signed, a server only updates it to versions signed with the same key. */
+  signature?: GameManifestSignature;
+}
+
+// ─── Host API ────────────────────────────────────────────────────────────────
 
 export type GameRoomPhase = 'lobby' | 'playing' | 'finished';
 
@@ -53,17 +126,9 @@ export interface SettledGameRound {
   participants: SettledGameParticipant[];
 }
 
-export interface SanitizedGameProfile {
-  userId: string;
-  username: string;
-  displayName: string;
-  nickname: string | null;
-  avatarUrl: string | null;
-  avatarColor: string;
-}
-
-export interface GameRankingEntry {
-  user: Record<string, unknown>;
+/** One line of the ranking, with the part of the account a game may rely on. */
+export interface GameHostRankingEntry {
+  user: { id: string; username: string; displayName: string | null; avatar: string | null; avatarColor: string | null };
   nickname: string | null;
   rank: number | null;
   totalXp: number;
@@ -71,14 +136,23 @@ export interface GameRankingEntry {
   completedRounds: number;
 }
 
-export interface GameRankingPage {
+export interface GameHostRankingPage {
   gameId: string;
   spaceId: string;
   limit: number;
   offset: number;
   total: number;
-  entries: (GameRankingEntry & { rank: number })[];
-  me: GameRankingEntry;
+  entries: (GameHostRankingEntry & { rank: number })[];
+  me: GameHostRankingEntry;
+}
+
+export interface SanitizedGameProfile {
+  userId: string;
+  username: string;
+  displayName: string;
+  nickname: string | null;
+  avatarUrl: string | null;
+  avatarColor: string;
 }
 
 export interface GameHostLogger {
@@ -93,9 +167,10 @@ export interface GameHostProgression {
     spaceId: string,
     viewerUserId: string,
     page: { limit: number; offset: number },
-  ): GameRankingPage;
+  ): GameHostRankingPage;
 }
 
+/** Every method answers synchronously. Arguments and results are plain JSON values. */
 export interface GameHostContext {
   gameId: string;
   version: string;
@@ -107,6 +182,9 @@ export interface GameHostContext {
   log: GameHostLogger;
 }
 
+// ─── Plugin ──────────────────────────────────────────────────────────────────
+
+/** An error whose message is one of the server's error codes reaches the player as that code. */
 export interface VeyvoxGameServerPlugin {
   createRoom(
     channelId: string,
@@ -133,4 +211,5 @@ export interface VeyvoxGameServerPlugin {
   dispose(): void;
 }
 
+/** The server entry exports this as `createGamePlugin`. */
 export type GamePluginFactory = (host: GameHostContext) => VeyvoxGameServerPlugin;

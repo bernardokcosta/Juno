@@ -127,6 +127,9 @@ const sizeBytes = gzBuffer.length;
 
 const manifest = {
   schemaVersion: 1,
+  apiVersion: 1,
+  // Host calls outside this list throw. The ranking page is served by Veyvox itself, so 'ranking.read' is not needed.
+  permissions: ['voice.presence', 'profiles.read', 'ranking.write'],
   id: 'juno',
   name: 'Juno',
   version,

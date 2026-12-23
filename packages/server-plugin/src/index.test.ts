@@ -1,8 +1,13 @@
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { describe, expect, it, vi } from 'vitest';
 import { canPlayJuno, type JunoSnapshot } from '@juno/engine';
 import {
   createGamePlugin,
   type GameHostContext,
+  type GameManifest,
+  type GamePluginPermission,
   type GameRoundSettlementInput,
   type SanitizedGameProfile,
   type SettledGameRound,
@@ -21,6 +26,24 @@ const FULL_QUERY: Record<string, string> = {
   stacking: '1',
   duos: '1',
 };
+
+const manifest = JSON.parse(
+  fs.readFileSync(new URL('../../../manifest.json', import.meta.url), 'utf8'),
+) as GameManifest;
+
+/** Same check as Veyvox: a host call the manifest does not ask for throws. */
+function need(permission: GamePluginPermission): void {
+  if (!manifest.permissions?.includes(permission)) {
+    throw new Error(`The manifest does not ask for the permission "${permission}"`);
+  }
+}
+
+/** The error as it arrives from the server's side of the plugin process. */
+function refusedRound(message: string): Error {
+  const error = new Error(message);
+  error.name = 'GameProgressionError';
+  return error;
+}
 
 function createMockHost() {
   const voiceMembers = new Map<string, Set<string>>([
@@ -63,27 +86,42 @@ function createMockHost() {
   };
 
   const notifyChannel = vi.fn();
-  const settleRound = vi.fn((input: GameRoundSettlementInput): SettledGameRound => ({
-    roundId: input.roundId,
-    status: 'credited',
-    participants: input.participants.map(p => ({
-      userId: p.userId,
-      place: p.place,
-      team: p.team ?? null,
-      score: p.score,
-      xp: p.xp,
-      outcome: p.outcome,
-    })),
-  }));
-  const readRanking = vi.fn();
+  const spaceMembers = new Set(Object.keys(profiles));
+  const settleRound = vi.fn((input: GameRoundSettlementInput): SettledGameRound => {
+    need('ranking.write');
+    const stranger = input.participants.find(p => !spaceMembers.has(p.userId));
+    if (stranger) {
+      throw refusedRound(`Participant is not an eligible human space member: ${stranger.userId}`);
+    }
+    return {
+      roundId: input.roundId,
+      status: 'credited',
+      participants: input.participants.map(p => ({
+        userId: p.userId,
+        place: p.place,
+        team: p.team ?? null,
+        score: p.score,
+        xp: p.xp,
+        outcome: p.outcome,
+      })),
+    };
+  });
+  const readRanking = vi.fn(() => {
+    need('ranking.read');
+    throw new Error('Not used by Juno');
+  });
 
   const host: GameHostContext = {
     gameId: 'juno',
     version: '1.0.0',
     getChannelSpaceId: channelId => (channelId.startsWith('vc-') ? 'space-1' : null),
-    isUserInVoice: (channelId, userId) => voiceMembers.get(channelId)?.has(userId) ?? false,
+    isUserInVoice: (channelId, userId) => {
+      need('voice.presence');
+      return voiceMembers.get(channelId)?.has(userId) ?? false;
+    },
     notifyChannel,
     getProfiles: (_spaceId, userIds) => {
+      need('profiles.read');
       const result: Record<string, SanitizedGameProfile> = {};
       for (const id of userIds) {
         const profile = profiles[id];
@@ -102,7 +140,52 @@ function createMockHost() {
     },
   };
 
-  return { host, voiceMembers, profiles, notifyChannel, settleRound };
+  return { host, voiceMembers, spaceMembers, profiles, notifyChannel, settleRound };
+}
+
+/** A ranked round of u1, u2 and u3 that u3 abandons, played until a hand is empty. */
+function playRoundWithLeaver(
+  mock: ReturnType<typeof createMockHost>,
+  afterLeaving: () => void,
+) {
+  let now = 1_000;
+  const plugin = createGamePlugin(mock.host, { now: () => now });
+  const { roomId } = plugin.createRoom('vc-1', 'u1', {}, FULL_QUERY);
+  const read = (userId: string) => plugin.getState(roomId, 'vc-1', userId, FULL_QUERY) as JunoSnapshot;
+  const send = (userId: string, command: Record<string, unknown>) => {
+    const current = read(userId);
+    plugin.handleCommand(
+      roomId,
+      'vc-1',
+      userId,
+      { ...command, gameId: current.game!.id, revision: current.revision },
+      FULL_QUERY,
+    );
+  };
+  send('u1', { type: 'options', specials: false });
+  send('u2', { type: 'join' });
+  send('u3', { type: 'join' });
+  send('u1', { type: 'start' });
+  mock.voiceMembers.get('vc-1')!.delete('u3');
+  plugin.tick();
+  afterLeaving();
+
+  for (let step = 0; step < 5_000 && read('u1').game?.phase !== 'finished'; step++) {
+    const actorId = read('u1').game!.currentPlayerId!;
+    const view = read(actorId).game!;
+    const playable = view.hand.find(
+      c => (!view.drawnCardId || c.id === view.drawnCardId) && canPlayJuno(c, view.hand, view.topCard!, view.color!),
+    );
+    send(
+      actorId,
+      playable
+        ? { type: 'play', cardId: playable.id, color: 'coral', announce: true }
+        : { type: view.drawnCardId ? 'pass' : 'draw' },
+    );
+    now += 100;
+  }
+  expect(read('u1').game?.result).toBe('emptyHand');
+  return { plugin, read, send, advance: (ms: number) => { now += ms; } };
 }
 
 describe('@juno/server-plugin createGamePlugin', () => {
@@ -344,5 +427,65 @@ describe('@juno/server-plugin createGamePlugin', () => {
         FULL_QUERY,
       ),
     ).toThrow('invalid_body');
+  });
+
+  it('credits the remaining players when the one who abandoned also left the space', () => {
+    const mock = createMockHost();
+    const { read, plugin, advance } = playRoundWithLeaver(mock, () => mock.spaceMembers.delete('u3'));
+
+    const board = read('u1').game!.scoreboard!;
+    expect(board.status).toBe('credited');
+    expect(board.standings.map(row => row.outcome)).toEqual(['completed', 'completed', 'abandoned']);
+    expect(board.standings[2]).toMatchObject({ userId: 'u3', place: null, xp: 0 });
+    expect(mock.settleRound.mock.calls.at(-1)![0].participants.map(p => p.userId).sort()).toEqual(['u1', 'u2']);
+
+    const calls = mock.settleRound.mock.calls.length;
+    advance(5_000);
+    plugin.tick();
+    expect(mock.settleRound).toHaveBeenCalledTimes(calls);
+  });
+
+  it('finishes a round the host refuses for good as unranked, so its room can end', () => {
+    const mock = createMockHost();
+    const { read, send, plugin, advance } = playRoundWithLeaver(mock, () => mock.spaceMembers.clear());
+
+    expect(read('u1').game!.scoreboard!.status).toBe('unranked');
+    expect(read('u1').game!.scoreboard!.standings.every(row => row.xp === 0)).toBe(true);
+    const calls = mock.settleRound.mock.calls.length;
+    advance(5_000);
+    plugin.tick();
+    expect(mock.settleRound).toHaveBeenCalledTimes(calls);
+
+    send('u1', { type: 'rematch' });
+    expect(read('u1').game?.phase).toBe('lobby');
+    mock.voiceMembers.get('vc-1')!.clear();
+    plugin.tick();
+    expect(plugin.hasActiveRooms?.()).toBe(false);
+  });
+
+  it('keeps retrying a round that failed for a passing reason', () => {
+    const mock = createMockHost();
+    mock.settleRound.mockImplementationOnce(() => {
+      throw new Error('database is locked');
+    });
+    const { read, plugin, advance } = playRoundWithLeaver(mock, () => {});
+    expect(read('u1').game!.scoreboard!.status).toBe('pending');
+    advance(1_000);
+    plugin.tick();
+    expect(read('u1').game!.scoreboard!.status).toBe('credited');
+  });
+
+  it('bundles into one file without imports, as the plugin process requires', async () => {
+    const { metafile } = await build({
+      entryPoints: [fileURLToPath(new URL('./index.ts', import.meta.url))],
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      target: 'node22',
+      write: false,
+      outfile: 'server.mjs',
+      metafile: true,
+    });
+    expect(Object.values(metafile.outputs).flatMap(output => output.imports)).toEqual([]);
   });
 });

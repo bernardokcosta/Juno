@@ -23,6 +23,7 @@ import type {
   GameHostContext,
   GameRoomSummary,
   SanitizedGameProfile,
+  SettledGameRound,
   VeyvoxGameServerPlugin,
 } from './hostTypes.js';
 
@@ -270,6 +271,15 @@ function unrankedScoreboard(input: JunoSettlement): JunoScoreboard {
   };
 }
 
+/**
+ * Veyvox refused the round itself (e.g. a participant is no longer a member of
+ * the space), so repeating the same request can never succeed. Only the error's
+ * name and message survive the trip out of the plugin process.
+ */
+function isRoundRefused(error: unknown): boolean {
+  return error instanceof Error && error.name === 'GameProgressionError';
+}
+
 function validateAndComputeSettlement(input: JunoSettlement) {
   const winner = input.standings.find(
     row => row.place === 1 && row.outcome === 'completed' && row.cardCount === 0,
@@ -443,37 +453,61 @@ export function createGamePlugin(
       }
       try {
         const verified = validateAndComputeSettlement(input);
-        const settled = host.progression.settleRound({
-          roundId: input.roundId,
-          spaceId: input.spaceId,
-          channelId: input.channelId,
-          scoringVersion: input.scoringVersion,
-          mode: input.duos ? 'duo' : 'single',
-          finishedAt: input.finishedAt,
-          participants: verified.map(row => ({
-            userId: row.userId,
-            place: row.place,
-            score: row.cardCount,
-            xp: row.xp,
-            outcome: row.outcome,
-            team: row.team ?? null,
-          })),
-        });
+        const settleRows = (rows: typeof verified) =>
+          host.progression.settleRound({
+            roundId: input.roundId,
+            spaceId: input.spaceId,
+            channelId: input.channelId,
+            scoringVersion: input.scoringVersion,
+            mode: input.duos ? 'duo' : 'single',
+            finishedAt: input.finishedAt,
+            participants: rows.map(row => ({
+              userId: row.userId,
+              place: row.place,
+              score: row.cardCount,
+              xp: row.xp,
+              outcome: row.outcome,
+              team: row.team ?? null,
+            })),
+          });
+        const finishers = verified.filter(row => row.outcome !== 'abandoned');
+        let settled: SettledGameRound;
+        try {
+          settled = settleRows(verified);
+        } catch (error) {
+          // Whoever abandoned the round may have left the space too. They earn
+          // nothing, so the others are credited without them.
+          if (!isRoundRefused(error) || finishers.length === verified.length) throw error;
+          settled = settleRows(finishers);
+        }
         const nameByUserId = new Map(verified.map(row => [row.userId, row.name]));
+        const settledIds = new Set(settled.participants.map(p => p.userId));
         return {
           roundId: settled.roundId,
           status: settled.status,
-          standings: settled.participants.map(p => ({
-            userId: p.userId,
-            name: nameByUserId.get(p.userId) ?? p.userId,
-            place: p.place as JunoPlace | null,
-            cardCount: p.score,
-            xp: p.xp,
-            outcome: p.outcome,
-            team: (p.team ?? null) as 1 | 2 | null,
-          })),
+          standings: [
+            ...settled.participants.map(p => ({
+              userId: p.userId,
+              name: nameByUserId.get(p.userId) ?? p.userId,
+              place: p.place as JunoPlace | null,
+              cardCount: p.score,
+              xp: p.xp,
+              outcome: p.outcome,
+              team: (p.team ?? null) as 1 | 2 | null,
+            })),
+            ...verified.filter(row => row.outcome === 'abandoned' && !settledIds.has(row.userId)),
+          ],
         };
       } catch (error) {
+        if (isRoundRefused(error)) {
+          // A pending result keeps the room, and with it the plugin process, alive.
+          host.log.warn('Juno round refused by the host; finishing it unranked', {
+            roundId: input.roundId,
+            spaceId: input.spaceId,
+            error: error instanceof Error ? error.message : String(error),
+          });
+          return unrankedScoreboard(input);
+        }
         host.log.error('Juno settlement failed; retaining pending result for retry', {
           roundId: input.roundId,
           spaceId: input.spaceId,

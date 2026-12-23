@@ -360,6 +360,7 @@
     "game_already_installed": "Dat spel is al geïnstalleerd.",
     "game_room_not_found": "Die spelkamer bestaat niet meer.",
     "game_voice_required": "Verbind met dit spraakkanaal voordat je aan een spel deelneemt.",
-    "game_update_failed": "Het spel kon niet worden bijgewerkt. Probeer het opnieuw."
+    "game_update_failed": "Het spel kon niet worden bijgewerkt. Probeer het opnieuw.",
+    "game_crashed": "Het spel is onverwacht gestopt. Start over een moment een nieuw spel."
   }
 }
