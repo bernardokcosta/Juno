@@ -21,8 +21,8 @@
   },
   "bundle": {
     "url": "https://github.com/bernardokcosta/Juno/releases/download/v1.1.10/juno-plugin-1.1.10.tar.gz",
-    "sha256": "89caf82389582fc62c879184e6937765c67663401764cfe24e3f47774cdad477",
-    "sizeBytes": 18875263
+    "sha256": "62edb7394d99df6a110f4748b68da75fd421ea054110df3fe169bd0bd0758d80",
+    "sizeBytes": 18875183
   },
   "entry": {
     "server": "server.mjs",
