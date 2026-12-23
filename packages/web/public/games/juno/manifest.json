@@ -65,21 +65,21 @@
     },
     {
       "path": "cards/memory.webp",
-      "sourceFile": "Carta cósmica da memória nebulosa.png",
-      "sourceSha256": "3c8c19c8ff6a0d4a234645993ce35aac5289d12b83eb06135e24a09b97be2f09",
-      "crop": {
-        "left": 80,
-        "top": 76,
-        "width": 904,
-        "height": 1326
-      },
+      "sourceFile": "Cartão ALZHEIMER com memórias cósmicas (1).png",
+      "sourceSha256": "b13df65d2f2f64c0c23e803757ef1db858f1698778e04fcb42274aa870017d7b",
+      "sourceDimensions": [
+        1036,
+        1518
+      ],
+      "fit": "fill; normalized to existing card dimensions without padding",
       "roundedMaskRadius": 66,
       "dimensions": [
         720,
         1056
       ],
-      "bytes": 160244,
-      "sha256": "fe0bca91a30d77bac43bd64e289244ca3772a5b9af1beea4790f4f10fa33d878"
+      "hasAlpha": true,
+      "bytes": 199516,
+      "sha256": "bee2a2f9eb08fdca896ab19bbe736a8d0e26566b777ee1740509653ae4a99868"
     },
     {
       "path": "cards/coral-0.webp",
@@ -1340,6 +1340,40 @@
       "hasAlpha": true,
       "bytes": 11310,
       "sha256": "2f554f96dfb31b4496e02f832c051b2283e7ee9dad480737dfc35449e0855872"
+    },
+    {
+      "path": "ui/memory-walk.webp",
+      "sourceArchive": "juno-alzheimer.zip",
+      "sourceEntry": "Alzheimer.webp",
+      "sourceSha256": "57951b41ec6a0fe78ae5c03f2cbed2a9c6b9a1ae1ca1a2f2f20ac1ece92c01c5",
+      "sourceDimensions": [
+        1024,
+        680
+      ],
+      "sourceFrames": 176,
+      "sheet": {
+        "columns": 8,
+        "rows": 6,
+        "frame": [
+          184,
+          284
+        ],
+        "walkSourceFrames": [
+          0,
+          15
+        ],
+        "pauseSourceFrames": [
+          32,
+          87
+        ]
+      },
+      "dimensions": [
+        1472,
+        1704
+      ],
+      "hasAlpha": true,
+      "bytes": 501250,
+      "sha256": "22611eb472942c5e67576f21ed6dc2cf93f5f5f7a8e3e2109a21b06dc8cf70df"
     }
   ],
   "pizzaAudio": {

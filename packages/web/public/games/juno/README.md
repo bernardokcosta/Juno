@@ -1,5 +1,16 @@
 # Juno artwork provenance
 
+The current memory-curse artwork and its walking character were supplied for source
+implementation on 2026-12-22, so the card shares the frame of the other rare cards.
+`cards/memory.webp` normalizes the supplied 1036×1518 artwork to the existing
+720×1056 geometry without padding and uses the same radius-66 corner mask; it
+replaces the artwork supplied on 2026-11-07. `ui/memory-walk.webp` comes from the
+176-frame 1024×680 `Alzheimer.webp` in the supplied `juno-alzheimer.zip`, as an 8×6
+sheet of 184×284 frames: one 16-frame walk cycle held in place so the game can move
+it over a hand, then 32 samples of frames 32-87. The mirrored second half of the
+animation is not shipped. Source/output hashes, dimensions and sizes are recorded in
+`manifest.json`. No authorship/license claim is inferred.
+
 Doidocão artwork, dog animation and MP3 were supplied for source implementation
 on 2026-12-22. `cards/doidocao.webp` normalizes the supplied 1036×1519 artwork
 to the existing 720×1056 geometry without padding and uses the same radius-66
@@ -87,10 +98,8 @@ previews, duplicate PNGs and the original archives are not shipped. Text, people
 interaction and rankings are actual application elements, not painted previews.
 
 The memory-curse card and 2.79-second clip were supplied and approved for source
-implementation/preview on 2026-11-07. `cards/memory.webp` crops the outer white
-canvas at (80,76), 904×1326, scales to 720×1056 and masks the existing rounded
-corners at radius 66. No replacement artwork was generated. The user's original
-PNG and PCM WAV hashes, derived file hashes and crop are recorded in the manifest;
+implementation/preview on 2026-11-07. That first artwork was replaced on 2026-12-22
+(see above); the clip is unchanged. The PCM WAV and derived file hashes are recorded;
 `memoryAudio` records the separately served `/sounds/juno_memory.ogg` (Ogg Vorbis).
 Original source files remain untouched. No authorship/license claim or release/
 deployment authorization is inferred from their provision.

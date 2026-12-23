@@ -11,6 +11,7 @@ import { JunoPlayerBadge } from './JunoPlayerBadge';
 import { JUNO_ASSETS } from './junoAssets';
 import { junoPartnerId, junoSeats } from './junoSeats';
 import { JunoEffects } from './JunoEffects';
+import { JunoMemoryEffects } from './JunoMemoryEffects';
 import { JunoPizzaEffects } from './JunoPizzaEffects';
 import { JunoMonarchEffects } from './JunoMonarchEffects';
 import { JunoMonarchPicker } from './JunoMonarchPicker';
@@ -209,6 +210,7 @@ export function JunoMatch() {
   const movePosition = Object.entries(seats).find(([, person]) => person?.userId === effectPlayer?.userId)?.[0] ?? 'top';
   return <div className={`juno-match${game.supportsReports ? ' juno-reports' : ''}${myTurn ? ' juno-my-turn' : ''}${blind ? ' juno-memory-active' : ''}${intoxicated ? ' juno-intoxicated-active' : ''}${game.stackDraw > 0 ? ' juno-stack-active' : ''}${doidocaoStage ? ` juno-doidocao-${doidocaoStage}` : ''}`}>
     <JunoEffects move={game.lastMove} position={movePosition} name={playerName(effectPlayer)} viewerId={selfId} stackDraw={game.stackDraw} topCardFace={game.topCard?.face} />
+    <JunoMemoryEffects move={game.lastMove} players={game.players} viewerId={selfId} curse={game.memoryCurse} active={connected && !stale} />
     <JunoPizzaEffects move={game.lastMove} players={game.players} direction={game.direction} viewerId={selfId} resolution={game.pizzaResolution} active={connected && !stale} startedAt={presentation.startedAt} onStop={presentation.onStop} />
     <JunoMonarchEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onSwapPulse={setMonarchPulse} />
     <JunoZikaEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onZikaHighlight={setZikaNewIds} />

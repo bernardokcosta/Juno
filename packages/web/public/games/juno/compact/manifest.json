@@ -14,10 +14,10 @@
     },
     {
       "source": "cards/memory.webp",
-      "sourceSha256": "fe0bca91a30d77bac43bd64e289244ca3772a5b9af1beea4790f4f10fa33d878",
+      "sourceSha256": "bee2a2f9eb08fdca896ab19bbe736a8d0e26566b777ee1740509653ae4a99868",
       "path": "compact/cards/memory.webp",
-      "bytes": 41980,
-      "sha256": "9662a9fcda093b8179823f16bf1d7e7bc0a636187f96aca4ad985cacedeec284"
+      "bytes": 48228,
+      "sha256": "b97f009dae98bab59b23e6795c7289d0c2deecf5f54fb5fe2c3e4cf8729c73e8"
     },
     {
       "source": "cards/coral-0.webp",

@@ -438,6 +438,9 @@ button.juno-seat-empty:hover:not(:disabled) { border-color: #27ef7d; color: #27e
 .juno-intoxicated-wrong-card { width: clamp(35px,10cqh,65px); flex-shrink: 0; animation: juno-intoxicated-wrong .5s ease-out both; }
 @keyframes juno-intoxicated-wrong { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 70% { transform: rotate(10deg); } }
 @media (prefers-reduced-motion: reduce) { .juno-intoxicated-active .juno-card-art { filter: none; } .juno-intoxicated-wrong-card { animation: none; transform: none; } }
+/* Above the cards, below every other special effect. */
+.juno-memory-walker { position: absolute; will-change: transform, opacity; filter: drop-shadow(0 6px 8px #000000a6); }
+.juno-memory-walker > i { display: block; width: 100%; height: 100%; background-size: 800% 600%; background-repeat: no-repeat; }
 @keyframes juno-memory-arrival { from { filter: brightness(1.7) blur(3px); } to { filter: brightness(1) blur(0); } }
 @media (prefers-reduced-motion: reduce) { .juno-memory-active .juno-hidden-face { animation: none; } }
 @container juno-focus (max-height: 500px) { .juno-focus-strip { height: 64px; min-height: 48px; } }
