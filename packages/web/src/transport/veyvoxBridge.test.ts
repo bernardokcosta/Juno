@@ -93,4 +93,57 @@ describe('VeyvoxBridgeTransport', () => {
 
     transport.dispose();
   });
+
+  const init = {
+    type: 'host:init', protocolVersion: 1, gameId: 'juno', version: '1.0.0', roomId: 'room-1', channelId: 'ch-1', spaceId: 'sp-1',
+    user: { id: 'u1', username: 'alice', displayName: 'Alice', avatarUrl: null }, locale: 'pt', reducedMotion: false,
+    audio: { deafened: false, sfxVolume: 1 }, focused: true, capabilities: { ranking: true, bots: true },
+  };
+  const connect = async (extra: Record<string, unknown> = {}) => {
+    const { parentWin, posted } = createMockParent();
+    const transport = new VeyvoxBridgeTransport(window, parentWin);
+    const send = (data: unknown) => window.dispatchEvent(new MessageEvent('message', { source: parentWin, data }));
+    transport.setPresentation({ immersive: true, keepAwake: true });
+    send({ ...init, ...extra });
+    const ctx = await transport.ready();
+    return { transport, posted, send, ctx };
+  };
+
+  it('sends nothing new to a Veyvox older than 1.18.4', async () => {
+    const { transport, posted, ctx } = await connect();
+    expect(ctx).toMatchObject({ visible: true, immersive: false });
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyV' }));
+    transport.setPresentation({ immersive: false, keepAwake: false });
+    expect(posted).toEqual([{ type: 'game:ready', protocolVersion: 1 }]);
+    transport.dispose();
+  });
+
+  it('passes every key on, even one a dialog keeps to itself, until disposed', async () => {
+    const { transport, posted } = await connect({ features: { keyEvents: 1 } });
+    expect(posted[1]).toMatchObject({ type: 'game:set_keys', codes: expect.arrayContaining(['Space', 'Enter', 'Escape']) });
+    const field = document.body.appendChild(document.createElement('button'));
+    field.addEventListener('keydown', event => event.stopPropagation());
+    field.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyV', bubbles: true }));
+    field.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyV', bubbles: true }));
+    field.remove();
+    const relayed = [{ type: 'game:key_event', code: 'KeyV', down: true }, { type: 'game:key_event', code: 'KeyV', down: false }];
+    expect(posted.slice(2)).toEqual(relayed);
+    transport.dispose();
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyV' }));
+    expect(posted.slice(2)).toEqual(relayed);
+  });
+
+  it('asks for the screen once the host is ready and follows what it applies', async () => {
+    const { transport, posted, send } = await connect({ features: { presentation: 1, visibility: 1 }, visible: true });
+    expect(posted[1]).toEqual({ type: 'game:set_presentation', orientation: 'any', immersive: true, keepAwake: true });
+    const changed = vi.fn();
+    transport.onContextChanged(changed);
+    send({ type: 'host:presentation_changed', immersive: false, orientation: 'any', keepAwake: true });
+    expect(changed).not.toHaveBeenCalled();
+    send({ type: 'host:presentation_changed', immersive: true, orientation: 'any', keepAwake: true });
+    expect(transport.getContext()?.immersive).toBe(true);
+    send({ type: 'host:visibility_changed', visible: false, reason: 'minimized' });
+    expect(transport.getContext()?.visible).toBe(false);
+    transport.dispose();
+  });
 });

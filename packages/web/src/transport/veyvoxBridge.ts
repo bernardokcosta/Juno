@@ -2,8 +2,16 @@ import type { JunoCommand, JunoRankingPage, JunoSnapshot } from '@juno/engine';
 import {
   TransportError,
   type JunoHostContextState,
+  type JunoPresentation,
   type JunoTransport,
 } from './types';
+
+/** What this Veyvox offers beyond protocol 1. Absent before 1.18.4, so check before use. */
+interface HostFeatures {
+  visibility?: 1;
+  keyEvents?: 1;
+  presentation?: 1;
+}
 
 interface HostInitMessage {
   type: 'host:init';
@@ -26,10 +34,12 @@ interface HostInitMessage {
     sfxVolume: number;
   };
   focused: boolean;
+  visible?: boolean;
   capabilities: {
     ranking: boolean;
     bots: boolean;
   };
+  features?: HostFeatures;
 }
 
 type HostMessage =
@@ -37,6 +47,8 @@ type HostMessage =
   | { type: 'host:ws_invalidated'; channelId: string; gameId: string; roomId?: string }
   | { type: 'host:audio_changed'; deafened: boolean; sfxVolume: number }
   | { type: 'host:focus_changed'; focused: boolean }
+  | { type: 'host:visibility_changed'; visible: boolean }
+  | { type: 'host:presentation_changed'; immersive: boolean }
   | { type: 'host:locale_changed'; locale: string }
   | { type: 'host:api_response'; requestId: string; ok: boolean; status: number; data?: unknown; error?: string; code?: string }
   | { type: 'host:storage_response'; requestId: string; key: string; value: string | null };
@@ -54,6 +66,9 @@ interface PendingStorage {
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
+/** The keys that do something in Juno. Veyvox warns a player whose push-to-talk is one of them. */
+const GAME_KEYS = ['Tab', 'Enter', 'NumpadEnter', 'Space', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+
 export class VeyvoxBridgeTransport implements JunoTransport {
   readonly mode = 'veyvox' as const;
   private context: JunoHostContextState | null = null;
@@ -67,6 +82,8 @@ export class VeyvoxBridgeTransport implements JunoTransport {
   private readonly contextListeners = new Set<(ctx: JunoHostContextState) => void>();
   private readonly targetWindow: Window;
   private readonly hostWindow: Window;
+  private features: HostFeatures = {};
+  private presentation: JunoPresentation | null = null;
   private disposed = false;
 
   constructor(hostWindow: Window = window, targetWindow: Window = window.parent) {
@@ -106,8 +123,13 @@ export class VeyvoxBridgeTransport implements JunoTransport {
           reducedMotion: msg.reducedMotion,
           audio: { ...msg.audio },
           focused: msg.focused,
+          visible: msg.visible ?? true,
+          immersive: false,
           capabilities: { ...msg.capabilities },
         };
+        this.features = msg.features ?? {};
+        if (this.features.keyEvents) this.relayKeys();
+        this.postPresentation();
         this.resolveReady(this.context);
         this.emitContext();
         break;
@@ -131,6 +153,20 @@ export class VeyvoxBridgeTransport implements JunoTransport {
       case 'host:focus_changed': {
         if (this.context) {
           this.context = { ...this.context, focused: msg.focused };
+          this.emitContext();
+        }
+        break;
+      }
+      case 'host:visibility_changed': {
+        if (this.context) {
+          this.context = { ...this.context, visible: msg.visible };
+          this.emitContext();
+        }
+        break;
+      }
+      case 'host:presentation_changed': {
+        if (this.context && this.context.immersive !== msg.immersive) {
+          this.context = { ...this.context, immersive: msg.immersive };
           this.emitContext();
         }
         break;
@@ -164,6 +200,22 @@ export class VeyvoxBridgeTransport implements JunoTransport {
       }
     }
   };
+
+  /** With the keyboard in this frame the browser gives Veyvox no keys, and push-to-talk would go silent. */
+  private relayKeys(): void {
+    this.hostWindow.addEventListener('keydown', this.handleKey, true);
+    this.hostWindow.addEventListener('keyup', this.handleKey, true);
+    this.post({ type: 'game:set_keys', codes: GAME_KEYS });
+  }
+
+  private readonly handleKey = (event: KeyboardEvent): void => {
+    if (event.code) this.post({ type: 'game:key_event', code: event.code, down: event.type === 'keydown' });
+  };
+
+  private postPresentation(): void {
+    if (!this.features.presentation || !this.presentation) return;
+    this.post({ type: 'game:set_presentation', orientation: 'any', ...this.presentation });
+  }
 
   private emitContext(): void {
     if (!this.context) return;
@@ -270,6 +322,11 @@ export class VeyvoxBridgeTransport implements JunoTransport {
     },
   };
 
+  setPresentation(presentation: JunoPresentation): void {
+    this.presentation = { ...presentation };
+    this.postPresentation();
+  }
+
   leaveRoom(): void {
     this.post({ type: 'game:leave_room' });
   }
@@ -282,6 +339,8 @@ export class VeyvoxBridgeTransport implements JunoTransport {
     if (this.disposed) return;
     this.disposed = true;
     this.hostWindow.removeEventListener('message', this.handleMessage);
+    this.hostWindow.removeEventListener('keydown', this.handleKey, true);
+    this.hostWindow.removeEventListener('keyup', this.handleKey, true);
     for (const [, pending] of this.pendingApi) {
       clearTimeout(pending.timer);
       pending.reject(new TransportError('Transport disposed', 0));

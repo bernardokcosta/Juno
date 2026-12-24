@@ -1503,3 +1503,28 @@
   .juno-table :is(.juno-icon-button, .juno-room-code-btn, .juno-table-info) { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .juno-table .juno-table-info { background: #090f29d9; }
 }
+
+/* The whole phone screen inside Veyvox, which keeps three buttons of its own (128 x 40px) over the top centre,
+   below the camera cutout. Frames are not told the size of that cutout, so 32px of slack stands in for it. */
+@media (orientation: landscape) {
+  .juno-immersive { padding-inline: max(32px, env(safe-area-inset-left)) max(32px, env(safe-area-inset-right)); }
+}
+@container (max-width: 639px) {
+  /* Juno's own buttons go to both sides of them. Leaving full screen brings the logo and the mosaic back. */
+  .juno-immersive :is(.juno-header-brand, .juno-mosaic-button) { display: none; }
+  .juno-immersive .juno-header-actions { flex: 1; }
+  .juno-immersive .juno-settings-button { margin-left: auto; }
+}
+@container (max-width: 639px) and (min-height: 431px) {
+  .juno-immersive > * { --juno-cutout: max(0px, 32px - env(safe-area-inset-top)); }
+  .juno-immersive .juno-header { min-height: calc(44px + var(--juno-cutout)); }
+  .juno-immersive .juno-rules-content { top: calc(max(8px, env(safe-area-inset-top)) + 54px + var(--juno-cutout)); }
+  .juno-immersive :is(.juno-notice, .juno-error) { top: calc(max(8px, env(safe-area-inset-top)) + 46px + var(--juno-cutout)); }
+}
+@container (max-width: 339px) {
+  .juno-immersive .juno-header .juno-icon-button { --juno-tap: 40px; }
+}
+@container (max-height: 430px) {
+  .juno-immersive :is(.juno-notice, .juno-error) { top: 52px; }
+  .juno-immersive .juno-monarch-backdrop { padding-top: 48px; }
+}

@@ -78,6 +78,18 @@ const EMPTY_RANKING: JunoRankingState = {
   unsupported: false,
 };
 
+/** Coming back to a table older than this asks for it again instead of waiting for the next poll. */
+const RETURN_REFRESH_MS = 2_000;
+
+/**
+ * The call dropped or the network is gone: nothing the player did wrong, and Veyvox keeps
+ * both the game and the seat for up to a minute while it reconnects.
+ */
+function isConnectionLost(transport: JunoTransport, error: unknown): boolean {
+  return transport.mode === 'veyvox' && error instanceof TransportError
+    && (error.code === 'game_voice_required' || (!error.code && (error.status === 0 || error.status >= 500)));
+}
+
 let inFlightLoad: Promise<void> | null = null;
 let queuedRefresh = false;
 
@@ -107,7 +119,10 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
     };
     set({ context: ctx, target, connected: true, open: true });
     transport.onContextChanged((nextCtx) => {
+      const { context: before, stale, observedAt } = get();
       set({ context: nextCtx });
+      const returned = (nextCtx.visible && !before?.visible) || (nextCtx.focused && !before?.focused);
+      if (returned && (stale || Date.now() - observedAt >= RETURN_REFRESH_MS)) void get().load();
     });
     transport.onInvalidated(() => {
       void get().load();
@@ -153,11 +168,11 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
           next.game?.id === prev.game?.id &&
           next.game?.phase !== 'playing';
         if (sameNonPlaying) {
-          set({ observedAt: Date.now(), loading: false, stale: false, error: null });
+          set({ observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
         } else if (!prev || next.revision >= prev.revision || next.game?.id !== prev.game?.id) {
-          set({ snapshot: next, observedAt: Date.now(), loading: false, stale: false, error: null });
+          set({ snapshot: next, observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
         } else {
-          set({ observedAt: Date.now(), loading: false, stale: false, error: null });
+          set({ observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
         }
         if (next.game === null) {
           transport.leaveRoom();
@@ -168,6 +183,11 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
           (err.code === 'game_room_not_found' || err.status === 404)
         ) {
           transport.leaveRoom();
+          return;
+        }
+        // The table stays on screen with the "reconnecting" notice until a load gets through.
+        if (get().snapshot && isConnectionLost(transport, err)) {
+          set({ connected: false, error: null, loading: false, stale: true });
           return;
         }
         set({ error: err, loading: false, stale: true });
@@ -197,7 +217,7 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
     set({ pending: true, error: null });
     try {
       const next = await transport.sendCommand(cmd, FULL_CAPABILITY_QUERY);
-      set({ snapshot: next, observedAt: Date.now(), pending: false, stale: false, error: null });
+      set({ snapshot: next, observedAt: Date.now(), connected: true, pending: false, stale: false, error: null });
       if (cmd.type === 'leave' || next.game === null) {
         transport.leaveRoom();
       }
@@ -210,7 +230,8 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
         transport.leaveRoom();
         return;
       }
-      set({ pending: false, error: err });
+      if (isConnectionLost(transport, err)) set({ connected: false, pending: false, stale: true });
+      else set({ pending: false, error: err });
       void get().load();
     }
   },

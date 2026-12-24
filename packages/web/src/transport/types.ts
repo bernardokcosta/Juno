@@ -16,10 +16,20 @@ export interface JunoHostContextState {
     sfxVolume: number;
   };
   focused: boolean;
+  /** On screen. Unlike `focused`, a dialog, a click elsewhere or being deafened leaves it true. */
+  visible: boolean;
+  /** The game covers a whole phone screen, with Veyvox's own buttons over its top centre. */
+  immersive: boolean;
   capabilities: {
     ranking: boolean;
     bots: boolean;
   };
+}
+
+/** How the game wants the screen. Veyvox applies it as far as the device can. */
+export interface JunoPresentation {
+  immersive: boolean;
+  keepAwake: boolean;
 }
 
 export class TransportError extends Error {
@@ -57,6 +67,8 @@ export interface JunoTransport {
   onContextChanged(listener: (ctx: JunoHostContextState) => void): () => void;
   readonly storage: JunoStorageBridge;
   readonly audio: JunoAudioBridge;
+  /** Only where a host owns the screen. */
+  setPresentation?(presentation: JunoPresentation): void;
   leaveRoom(): void;
   minimize(): void;
   dispose(): void;

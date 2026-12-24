@@ -43,7 +43,6 @@ const LoadingScreen = (
 
 export function App() {
   const embedded = isEmbeddedInVeyvox();
-  const connected = useJunoStore((s) => s.connected);
   const context = useJunoStore((s) => s.context);
 
   const [standaloneTransport, setStandaloneTransport] = useState<JunoTransport | null>(null);
@@ -190,7 +189,7 @@ export function App() {
       <div className="h-full w-full">
         <JunoSounds />
         <JunoMusic />
-        {connected && context ? (
+        {context ? (
           <Suspense fallback={LoadingScreen}>
             <JunoTable />
           </Suspense>

@@ -6,6 +6,8 @@ interface JunoBackdropProps {
   activeColor?: JunoColor | null;
   variant?: 'table' | 'lobby';
   reducedMotionOverride?: boolean;
+  /** Off screen inside Veyvox, where the page itself still counts as visible. */
+  paused?: boolean;
 }
 
 interface Star {
@@ -275,14 +277,16 @@ function drawCornerArcs(
   ctx.globalAlpha = 1;
 }
 
-export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMotionOverride = false }: JunoBackdropProps) {
+export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMotionOverride = false, paused = false }: JunoBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeColorRef = useRef<JunoColor | null>(activeColor);
   const reducedMotionOverrideRef = useRef<boolean>(reducedMotionOverride);
+  const pausedRef = useRef(paused);
   const staticRedrawRef = useRef<(() => void) | null>(null);
   activeColorRef.current = activeColor;
   reducedMotionOverrideRef.current = reducedMotionOverride;
+  pausedRef.current = paused;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -560,8 +564,10 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
       drawCornerArcs(ctx, cornerLayout, activeColorRef.current, elapsed);
     };
 
+    const hidden = () => pausedRef.current || document.visibilityState === 'hidden';
+
     const startLoop = () => {
-      if (rafId || reducedMotion || document.visibilityState === 'hidden') return;
+      if (rafId || reducedMotion || hidden()) return;
       lastTs = performance.now();
       rafId = window.requestAnimationFrame(tick);
     };
@@ -574,7 +580,7 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
 
     const tick = (now: number) => {
       rafId = 0;
-      if (reducedMotion || document.visibilityState === 'hidden') return;
+      if (reducedMotion || hidden()) return;
       if (now - lastTs < minFrameMs) {
         rafId = window.requestAnimationFrame(tick);
         return;
@@ -586,7 +592,7 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
     };
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'hidden') {
+      if (hidden()) {
         stopLoop();
       } else if (!reducedMotion) {
         startLoop();
@@ -638,7 +644,7 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
 
   useEffect(() => {
     staticRedrawRef.current?.();
-  }, [activeColor, reducedMotionOverride]);
+  }, [activeColor, reducedMotionOverride, paused]);
 
   return (
     <div ref={containerRef} className="juno-backdrop" aria-hidden="true">

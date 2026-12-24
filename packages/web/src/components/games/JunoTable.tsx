@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { useJunoStore, type JunoTarget } from '../../stores/junoStore';
@@ -39,6 +39,11 @@ function JunoTableContent() {
   useJunoMusicView(table, target);
   const game = snapshot?.game;
   useScreenWakeLock(isStandalone && connected && !!game && game.phase !== 'finished');
+  // Inside Veyvox the frame may neither hold the screen on nor go fullscreen by itself: the host does both.
+  const transport = useJunoStore(s => s.transport);
+  const immersive = !!game && game.phase !== 'lobby';
+  const keepAwake = !!game && game.phase !== 'finished';
+  useEffect(() => transport?.setPresentation?.({ immersive, keepAwake }), [transport, immersive, keepAwake]);
   const context = target ? `${target.userId}:${target.origin}:${target.channelId}` : '';
   const isPlayer = !!game?.players.some(p => p.userId === target?.userId);
   const leaveContext = isPlayer ? `${context}:${game?.id ?? ''}` : null;
@@ -62,14 +67,14 @@ function JunoTableContent() {
   const { language: gameLanguage, dir: gameDir } = useJunoLanguage();
   const isMemoryBlinded = isPlayer && game?.phase === 'playing' && game.memoryCurse?.targetUserId === target?.userId;
   const backdropColor = game?.phase === 'playing' && !isMemoryBlinded ? game.color : null;
-  return <section ref={table} className="juno-table" aria-label={t('juno.name')} lang={gameLanguage} dir={gameDir}
+  return <section ref={table} className={`juno-table${hostContext?.immersive ? ' juno-immersive' : ''}`} aria-label={t('juno.name')} lang={gameLanguage} dir={gameDir}
     onClickCapture={event => {
       if (!(event.target instanceof Element)) return;
       const control = event.target.closest('button,summary');
       if (!control || control.matches(':disabled,[aria-disabled="true"]')) return;
       useJunoStore.getState().playFeedback?.(control.classList.contains('juno-hand-card') ? 'select' : 'button');
     }}>
-    <JunoBackdrop activeColor={backdropColor} variant="table" reducedMotionOverride={hostContext?.reducedMotion} />
+    <JunoBackdrop activeColor={backdropColor} variant="table" reducedMotionOverride={hostContext?.reducedMotion} paused={hostContext?.visible === false} />
     <header className="juno-header">
       <div className="juno-header-brand"><img className="juno-header-logo" src={JUNO_ASSETS.logo} alt={t('juno.name')} />
         {game?.practice && <span className="juno-practice" title={t('juno.practiceHint')}>{t('juno.practice')}</span>}</div>
@@ -95,7 +100,7 @@ function JunoTableContent() {
           if (!leave && leaveContext && game && snapshot) setLeave({ context: leaveContext, gameId: game.id, revision: snapshot.revision });
         }}>
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M10 4H4v16h6m4-12 4 4-4 4m-6-4h12" /></svg></button>}
-        {!isStandalone && <button type="button" className="juno-icon-button glass" aria-label={t('juno.mosaic')} title={t('juno.mosaic')} onClick={() => useJunoStore.getState().setOpen(false)}>
+        {!isStandalone && <button type="button" className="juno-icon-button juno-mosaic-button glass" aria-label={t('juno.mosaic')} title={t('juno.mosaic')} onClick={() => useJunoStore.getState().setOpen(false)}>
           <svg className="juno-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg></button>}
       </div>
     </header>

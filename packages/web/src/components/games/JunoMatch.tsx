@@ -33,10 +33,13 @@ const NO_CARDS: readonly Card[] = [];
 /** juno.css overlaps the cards just enough for this many to fit the tray. */
 const fanStyle = (cards: number) => ({ '--juno-gaps': Math.max(1, cards - 1) }) as CSSProperties;
 
+/** The countdowns rest while Veyvox has the table off screen. */
+const useOnScreen = () => useJunoStore(s => s.context?.visible !== false);
+
 function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
   const { t } = useTranslation('voice');
   const { formatDuration } = useFormatters();
-  const now = useSharedSecondBeat(true);
+  const now = useSharedSecondBeat(useOnScreen());
   const elapsed = Math.max(0, now - observedAt);
   const turnElapsed = Math.max(0, elapsed - resolutionMs);
   const seconds = Math.ceil(Math.max(0, remainingMs - turnElapsed) / 1000);
@@ -62,7 +65,7 @@ function JunoReportButton({
 }) {
   const { t } = useTranslation('voice');
   const { formatNumber } = useFormatters();
-  const now = useSharedSecondBeat(true);
+  const now = useSharedSecondBeat(useOnScreen());
   const elapsed = Math.max(0, now - observedAt);
   const turnElapsed = Math.max(0, elapsed - resolutionMs);
   const reportSeconds = Math.ceil(Math.max(0, opportunity.remainingMs - turnElapsed) / 1000);

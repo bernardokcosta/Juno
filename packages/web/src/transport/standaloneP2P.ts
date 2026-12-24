@@ -321,6 +321,8 @@ export class StandaloneHostTransport implements JunoTransport {
       reducedMotion: false,
       audio: { deafened: false, sfxVolume: 1 },
       focused: true,
+      visible: true,
+      immersive: false,
       capabilities: { ranking: false, bots: true },
     };
 
@@ -580,6 +582,8 @@ export class StandaloneClientTransport implements JunoTransport {
                 reducedMotion: false,
                 audio: { deafened: false, sfxVolume: 1 },
                 focused: true,
+                visible: true,
+                immersive: false,
                 capabilities: { ranking: false, bots: true },
               };
               resolve(this.context);
