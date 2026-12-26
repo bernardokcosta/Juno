@@ -1,15 +1,16 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
-import { JUNO_COLORS, canPlayJuno, type JunoCard as Card, type JunoColor, type JunoPerson, type JunoReportOpportunity } from '@juno/engine';
+import { JUNO_COLORS, canPlayJuno, type JunoCard as Card, type JunoColor, type JunoPerson, type JunoReportOpportunity, type JunoView } from '@juno/engine';
 import { useJunoStore } from '../../stores/junoStore';
+import { keepUnchanged } from '../../stores/keepUnchanged';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useSharedSecondBeat } from '../../hooks/useSharedSecondBeat';
 import { useFormatters } from '../../i18n/formatters';
 import { JunoCard, JUNO_PALETTE } from './JunoCard';
 import { JunoPlayerBadge } from './JunoPlayerBadge';
 import { JUNO_ASSETS } from './junoAssets';
-import { junoPartnerId, junoSeats } from './junoSeats';
+import { junoPartnerId, junoSeats, type JunoSeatPosition } from './junoSeats';
 import { JunoEffects } from './JunoEffects';
 import { JunoMemoryEffects } from './JunoMemoryEffects';
 import { JunoIntoxicatedEffects } from './JunoIntoxicatedEffects';
@@ -33,16 +34,30 @@ const NO_CARDS: readonly Card[] = [];
 /** juno.css overlaps the cards just enough for this many to fit the tray. */
 const fanStyle = (cards: number) => ({ '--juno-gaps': Math.max(1, cards - 1) }) as CSSProperties;
 
-/** The countdowns rest while Veyvox has the table off screen. */
-const useOnScreen = () => useJunoStore(s => s.context?.visible !== false);
+/** Whole seconds left once the running effect is over. The countdowns rest while Veyvox has the table off screen. */
+function useSecondsLeft(remainingMs: number, observedAt: number, resolutionMs: number): number {
+  const onScreen = useJunoStore(s => s.context?.visible !== false);
+  return useSharedSecondBeat(now => {
+    const turnElapsed = Math.max(0, Math.max(0, now - observedAt) - resolutionMs);
+    return Math.ceil(Math.max(0, remainingMs - turnElapsed) / 1000);
+  }, onScreen);
+}
+
+/* A move stays the same object until the next one, so the effects sit out every other change of the table. */
+const Effects = memo(JunoEffects);
+const MemoryEffects = memo(JunoMemoryEffects);
+const IntoxicatedEffects = memo(JunoIntoxicatedEffects);
+const PizzaEffects = memo(JunoPizzaEffects);
+const MonarchEffects = memo(JunoMonarchEffects);
+const ZikaEffects = memo(JunoZikaEffects);
+const GalinhauvesEffects = memo(JunoGalinhauvesEffects);
+const DoidocaoEffects = memo(JunoDoidocaoEffects);
+const TigrinhoEffects = memo(JunoTigrinhoEffects);
 
 function JunoTurnTimer({ remainingMs, observedAt, resolutionMs }: { remainingMs: number; observedAt: number; resolutionMs: number }) {
   const { t } = useTranslation('voice');
   const { formatDuration } = useFormatters();
-  const now = useSharedSecondBeat(useOnScreen());
-  const elapsed = Math.max(0, now - observedAt);
-  const turnElapsed = Math.max(0, elapsed - resolutionMs);
-  const seconds = Math.ceil(Math.max(0, remainingMs - turnElapsed) / 1000);
+  const seconds = useSecondsLeft(remainingMs, observedAt, resolutionMs);
   return <span className="juno-timer" aria-label={t('juno.turnTime')}>{formatDuration(seconds)}</span>;
 }
 
@@ -65,10 +80,7 @@ function JunoReportButton({
 }) {
   const { t } = useTranslation('voice');
   const { formatNumber } = useFormatters();
-  const now = useSharedSecondBeat(useOnScreen());
-  const elapsed = Math.max(0, now - observedAt);
-  const turnElapsed = Math.max(0, elapsed - resolutionMs);
-  const reportSeconds = Math.ceil(Math.max(0, opportunity.remainingMs - turnElapsed) / 1000);
+  const reportSeconds = useSecondsLeft(opportunity.remainingMs, observedAt, resolutionMs);
   return <>
     <button
       type="button"
@@ -89,7 +101,62 @@ function JunoReportButton({
   </>;
 }
 
-export function JunoMatch() {
+type ChooseCard = (card: Card, button: HTMLButtonElement) => void;
+
+/** One card of the open hand. A long hand is the heaviest thing on the table, so a card renders only for its own changes. */
+const HandCard = memo(function HandCard({ card, label, legal, disabled, doubled, zikaNew, eggNew, onChoose }: {
+  card: Card; label: string; legal: boolean; disabled: boolean; doubled: boolean; zikaNew: boolean; eggNew: boolean; onChoose: ChooseCard;
+}) {
+  const { t } = useTranslation('voice');
+  return <button data-card-id={card.id} type="button" className={`juno-hand-card${legal ? ' juno-card-legal' : ''}${zikaNew ? ' juno-hand-card-zika-new' : ''}${card.egg === 'heavy' ? ' juno-hand-card-egg-heavy' : ''}${eggNew ? ' juno-hand-card-egg-new' : ''}`}
+    disabled={disabled} aria-label={t('juno.playCard', { card: label })} title={label}
+    onClick={event => onChoose(card, event.currentTarget)}><JunoCard card={card} />{doubled && <span className="juno-double-vision" aria-hidden="true"><JunoCard card={card} /></span>}</button>;
+});
+
+/** One place at the table. Only an open report needs the clock and `disabled`; the others get constants and stay put. */
+const Seat = memo(function Seat({ position, person, spaceId, self, active, next, team, partnerHand, cursed, intoxicated, monarchTarget, auras,
+  supportsReports, opportunity, descriptionId, observedAt, resolutionMs, disabled, cardLabel, playerName }: {
+  position: JunoSeatPosition; person: JunoView['players'][number] | null; spaceId: string; self: boolean; active: boolean; next: boolean; team: 1 | 2 | undefined;
+  partnerHand: Card[] | null; cursed: boolean; intoxicated: boolean; monarchTarget: boolean; auras: boolean;
+  supportsReports: boolean; opportunity: JunoReportOpportunity | undefined; descriptionId: string; observedAt: number; resolutionMs: number; disabled: boolean;
+  cardLabel: (card: Card) => string; playerName: (person: JunoPerson | undefined) => string;
+}) {
+  const { t } = useTranslation('voice');
+  const command = useJunoStore(s => s.command);
+  const side = position === 'left' || position === 'right';
+  const visibleCards = Math.min(10, person?.cardCount ?? 0);
+  const reportControl = supportsReports && person && <div className="juno-report-anchor">{opportunity && <JunoReportButton
+    opportunity={opportunity}
+    observedAt={observedAt}
+    resolutionMs={resolutionMs}
+    disabled={disabled}
+    label={t('juno.reportPlayer', { name: playerName(person) })}
+    descriptionId={descriptionId}
+    onReport={() => void command({ type: 'report', targetUserId: opportunity.targetUserId, opportunityId: opportunity.id })}
+  />}</div>;
+  return <div data-seat={position} className={`juno-seat juno-seat-${position}${partnerHand ? ' juno-seat-partner' : ''}${cursed ? ' juno-seat-memory' : ''}${intoxicated ? ' juno-seat-intoxicated' : ''}${monarchTarget ? ' juno-seat-monarch-target' : ''}`}>
+    {person ? <>
+      {cursed && <span className="sr-only">{t('juno.memory.affected', { name: playerName(person) })}</span>}
+      {intoxicated && <span className="sr-only">{t('juno.intoxicated.affected', { name: playerName(person) })}</span>}
+      <div className="juno-player-controls"><JunoPlayerBadge person={person} spaceId={spaceId} self={self}
+        active={active} next={next} detail={t('juno.cardCount', { count: person.cardCount })} reportControl={reportControl} auras={auras} team={team} />
+        {person.announced && <span className="juno-called">{t('juno.name')}</span>}
+      </div>
+      {partnerHand ? <div className="juno-partner-hand" role="group" aria-label={t('juno.partnerHand')} tabIndex={0} style={fanStyle(partnerHand.length)}>
+        {partnerHand.map(card => {
+          const label = cardLabel(card);
+          return <span key={card.id} className="juno-partner-card" role="img" aria-label={label} title={label}><JunoCard card={card} /></span>;
+        })}
+      </div> : !self && <div className={`juno-opponent-cards${side ? ' juno-side-hand' : ''}`} aria-hidden="true">
+        {Array.from({ length: visibleCards }, (_, i) => side
+          ? <span key={i} className="juno-side-card" style={{ '--juno-card-tilt': `${(i - 3) * 3}deg` } as CSSProperties}><JunoCard back floured={i < (person.flouredCardCount ?? 0)} /></span>
+          : <JunoCard back key={i} floured={i < (person.flouredCardCount ?? 0)} />)}
+      </div>}
+    </> : <span className="juno-empty-position" aria-label={t('juno.emptySeat')} />}
+  </div>;
+});
+
+export const JunoMatch = memo(function JunoMatch() {
   const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
   const { snapshot, target, connected, pending, stale, command, load, observedAt } = useJunoStore(
     useShallow(s => ({
@@ -118,7 +185,11 @@ export function JunoMatch() {
   const reportDescriptionId = useId();
   const presentation = useJunoPizzaPresentation(snapshot?.game ?? null, target?.userId, observedAt, connected && !stale);
   const { game: carriedGame, stage: doidocaoStage } = useJunoDoidocaoPresentation(presentation.game, target?.userId, observedAt, connected && !stale);
-  const game = useJunoTigrinhoPresentation(carriedGame, target?.userId, observedAt, connected && !stale);
+  const stagedGame = useJunoTigrinhoPresentation(carriedGame, target?.userId, observedAt, connected && !stale);
+  // While cards fly, each landing rebuilds every player and hand: only the ones it changed should render.
+  const shownGame = useRef(stagedGame);
+  const game = keepUnchanged(shownGame.current, stagedGame);
+  useLayoutEffect(() => { shownGame.current = game; }, [game]);
   const { forgotten, recalled } = useJunoForgottenHand(game?.hand ?? NO_CARDS, game?.memoryCurse?.targetUserId === target?.userId ? game?.memoryCurse?.id : undefined);
   const resolutionMs = (game?.pizzaResolution ?? game?.doidocaoResolution ?? game?.tigrinhoResolution)?.remainingMs ?? 0;
   // The snap ends with a new move from the server: the power the Tigrinho turned into.
@@ -149,6 +220,17 @@ export function JunoMatch() {
   const zikaNewSet = useMemo(() => new Set(zikaNewIds), [zikaNewIds]);
   const galinhauvesNewSet = useMemo(() => new Set(galinhauvesNewIds), [galinhauvesNewIds]);
 
+  const faceLabel = useCallback((card: Card) => /^\d$/.test(card.face) ? formatNumber(Number(card.face)) : t(FACE_KEYS[card.face as keyof typeof FACE_KEYS]), [t, formatNumber]);
+  const cardLabel = useCallback((card: Card) => card.egg === 'heavy'
+    ? `${t('juno.galinhauves.coveredCard')}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}`
+    : `${t('juno.card', { color: card.color ? t(COLOR_KEYS[card.color]) : '', face: faceLabel(card) })}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}${card.egg === 'light' ? `, ${t('juno.galinhauves.stainedCard')}` : ''}`, [t, faceLabel]);
+  const playerName = useCallback((person: JunoPerson | undefined) => person?.computer ? t('juno.botName', { number: person.computer }) : person?.nickname ?? person?.name ?? '', [t]);
+  // The cards keep one handler for good, and it always runs what the latest table decided below.
+  const latestChoose = useRef<ChooseCard>(() => undefined);
+  const onChoose = useCallback<ChooseCard>((card, button) => latestChoose.current(card, button), []);
+  let choose: ChooseCard = () => undefined;
+  useLayoutEffect(() => { latestChoose.current = choose; });
+
   if (!snapshot || !game || game.phase !== 'playing') return null;
   const revision = snapshot.revision; const selfId = target?.userId;
   const resolving = powerPending || resolutionMs > 0 && resolutionMs > Math.max(0, Math.max(Date.now(), resolutionDoneAt) - observedAt);
@@ -164,10 +246,6 @@ export function JunoMatch() {
   const next = game.players[(game.players.findIndex(p => p.userId === game.currentPlayerId) + game.direction + game.players.length) % game.players.length];
   const chosen = colorChoice?.revision === revision && colorChoice.gameId === game.id && myTurn && !resolving ? colorChoice.card : null;
   const chosenMonarch = monarchChoice?.revision === revision && monarchChoice.gameId === game.id && myTurn && !resolving ? monarchChoice.card : null;
-  const faceLabel = (card: Card) => /^\d$/.test(card.face) ? formatNumber(Number(card.face)) : t(FACE_KEYS[card.face as keyof typeof FACE_KEYS]);
-  const cardLabel = (card: Card) => card.egg === 'heavy'
-    ? `${t('juno.galinhauves.coveredCard')}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}`
-    : `${t('juno.card', { color: card.color ? t(COLOR_KEYS[card.color]) : '', face: faceLabel(card) })}${card.floured ? `, ${t('juno.pizza.floured')}` : ''}${card.egg === 'light' ? `, ${t('juno.galinhauves.stainedCard')}` : ''}`;
   const canPlay = (card: Card) => myTurn && !powerPending && !!game.topCard && !!game.color
     && (!game.drawnCardId || game.drawnCardId === card.id)
     && ((card.egg === 'heavy' && game.stackDraw === 0) || canPlayJuno(card, game.hand, game.topCard, game.color, game.stackDraw));
@@ -177,64 +255,47 @@ export function JunoMatch() {
     void command({ type: 'play', cardId: card.id, ...(color ? { color } : {}), ...(targetUserId ? { targetUserId } : {}), announce: sayJuno });
     setColorChoice(null); setMonarchChoice(null); setMonarchHoverTarget(null);
   };
+  choose = (card, button) => {
+    if (card.egg === 'heavy') play(card);
+    else if (card.face === 'monarch') {
+      if (game.hand.length <= 1) play(card);
+      else { monarchTrigger.current = button; setColorChoice(null); setMonarchChoice({ card, revision, gameId: game.id }); }
+    } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves' || card.face === 'doidocao' || card.face === 'tigrinho') play(card);
+    else { colorTrigger.current = button; setMonarchChoice(null); setColorChoice({ card, revision, gameId: game.id }); }
+  };
   const cancelColor = () => { setColorChoice(null); colorTrigger.current?.focus(); };
   const cancelMonarch = () => { setMonarchChoice(null); setMonarchHoverTarget(null); monarchTrigger.current?.focus(); };
-  const playerName = (person: JunoPerson | undefined) => person?.computer ? t('juno.botName', { number: person.computer }) : person?.nickname ?? person?.name ?? '';
   const teams = game.mode === 'duo' ? game.teams : null;
   const teamOf = (userId: string | undefined): 1 | 2 | undefined =>
     !userId || !teams ? undefined : teams.a.includes(userId) ? 1 : teams.b.includes(userId) ? 2 : undefined;
   const partnerId = junoPartnerId(game, selfId);
-  const seat = (position: keyof typeof seats) => {
+  const seat = (position: JunoSeatPosition) => {
     const person = seats[position];
-    const side = position === 'left' || position === 'right';
-    const showPartnerHand = !!person && person.userId === partnerId && game.partnerHand.length > 0;
-    const visibleCards = Math.min(10, person?.cardCount ?? 0);
     const opportunity = game.supportsReports && isPlayer && person?.userId !== selfId && person?.cardCount === 1 && !person.announced
       ? game.reportOpportunities?.find(window => window.targetUserId === person?.userId) : undefined;
-    const reportControl = game.supportsReports && person && <div className="juno-report-anchor">{opportunity && <JunoReportButton
-      opportunity={opportunity}
-      observedAt={observedAt}
-      resolutionMs={resolutionMs}
-      disabled={disabled}
-      label={t('juno.reportPlayer', { name: playerName(person) })}
-      descriptionId={`${reportDescriptionId}-${position}`}
-      onReport={() => void command({ type: 'report', targetUserId: opportunity.targetUserId, opportunityId: opportunity.id })}
-    />}</div>;
-    return <div key={position} data-seat={position} className={`juno-seat juno-seat-${position}${showPartnerHand ? ' juno-seat-partner' : ''}${person && game.memoryCurse?.targetUserId === person.userId ? ' juno-seat-memory' : ''}${person && game.intoxication?.targetUserId === person.userId ? ' juno-seat-intoxicated' : ''}${chosenMonarch && person && monarchHoverTarget === person.userId ? ' juno-seat-monarch-target' : ''}`}>
-      {person ? <>
-        {game.memoryCurse?.targetUserId === person.userId && <span className="sr-only">{t('juno.memory.affected', { name: playerName(person) })}</span>}
-        {game.intoxication?.targetUserId === person.userId && <span className="sr-only">{t('juno.intoxicated.affected', { name: playerName(person) })}</span>}
-        <div className="juno-player-controls"><JunoPlayerBadge person={person} spaceId={spaceId} self={person.userId === selfId}
-          active={person.userId === game.currentPlayerId} next={person.userId === next?.userId} detail={t('juno.cardCount', { count: person.cardCount })} reportControl={reportControl} auras={!!(game.memoryEnabled || game.intoxicatedEnabled)} team={teamOf(person.userId)} />
-          {person.announced && <span className="juno-called">{t('juno.name')}</span>}
-        </div>
-        {showPartnerHand ? <div className="juno-partner-hand" role="group" aria-label={t('juno.partnerHand')} tabIndex={0} style={fanStyle(game.partnerHand.length)}>
-          {game.partnerHand.map(card => {
-            const label = cardLabel(card);
-            return <span key={card.id} className="juno-partner-card" role="img" aria-label={label} title={label}><JunoCard card={card} /></span>;
-          })}
-        </div> : person.userId !== selfId && <div className={`juno-opponent-cards${side ? ' juno-side-hand' : ''}`} aria-hidden="true">
-          {Array.from({ length: visibleCards }, (_, i) => side
-            ? <span key={i} className="juno-side-card" style={{ '--juno-card-tilt': `${(i - 3) * 3}deg` } as CSSProperties}><JunoCard back floured={i < (person?.flouredCardCount ?? 0)} /></span>
-            : <JunoCard back key={i} floured={i < (person?.flouredCardCount ?? 0)} />)}
-        </div>}
-      </> : <span className="juno-empty-position" aria-label={t('juno.emptySeat')} />}
-    </div>;
+    return <Seat key={position} position={position} person={person} spaceId={spaceId} self={!!person && person.userId === selfId}
+      active={!!person && person.userId === game.currentPlayerId} next={!!person && person.userId === next?.userId} team={teamOf(person?.userId)}
+      partnerHand={person && person.userId === partnerId && game.partnerHand.length > 0 ? game.partnerHand : null}
+      cursed={!!person && game.memoryCurse?.targetUserId === person.userId} intoxicated={!!person && game.intoxication?.targetUserId === person.userId}
+      monarchTarget={!!chosenMonarch && !!person && monarchHoverTarget === person.userId} auras={!!(game.memoryEnabled || game.intoxicatedEnabled)}
+      supportsReports={!!game.supportsReports} opportunity={opportunity} descriptionId={`${reportDescriptionId}-${position}`}
+      observedAt={opportunity ? observedAt : 0} resolutionMs={opportunity ? resolutionMs : 0} disabled={!!opportunity && disabled}
+      cardLabel={cardLabel} playerName={playerName} />;
   };
   const movePlayer = game.players.find(p => p.userId === game.lastMove?.userId);
   const moveTarget = game.players.find(p => p.userId === game.lastMove?.targetUserId);
   const effectPlayer = game.lastMove?.type === 'report' ? moveTarget : movePlayer;
   const movePosition = Object.entries(seats).find(([, person]) => person?.userId === effectPlayer?.userId)?.[0] ?? 'top';
   return <div className={`juno-match${game.supportsReports ? ' juno-reports' : ''}${myTurn ? ' juno-my-turn' : ''}${blind ? ' juno-memory-active' : ''}${intoxicated ? ' juno-intoxicated-active' : ''}${game.stackDraw > 0 ? ' juno-stack-active' : ''}${doidocaoStage ? ` juno-doidocao-${doidocaoStage}` : ''}`}>
-    <JunoEffects move={game.lastMove} position={movePosition} name={playerName(effectPlayer)} viewerId={selfId} stackDraw={game.stackDraw} topCardFace={game.topCard?.face} />
-    <JunoMemoryEffects move={game.lastMove} players={game.players} viewerId={selfId} curse={game.memoryCurse} active={connected && !stale} />
-    {game.intoxicatedEnabled && <JunoIntoxicatedEffects move={game.lastMove} players={game.players} viewerId={selfId} intoxication={game.intoxication} active={connected && !stale} />}
-    <JunoPizzaEffects move={game.lastMove} players={game.players} direction={game.direction} viewerId={selfId} resolution={game.pizzaResolution} active={connected && !stale} startedAt={presentation.startedAt} onStop={presentation.onStop} />
-    <JunoMonarchEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onSwapPulse={setMonarchPulse} />
-    <JunoZikaEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onZikaHighlight={setZikaNewIds} />
-    <JunoGalinhauvesEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onEggHighlight={setGalinhauvesNewIds} />
-    {game.doidocaoEnabled && <JunoDoidocaoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.doidocaoResolution} active={connected && !stale} />}
-    {game.tigrinhoEnabled && <JunoTigrinhoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.tigrinhoResolution} active={connected && !stale} playerName={playerName} faceLabel={faceLabel} />}
+    <Effects move={game.lastMove} position={movePosition} name={playerName(effectPlayer)} viewerId={selfId} stackDraw={game.stackDraw} topCardFace={game.topCard?.face} />
+    <MemoryEffects move={game.lastMove} players={game.players} viewerId={selfId} curse={game.memoryCurse} active={connected && !stale} enabled={!!game.memoryEnabled} />
+    {game.intoxicatedEnabled && <IntoxicatedEffects move={game.lastMove} players={game.players} viewerId={selfId} intoxication={game.intoxication} active={connected && !stale} />}
+    <PizzaEffects move={game.lastMove} players={game.players} direction={game.direction} viewerId={selfId} resolution={game.pizzaResolution} active={connected && !stale} startedAt={game.pizzaResolution ? presentation.startedAt : 0} onStop={presentation.onStop} />
+    <MonarchEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onSwapPulse={setMonarchPulse} />
+    <ZikaEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onZikaHighlight={setZikaNewIds} />
+    <GalinhauvesEffects move={game.lastMove} players={game.players} viewerId={selfId} active={connected && !stale} playerName={playerName} onEggHighlight={setGalinhauvesNewIds} />
+    {game.doidocaoEnabled && <DoidocaoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.doidocaoResolution} active={connected && !stale} />}
+    {game.tigrinhoEnabled && <TigrinhoEffects move={game.lastMove} players={game.players} viewerId={selfId} resolution={game.tigrinhoResolution} active={connected && !stale} playerName={playerName} faceLabel={faceLabel} />}
     <div className={`juno-arena${teams ? ' juno-arena-duo' : ''}`}>
       <img className="juno-orbit" src={JUNO_ASSETS.orbit} alt="" aria-hidden="true" />
       {seat('top')}{seats.topLeft && seat('topLeft')}{seats.topRight && seat('topRight')}{seat('left')}{seat('right')}
@@ -260,16 +321,8 @@ export function JunoMatch() {
         {blind ? (game.maskedHand ?? []).map((slot, index) => <button key={slot.id} type="button" className="juno-hand-card juno-hidden-card"
           disabled={disabled || !myTurn} aria-label={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })} title={t('juno.memory.hiddenCard', { number: formatNumber(index + 1) })}
           onClick={() => void command({ type: 'play', cardId: slot.id, announce: sayJuno })}><span className="juno-hidden-face" aria-hidden="true"><b>?</b></span>{forgotten?.has(slot.id) && <span className="juno-forgotten-face" style={{ '--juno-forget': index / Math.max(1, handCount - 1) } as CSSProperties} aria-hidden="true"><JunoCard card={forgotten.get(slot.id)} /></span>}</button>)
-          : game.hand.map(card => <button key={card.id} data-card-id={card.id} type="button" className={`juno-hand-card${canPlay(card) ? ' juno-card-legal' : ''}${zikaNewSet.has(card.id) ? ' juno-hand-card-zika-new' : ''}${card.egg === 'heavy' ? ' juno-hand-card-egg-heavy' : ''}${galinhauvesNewSet.has(card.id) ? ' juno-hand-card-egg-new' : ''}`}
-          disabled={disabled || !canPlay(card)} aria-label={t('juno.playCard', { card: cardLabel(card) })} title={cardLabel(card)}
-          onClick={event => {
-            if (card.egg === 'heavy') play(card);
-            else if (card.face === 'monarch') {
-              if (game.hand.length <= 1) play(card);
-              else { monarchTrigger.current = event.currentTarget; setColorChoice(null); setMonarchChoice({ card, revision, gameId: game.id }); }
-            } else if (card.color || card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'zika' || card.face === 'galinhauves' || card.face === 'doidocao' || card.face === 'tigrinho') play(card);
-            else { colorTrigger.current = event.currentTarget; setMonarchChoice(null); setColorChoice({ card, revision, gameId: game.id }); }
-          }}><JunoCard card={card} />{intoxicated && <span className="juno-double-vision" aria-hidden="true"><JunoCard card={card} /></span>}</button>)}
+          : game.hand.map(card => { const legal = canPlay(card); return <HandCard key={card.id} card={card} label={cardLabel(card)} legal={legal} disabled={disabled || !legal} doubled={!!intoxicated}
+            zikaNew={zikaNewSet.has(card.id)} eggNew={galinhauvesNewSet.has(card.id)} onChoose={onChoose} />; })}
       </div>
       {chosen && !blind && <fieldset className="juno-color-picker glass" onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); cancelColor(); } }}>
         <legend>{t('juno.chooseColor')}</legend>
@@ -324,4 +377,4 @@ export function JunoMatch() {
     {game.lastMove?.type === 'egg_miss' && <p className="sr-only" role="status">{t('juno.galinhauves.miss', { name: playerName(movePlayer), amount: formatNumber(game.lastMove.amount ?? 0) })}</p>}
     {game.lastMove?.intoxicatedColor && <p className="sr-only" role="status">{t('juno.intoxicated.colorChanged', { name: playerName(movePlayer) })}</p>}
   </div>;
-}
+});

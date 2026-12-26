@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import type { JunoColor } from '@juno/engine';
 import './junoBackdrop.css';
 
@@ -277,7 +277,7 @@ function drawCornerArcs(
   ctx.globalAlpha = 1;
 }
 
-export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMotionOverride = false, paused = false }: JunoBackdropProps) {
+export const JunoBackdrop = memo(function JunoBackdrop({ activeColor = null, variant = 'table', reducedMotionOverride = false, paused = false }: JunoBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeColorRef = useRef<JunoColor | null>(activeColor);
@@ -297,7 +297,10 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
 
     // Phones and tablets: slow stars look the same at 30 fps and 1.5x, for a fraction of the battery.
     const touch = window.matchMedia('(pointer: coarse)').matches;
-    const maxDpr = touch ? 1.5 : 2, minFrameMs = touch ? 30 : 0;
+    const maxDpr = touch ? 1.5 : 2;
+    // Every frame drawn here makes the whole table be put together again, up to 300 times a second on a fast
+    // monitor. Only a shooting star moves enough to need that.
+    const calmFrameMs = touch ? 30 : 1000 / 60, meteorFrameMs = touch ? 30 : 8;
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = motionQuery.matches || reducedMotionOverrideRef.current;
 
@@ -389,6 +392,7 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
     resize();
 
     let rafId = 0;
+    let timerId = 0;
     let lastTs = performance.now();
     let elapsed = 0;
 
@@ -566,29 +570,33 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
 
     const hidden = () => pausedRef.current || document.visibilityState === 'hidden';
 
-    const startLoop = () => {
-      if (rafId || reducedMotion || hidden()) return;
-      lastTs = performance.now();
+    const requestFrame = () => {
+      timerId = 0;
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const startLoop = () => {
+      if (rafId || timerId || reducedMotion || hidden()) return;
+      lastTs = performance.now();
+      requestFrame();
+    };
+
     const stopLoop = () => {
-      if (!rafId) return;
       window.cancelAnimationFrame(rafId);
-      rafId = 0;
+      window.clearTimeout(timerId);
+      rafId = timerId = 0;
     };
 
     const tick = (now: number) => {
       rafId = 0;
       if (reducedMotion || hidden()) return;
-      if (now - lastTs < minFrameMs) {
-        rafId = window.requestAnimationFrame(tick);
-        return;
-      }
       const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
       lastTs = now;
       renderFrame(dt);
-      rafId = window.requestAnimationFrame(tick);
+      // Sleeps through the frames in between: asking for them costs the page a style pass each, drawn or not.
+      const wait = Math.floor((meteors.length ? meteorFrameMs : calmFrameMs) - (performance.now() - now)) - 2;
+      if (wait > 0) timerId = window.setTimeout(requestFrame, wait);
+      else requestFrame();
     };
 
     const handleVisibility = () => {
@@ -651,4 +659,4 @@ export function JunoBackdrop({ activeColor = null, variant = 'table', reducedMot
       <canvas ref={canvasRef} className="juno-backdrop-canvas" />
     </div>
   );
-}
+});

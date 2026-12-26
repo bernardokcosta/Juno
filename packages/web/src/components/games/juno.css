@@ -80,6 +80,8 @@
 .juno-settings-playback { margin-top: 12px; color: #b9c8e7; font-size: 12px; line-height: 1.5; }
 .juno-settings-play { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #7c6cf6; color: #fff; font-weight: 600; }
 .juno-settings :is(button,select,input):focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+/* Almost opaque already: blurring a moving table behind them is redone on every frame and does not show. */
+.juno-table :is(.juno-icon-button, .juno-room-code-btn) { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .juno-header-actions { margin-left: auto; flex-shrink: 0; gap: 6px; }
 .juno-action-icon { display: block; width: 20px; height: 20px; stroke-linecap: round; stroke-linejoin: round; }
 .juno-header .juno-room-code-btn { height: var(--juno-tap); }
@@ -93,7 +95,7 @@
 .juno-practice { border: 1px solid #56bafe66; border-radius: 16px; padding: 3px 8px; font-size: 11px; color: #b9e5ff; white-space: nowrap; }
 .juno-player-badge { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 6px 12px; border: 1px solid #56bafe; border-radius: 18px; background: #09122be8; }
 .juno-player-active { border-color: #ffce29; box-shadow: 0 0 0 2px #ffce2940, 0 0 22px #ffce2925; }
-.juno-player-active::after { content: ''; position: absolute; inset: -4px; border: 1px solid #ffce29; border-radius: inherit; pointer-events: none; animation: juno-turn-beacon 1.6s ease-in-out infinite; }
+.juno-player-active::after { content: ''; position: absolute; inset: -4px; border: 1px solid #ffce29; border-radius: inherit; pointer-events: none; animation: juno-turn-beacon 1.6s steps(6) infinite; }
 .juno-next-marker { flex-shrink: 0; color: #78d5ff; font-size: 25px; font-weight: 800; order: 3; margin-left: auto; }
 .juno-avatar-frame { position: relative; display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; }
 .juno-avatar-frame > img { position: absolute; width: 100%; max-width: none; height: 100%; inset: 0; pointer-events: none; }
@@ -260,20 +262,21 @@
 .juno-draw-suggested:not(:disabled) { box-shadow: 0 0 0 2px #38d6ff, 0 0 18px #38d6ff80, 3px 3px 0 #122653, 6px 6px 0 #102047; }
 .juno-draw-suggested:not(:disabled)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 3px #ffce29, 0 0 28px #ffce29bb; opacity: 0; animation: juno-draw-beacon 1.35s ease-in-out infinite; }
 .juno-discard { transform: rotate(-5deg); }
-.juno-table-info { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 3px 12px; border-radius: 999px; background: #090f29b8; border: 1px solid #7f97bf40; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--juno-muted); font-size: 11px; }
+.juno-table-info { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 3px 12px; border-radius: 999px; background: #090f29b8; border: 1px solid #7f97bf40; color: var(--juno-muted); font-size: 11px; }
 .juno-active-color i { display: block; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff55, 0 0 12px currentColor; }
 .juno-direction b { font-size: 22px; font-weight: 400; line-height: 1; }
 .juno-timer { font-variant-numeric: tabular-nums; width: 5ch; min-width: 5ch; flex-shrink: 0; text-align: center; font-weight: 600; color: #eef4ff; }
 /* Cards sit side by side while they fit, then overlap down to one step each; past that the hand scrolls. */
 .juno-hand { --juno-card-w: clamp(46px, 13cqh, 88px); --juno-card-gap: 8px; --juno-card-step: 32px; display: flex; align-items: flex-end; flex-shrink: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-padding-inline: 16px; min-height: 0; height: clamp(86px, 24cqh, 166px); padding: 16px 12px 6px; border-radius: 16px; transition: background-color .22s ease, box-shadow .22s ease; scrollbar-width: thin; scrollbar-color: #53658b #090f29; }
 .juno-my-turn .juno-hand { background: linear-gradient(180deg, transparent 0%, #ffce290e 100%); box-shadow: inset 0 -1px 0 #ffce2944; }
-.juno-hand-card { position: relative; width: var(--juno-card-w); flex-shrink: 0; border-radius: 8px; transform-origin: center bottom; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
+.juno-hand-card { --juno-card-radius: 8px; position: relative; width: var(--juno-card-w); flex-shrink: 0; border-radius: var(--juno-card-radius); transform-origin: center bottom; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
 .juno-hand-card + .juno-hand-card { margin-inline-start: calc(max(var(--juno-card-step), min(var(--juno-card-w) + var(--juno-card-gap), (100% - var(--juno-card-w)) / var(--juno-gaps, 1))) - var(--juno-card-w)); }
 .juno-hand-card:first-child { margin-inline-start: auto; }
 .juno-hand-card:last-child { margin-inline-end: auto; }
-/* Shaded, not see-through: overlapping cards must not show each other. */
+/* Shaded, not see-through: overlapping cards must not show each other.
+   The radius is a variable because an `inherit` here is worked out again on every frame while the cards sway. */
 .juno-table .juno-hand-card:disabled { opacity: 1; }
-.juno-hand-card:disabled::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: #060a27; opacity: .52; pointer-events: none; }
+.juno-hand-card:disabled::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: var(--juno-card-radius); background: #060a27; opacity: .52; pointer-events: none; }
 .juno-card-legal:not(:disabled) { transform: translateY(-5px); box-shadow: 0 0 0 2px #ffce29, 0 6px 18px #ffce2938; }
 @media (hover: hover) { .juno-card-legal:hover:not(:disabled) { z-index: 3; transform: translateY(-9px) rotate(-2deg); } }
 .juno-card-legal:focus-visible { z-index: 3; transform: translateY(-9px) rotate(-2deg); }
@@ -295,7 +298,7 @@
 .juno-result { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, 1.3cqh, 12px); text-align: center; max-width: 800px; margin: auto; }
 .juno-crown { width: clamp(40px, 12cqh, 90px); height: clamp(30px, 9cqh, 70px); object-fit: contain; margin: 0 auto; animation: juno-victory .65s cubic-bezier(.2, 1.6, .4, 1); }
 .juno-result h2 { color: #ffce29; }
-.juno-saving { display: inline-block; margin-left: 8px; color: #b9c8e7; animation: juno-turn-beacon 1s ease-in-out infinite; }
+.juno-saving { display: inline-block; margin-left: 8px; color: #b9c8e7; animation: juno-turn-beacon 1s steps(6) infinite; }
 .juno-result > p { font-size: 13px; color: #d2def4; }
 .juno-score-list { display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; list-style: none; }
 .juno-score-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 2px 14px 2px 6px; border: 1px solid #56bafe66; border-radius: 18px; background: #09122be8; }
@@ -533,14 +536,24 @@
 .juno-seat-intoxicated .juno-aura-dizzy, .juno-seat-memory .juno-aura-forgetful { opacity: 1; visibility: visible; scale: 1; transition-delay: .55s; }
 .juno-aura-dizzy { inset: -22% -14% 70%; rotate: -9deg; }
 .juno-dizzy-ring { position: absolute; inset: 4% 0; border: 1.5px solid #ffd76b; border-radius: 50%; box-shadow: 0 0 6px #ff9d2e, inset 0 0 5px #ff9d2e99; }
-.juno-dizzy-star { position: absolute; inset: 0; animation: juno-dizzy-x 1.05s cubic-bezier(.37, 0, .63, 1) infinite alternate; animation-delay: calc(var(--juno-star) * -.7s); filter: drop-shadow(0 0 3px #ffb52e); }
-.juno-dizzy-star > i { position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px; background: linear-gradient(160deg, #fff3a6, #ffc31f 60%, #f59e0b); clip-path: polygon(50% 0, 63% 33%, 98% 36%, 71% 59%, 80% 94%, 50% 75%, 20% 94%, 29% 59%, 2% 36%, 37% 33%); animation: juno-dizzy-y 1.05s cubic-bezier(.37, 0, .63, 1) infinite alternate; animation-delay: calc(var(--juno-star) * -.7s - .525s); }
-@keyframes juno-dizzy-x { from { transform: translateX(-50%); } to { transform: translateX(50%); } }
-@keyframes juno-dizzy-y { from { transform: translateY(-7px) scale(.62); opacity: .7; } to { transform: translateY(7px) scale(1.12); opacity: 1; } }
+.juno-dizzy-star { position: absolute; inset: 0; animation: juno-dizzy-x 2.1s cubic-bezier(.37, 0, .63, 1) infinite; animation-delay: calc(var(--juno-star) * -.7s); filter: drop-shadow(0 0 3px #ffb52e); }
+.juno-dizzy-star > i { position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px; background: linear-gradient(160deg, #fff3a6, #ffc31f 60%, #f59e0b); clip-path: polygon(50% 0, 63% 33%, 98% 36%, 71% 59%, 80% 94%, 50% 75%, 20% 94%, 29% 59%, 2% 36%, 37% 33%); animation: juno-dizzy-y 2.1s cubic-bezier(.37, 0, .63, 1) infinite; animation-delay: calc(var(--juno-star) * -.7s - .525s); }
+/* There and back in one cycle: every turn of an `alternate` wakes the main thread for a few frames. */
+@keyframes juno-dizzy-x { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(50%); } }
+@keyframes juno-dizzy-y { 0%, 100% { transform: translateY(-7px) scale(.62); opacity: .7; } 50% { transform: translateY(7px) scale(1.12); opacity: 1; } }
 .juno-aura-forgetful { left: 62%; bottom: 58%; width: 88%; transform-origin: 0 100%; }
 .juno-aura-forgetful svg { display: block; width: 100%; overflow: visible; fill: #1d1245; stroke: #e9d5ff; stroke-width: 2.4; filter: drop-shadow(0 0 5px #a78bfa); animation: juno-forgetful-bob 1.9s ease-in-out infinite; }
 .juno-aura-forgetful text { fill: #ffd84a; stroke: none; font-size: 21px; font-weight: 900; }
 @keyframes juno-forgetful-bob { 0%, 100% { transform: translateY(1px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(5deg); } }
+/* Minimized in Veyvox the page goes on running, so the endless animations would too. */
+.juno-offscreen::before, .juno-offscreen::after, .juno-offscreen *, .juno-offscreen *::before, .juno-offscreen *::after { animation-play-state: paused !important; }
+
+/* These wait unseen for their card. Hidden, an endless animation still costs the page a style pass on every
+   frame, so their contents are skipped until they show, and once more when the fade out is over. */
+@supports (transition-behavior: allow-discrete) {
+  .juno-intoxicated-haze:not(.juno-haze-on), .juno-memory-drift:not(.juno-haze-on) { content-visibility: hidden; transition: opacity .7s ease, visibility .7s, content-visibility .7s allow-discrete; }
+  .juno-seat:not(.juno-seat-intoxicated) .juno-aura-dizzy, .juno-seat:not(.juno-seat-memory) .juno-aura-forgetful { content-visibility: hidden; transition: opacity .45s ease, scale .45s cubic-bezier(.3, 1.6, .5, 1), visibility .45s, content-visibility .45s allow-discrete; }
+}
 .juno-intoxicated-message { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(37cqw,250px); padding: 5px 8px; border-radius: 10px; color: #f5eaff; text-align: center; font-size: clamp(11px,1.8cqh,13px); line-height: 1.35; pointer-events: none; z-index: 4; }
 .juno-effect-intoxicated-miss, .juno-effect-intoxicated-color { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); display: flex; align-items: center; gap: 10px; width: min(290px,80%); padding: 10px 14px; border-radius: 14px; color: #f5eaff; text-align: center; font-size: clamp(11px,2.3cqh,15px); line-height: 1.4; }
 .juno-intoxicated-wrong-card { width: clamp(35px,10cqh,65px); flex-shrink: 0; animation: juno-intoxicated-wrong .5s ease-out both; }
@@ -659,7 +672,7 @@
     height: clamp(112px, 23cqh, 168px);
     padding: 18px 10px 8px;
   }
-  .juno-hand-card { border-radius: 9px; }
+  .juno-hand-card { --juno-card-radius: 9px; }
   .juno-card-legal:not(:disabled) { transform: translateY(-10px); box-shadow: 0 0 0 2.5px #ffce29, 0 8px 20px #ffce2955; }
   @media (hover: hover) { .juno-card-legal:hover:not(:disabled) { transform: translateY(-13px); } }
   .juno-card-legal:focus-visible { transform: translateY(-13px); }
@@ -806,7 +819,11 @@
 @keyframes juno-report-flash { from { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } to { opacity: 0; transform: scale(1.25); } }
 @keyframes juno-report-ring { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(2.4); } }
 @keyframes juno-report-spark { from { opacity: 0; transform: translate(0,0) scale(.2); } 12% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(.2); } }
-@keyframes juno-turn-beacon { 50% { opacity: .35; } }
+/* The ease-in-out of a pulse in steps too small to see. A smooth one, however faint, has the whole table put
+   together again at the monitor's full rate for as long as somebody has the turn. */
+@keyframes juno-turn-beacon {
+  0%, 100% { opacity: 1; } 12.5%, 87.5% { opacity: .916; } 25%, 75% { opacity: .675; } 37.5%, 62.5% { opacity: .434; } 50% { opacity: .35; }
+}
 @keyframes juno-card-flight { from { opacity: .1; transform: translate(calc(-50% + var(--from-x)), calc(-50% + var(--from-y))) rotate(-25deg) scale(.6); } 75% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg); } }
 @keyframes juno-call-burst { 0% { opacity: 0; transform: translate(calc(-50% + var(--from-x)), calc(-50% + var(--from-y))) scale(.2) rotate(-14deg); } 30%, 65% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(3deg); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1.35); } }
 @keyframes juno-impact { from { opacity: 0; transform: translateX(-50%) scale(2); } 25%, 65% { opacity: 1; transform: translateX(-50%) scale(1); } to { opacity: 0; transform: translate(-50%, -20px) scale(.9); } }
@@ -1456,7 +1473,7 @@
   .juno-direction b { font-size: calc(22 * var(--u)); }
   .juno-memory-message, .juno-intoxicated-message, .juno-pizza-status { font-size: calc(12 * var(--u)); max-width: min(37cqw, calc(250 * var(--u))); }
   .juno-hand { --juno-card-w: calc(88 * var(--u)); --juno-card-gap: calc(8 * var(--u)); --juno-card-step: calc(38 * var(--u)); height: calc(166 * var(--u)); padding: calc(18 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)); }
-  .juno-hand-card { border-radius: calc(8 * var(--u)); }
+  .juno-hand-card { --juno-card-radius: calc(8 * var(--u)); }
   .juno-hand-actions { min-height: calc(50 * var(--u)); gap: calc(12 * var(--u)); }
   .juno-local-player { width: min(calc(210 * var(--u)), 50%); }
   .juno-local-player .juno-player-controls { width: 100%; }
@@ -1499,8 +1516,6 @@
   .juno-settings input[type="range"] { height: 44px; margin: 0; padding-block: 19px; border-radius: 0; background-clip: content-box; touch-action: pan-y; }
   .juno-settings input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
   .juno-settings input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; }
-  /* These are almost opaque already: blurring an animated table behind them only costs battery. */
-  .juno-table :is(.juno-icon-button, .juno-room-code-btn, .juno-table-info) { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .juno-table .juno-table-info { background: #090f29d9; }
 }
 

@@ -71,3 +71,62 @@ describe('junoStore when the call drops', () => {
     expect(readState).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('junoStore and the notices of a changed table', () => {
+  const readState = vi.fn<JunoTransport['readState']>();
+  let notify: () => void;
+  beforeEach(async () => {
+    vi.resetAllMocks(); vi.useFakeTimers(); readState.mockResolvedValue(table(1));
+    await useJunoStore.getState().initTransport({
+      mode: 'veyvox', ready: async () => context, readState, leaveRoom: vi.fn(),
+      onInvalidated: (listener: () => void) => { notify = listener; return () => undefined; },
+      onContextChanged: () => () => undefined,
+    } as unknown as JunoTransport);
+    readState.mockClear();
+  });
+  afterEach(() => { useJunoStore.getState().reset(); vi.useRealTimers(); });
+
+  it('answers notices that come together with one fetch', async () => {
+    readState.mockResolvedValue(table(4));
+    notify(); notify(); notify();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(readState).toHaveBeenCalledTimes(1);
+    expect(useJunoStore.getState().snapshot).toEqual(table(4));
+  });
+
+  it('fetches once more, and never twice at a time, for a notice that comes during a fetch', async () => {
+    let answer: (snapshot: JunoSnapshot) => void = () => undefined;
+    readState.mockImplementationOnce(() => new Promise(resolve => { answer = resolve; }));
+    notify();
+    await vi.advanceTimersByTimeAsync(100);
+    notify();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(readState).toHaveBeenCalledTimes(1);
+
+    readState.mockResolvedValue(table(3));
+    answer(table(2));
+    await vi.advanceTimersByTimeAsync(100);
+    expect(readState).toHaveBeenCalledTimes(2);
+    expect(useJunoStore.getState().snapshot).toEqual(table(3));
+  });
+
+  it('asks for nothing after the table is gone', async () => {
+    notify();
+    useJunoStore.getState().reset();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(readState).not.toHaveBeenCalled();
+  });
+
+  it('keeps the parts of the table that did not change', async () => {
+    const players = [{ userId: 'a', cardCount: 7 }, { userId: 'b', cardCount: 7 }];
+    const full = (revision: number, first: number) => ({ revision, game: { id: 'g', phase: 'playing', players: [{ ...players[0], cardCount: first }, { ...players[1] }] } }) as unknown as JunoSnapshot;
+    readState.mockResolvedValue(full(2, 7));
+    await useJunoStore.getState().load();
+    const before = useJunoStore.getState().snapshot?.game?.players;
+    readState.mockResolvedValue(full(3, 6));
+    await useJunoStore.getState().load();
+    const after = useJunoStore.getState().snapshot?.game?.players;
+    expect(after?.[0]?.cardCount).toBe(6);
+    expect(after?.[1]).toBe(before?.[1]);
+  });
+});

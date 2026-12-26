@@ -44,10 +44,8 @@ function noopSubscribe(): () => void {
   return () => {};
 }
 
-function getSnapshot(): number {
-  return currentNow;
-}
-
-export function useSharedSecondBeat(active = true): number {
+/** What `read` makes of the shared clock. The component renders again only when that changes, not on every beat. */
+export function useSharedSecondBeat(read: (now: number) => number, active = true): number {
+  const getSnapshot = () => read(currentNow);
   return useSyncExternalStore(active ? subscribe : noopSubscribe, getSnapshot, getSnapshot);
 }

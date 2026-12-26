@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JUNO_BASE_XP, JUNO_TURN_MS, type JunoCard as Card, type JunoView } from '@juno/engine';
 import { useFormatters } from '../../i18n/formatters';
@@ -24,8 +24,16 @@ const DEALT = [['coral', '5'], ['amber', '3'], ['mint', '8'], ['sky', '9'], ['co
 function RuleCard({ face, color = null }: { face: Card['face']; color?: Card['color'] }) {
   return <JunoCard card={{ id: `guide-${color ?? 'wild'}-${face}`, face, color }} />;
 }
+type RulesGame = Pick<JunoView, 'phase' | 'mode' | 'supportsReports' | 'memoryEnabled' | 'supportsBots' | 'intoxicatedEnabled' | 'pizzaEnabled' | 'monarchEnabled' | 'zikaEnabled' | 'galinhauvesEnabled' | 'doidocaoEnabled' | 'tigrinhoEnabled' | 'options'>;
+
+/** The part of the table the guide depends on. None of it changes during a round. */
+export function junoRulesGame(game: JunoView): RulesGame {
+  const { phase, mode, supportsReports, memoryEnabled, supportsBots, intoxicatedEnabled, pizzaEnabled, monarchEnabled, zikaEnabled, galinhauvesEnabled, doidocaoEnabled, tigrinhoEnabled, options } = game;
+  return { phase, mode, supportsReports, memoryEnabled, supportsBots, intoxicatedEnabled, pizzaEnabled, monarchEnabled, zikaEnabled, galinhauvesEnabled, doidocaoEnabled, tigrinhoEnabled, options };
+}
+
 interface Props {
-  game: Pick<JunoView, 'phase' | 'mode' | 'supportsReports' | 'memoryEnabled' | 'supportsBots' | 'intoxicatedEnabled' | 'pizzaEnabled' | 'monarchEnabled' | 'zikaEnabled' | 'galinhauvesEnabled' | 'doidocaoEnabled' | 'tigrinhoEnabled' | 'options'> | null;
+  game: RulesGame | null;
   supportsMemory?: boolean;
   supportsIntoxicated?: boolean;
   supportsPizza?: boolean;
@@ -37,7 +45,7 @@ interface Props {
 }
 
 /** Public teaching material only: examples never read the current hand or send moves. */
-export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika, supportsGalinhauves, supportsDoidocao, supportsTigrinho }: Props) {
+export const JunoRules = memo(function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika, supportsGalinhauves, supportsDoidocao, supportsTigrinho }: Props) {
   const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
   const supportsRanking = useJunoStore(s => s.context?.capabilities.ranking ?? false);
   const id = useId(), details = useRef<HTMLDetailsElement>(null), trigger = useRef<HTMLElement>(null);
@@ -197,4 +205,4 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
       </div></div>
     </div>}
   </details>;
-}
+});

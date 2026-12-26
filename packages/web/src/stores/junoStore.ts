@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { JunoColor, JunoCommand, JunoMode, JunoRankingPage, JunoSnapshot } from '@juno/engine';
 import { TransportError, type JunoHostContextState, type JunoTransport } from '../transport/types';
 import type { JunoSoundCue } from '../components/games/junoSoundCues';
+import { keepUnchanged } from './keepUnchanged';
 
 export interface JunoTarget {
   userId: string;
@@ -90,8 +91,18 @@ function isConnectionLost(transport: JunoTransport, error: unknown): boolean {
     && (error.code === 'game_voice_required' || (!error.code && (error.status === 0 || error.status >= 500)));
 }
 
+/** One card can change the table several times in a row. Notices this close to the first share one fetch; a later one starts another. */
+const NOTICE_WINDOW_MS = 40;
+
 let inFlightLoad: Promise<void> | null = null;
 let queuedRefresh = false;
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Any fetch that starts now, or is queued behind the one under way, already answers the notices so far. */
+function clearNotice(): void {
+  clearTimeout(noticeTimer);
+  noticeTimer = undefined;
+}
 
 export const useJunoStore = create<JunoStoreState>()((set, get) => ({
   transport: null,
@@ -125,14 +136,14 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
       if (returned && (stale || Date.now() - observedAt >= RETURN_REFRESH_MS)) void get().load();
     });
     transport.onInvalidated(() => {
-      void get().load();
+      noticeTimer ??= setTimeout(() => void get().load(), NOTICE_WINDOW_MS);
     });
     transport.onSnapshot?.((next) => {
       const prev = get().snapshot;
       if (!prev || next.revision > prev.revision || next.game?.id !== prev.game?.id) {
-        set({ snapshot: next, observedAt: Date.now(), loading: false, stale: false, error: null });
+        set({ snapshot: keepUnchanged(prev, next), observedAt: Date.now(), loading: false, stale: false, error: null });
       } else if (next.revision === prev.revision && next.game?.phase === 'playing') {
-        set({ snapshot: next, observedAt: Date.now(), loading: false, stale: false, error: null });
+        set({ snapshot: keepUnchanged(prev, next), observedAt: Date.now(), loading: false, stale: false, error: null });
       }
       if (next.game === null) {
         transport.leaveRoom();
@@ -153,6 +164,7 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
   load: async () => {
     const { transport } = get();
     if (!transport) return;
+    clearNotice();
     if (inFlightLoad) {
       queuedRefresh = true;
       return inFlightLoad;
@@ -170,7 +182,7 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
         if (sameNonPlaying) {
           set({ observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
         } else if (!prev || next.revision >= prev.revision || next.game?.id !== prev.game?.id) {
-          set({ snapshot: next, observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
+          set({ snapshot: keepUnchanged(prev, next), observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
         } else {
           set({ observedAt: Date.now(), connected: true, loading: false, stale: false, error: null });
         }
@@ -217,7 +229,7 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
     set({ pending: true, error: null });
     try {
       const next = await transport.sendCommand(cmd, FULL_CAPABILITY_QUERY);
-      set({ snapshot: next, observedAt: Date.now(), connected: true, pending: false, stale: false, error: null });
+      set({ snapshot: keepUnchanged(get().snapshot, next), observedAt: Date.now(), connected: true, pending: false, stale: false, error: null });
       if (cmd.type === 'leave' || next.game === null) {
         transport.leaveRoom();
       }
@@ -252,6 +264,7 @@ export const useJunoStore = create<JunoStoreState>()((set, get) => ({
   },
 
   reset: () => {
+    clearNotice();
     set({
       transport: null,
       context: null,

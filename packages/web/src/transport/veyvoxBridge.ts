@@ -123,12 +123,13 @@ export class VeyvoxBridgeTransport implements JunoTransport {
           reducedMotion: msg.reducedMotion,
           audio: { ...msg.audio },
           focused: msg.focused,
-          visible: msg.visible ?? true,
+          visible: msg.visible ?? this.hasSize(),
           immersive: false,
           capabilities: { ...msg.capabilities },
         };
         this.features = msg.features ?? {};
         if (this.features.keyEvents) this.relayKeys();
+        if (!this.features.visibility) this.hostWindow.addEventListener('resize', this.handleResize);
         this.postPresentation();
         this.resolveReady(this.context);
         this.emitContext();
@@ -199,6 +200,18 @@ export class VeyvoxBridgeTransport implements JunoTransport {
         break;
       }
     }
+  };
+
+  private hasSize(): boolean {
+    return this.hostWindow.innerWidth > 0 && this.hostWindow.innerHeight > 0;
+  }
+
+  /** Veyvox before 1.18.4 does not say that it hid the game, but it does so by leaving the frame without a size. */
+  private readonly handleResize = (): void => {
+    const visible = this.hasSize();
+    if (!this.context || this.context.visible === visible) return;
+    this.context = { ...this.context, visible };
+    this.emitContext();
   };
 
   /** With the keyboard in this frame the browser gives Veyvox no keys, and push-to-talk would go silent. */
@@ -339,6 +352,7 @@ export class VeyvoxBridgeTransport implements JunoTransport {
     if (this.disposed) return;
     this.disposed = true;
     this.hostWindow.removeEventListener('message', this.handleMessage);
+    this.hostWindow.removeEventListener('resize', this.handleResize);
     this.hostWindow.removeEventListener('keydown', this.handleKey, true);
     this.hostWindow.removeEventListener('keyup', this.handleKey, true);
     for (const [, pending] of this.pendingApi) {

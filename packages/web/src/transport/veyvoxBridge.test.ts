@@ -146,4 +146,28 @@ describe('VeyvoxBridgeTransport', () => {
     expect(transport.getContext()?.visible).toBe(false);
     transport.dispose();
   });
+
+  it('tells from the size of the frame that an older Veyvox hid the game', async () => {
+    const resize = (width: number, height: number) => {
+      vi.stubGlobal('innerWidth', width); vi.stubGlobal('innerHeight', height);
+      window.dispatchEvent(new Event('resize'));
+    };
+    const old = await connect();
+    const changed = vi.fn();
+    old.transport.onContextChanged(changed);
+    resize(800, 600);
+    expect(changed).not.toHaveBeenCalled();
+    resize(0, 0);
+    expect(old.transport.getContext()?.visible).toBe(false);
+    resize(800, 600);
+    expect(old.transport.getContext()?.visible).toBe(true);
+    old.transport.dispose();
+
+    // The current one says so itself, and is the only one believed.
+    const current = await connect({ features: { visibility: 1 }, visible: true });
+    resize(0, 0);
+    expect(current.transport.getContext()?.visible).toBe(true);
+    current.transport.dispose();
+    vi.unstubAllGlobals();
+  });
 });

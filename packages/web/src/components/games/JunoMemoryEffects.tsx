@@ -10,6 +10,8 @@ interface Props {
   viewerId?: string;
   curse: JunoView['memoryCurse'];
   active: boolean;
+  /** Whether this round has the card at all. */
+  enabled: boolean;
 }
 
 const DRIFTING = [0, 1, 2, 3, 4, 5];
@@ -66,7 +68,7 @@ function forget(root: HTMLElement, { hand, pile, table }: JunoEffectAnchors): ()
 
 /** The forgetful guy strolls over the cursed hand. Public seats only, no card data. */
 export function JunoMemoryEffects(props: Props) {
-  const { move, viewerId, curse, active } = props;
+  const { move, viewerId, curse, active, enabled } = props;
   const layer = useRef<HTMLDivElement>(null);
   const seen = useRef(move?.id);
   const latest = useRef(props);
@@ -76,7 +78,7 @@ export function JunoMemoryEffects(props: Props) {
 
   useEffect(() => { latest.current = props; }, [props]);
   // Keep the sheet warm: he shows up the instant the play is confirmed.
-  useEffect(() => { for (const url of [JUNO_ASSETS.memoryWalk, JUNO_ASSETS.memoryKeepsakes]) new Image().src = url; }, []);
+  useEffect(() => { if (enabled) for (const url of [JUNO_ASSETS.memoryWalk, JUNO_ASSETS.memoryKeepsakes]) new Image().src = url; }, [enabled]);
   useEffect(() => () => { walker.current?.stop(); memories.current?.(); }, []);
   useEffect(() => { if (!active) { walker.current?.stop(); memories.current?.(); } }, [active]);
   // The viewer's cards are readable again, so nobody may stand on them. Other seats let him finish.
